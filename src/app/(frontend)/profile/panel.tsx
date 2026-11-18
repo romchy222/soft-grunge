@@ -8,12 +8,14 @@ export function ProfilePanel({
   title,
   subtitle,
   icon,
+  preview,
   children,
 }: {
   id: string
   title: string
   subtitle: string
   icon: ReactNode
+  preview?: ReactNode
   children: ReactNode
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -29,15 +31,22 @@ export function ProfilePanel({
 
   return (
     <div className="sg-profile-action">
-      <button type="button" className="sg-panel" onClick={() => dialog.current?.showModal()}>
-        <span className="sg-profile-icon" aria-hidden>
-          {icon}
+      <button
+        type="button"
+        className={preview ? 'sg-panel sg-panel-has-preview' : 'sg-panel'}
+        onClick={() => dialog.current?.showModal()}
+      >
+        <span className="sg-profile-row-head">
+          <span className="sg-profile-icon" aria-hidden>
+            {icon}
+          </span>
+          <span className="sg-profile-row-copy">
+            <strong>{title}</strong>
+            <small>{subtitle}</small>
+          </span>
+          <ChevronRight size={18} className="sg-profile-chevron" aria-hidden />
         </span>
-        <span className="sg-profile-row-copy">
-          <strong>{title}</strong>
-          <small>{subtitle}</small>
-        </span>
-        <ChevronRight size={18} className="sg-profile-chevron" aria-hidden />
+        {preview}
       </button>
       <dialog
         ref={dialog}

@@ -72,6 +72,13 @@ export default async function ProfilePage() {
         : 0
   const bonusHistory =
     user?.bonusHistory?.slice().sort((a, b) => b.date.localeCompare(a.date)) ?? []
+  const paramPills = [
+    body?.height ? 'Рост: ' + body.height + ' см' : null,
+    body?.weight ? 'Вес: ' + body.weight + ' кг' : null,
+    body?.shoesSize ? 'Обувь: ' + body.shoesSize : null,
+    body?.clothesSize ? 'Верх: ' + body.clothesSize : null,
+    body?.bottomSize ? 'Низ (W): ' + body.bottomSize : null,
+  ].filter((item): item is string => Boolean(item))
 
   return (
     <Screen
@@ -154,6 +161,15 @@ export default async function ProfilePage() {
             title="Мои параметры"
             subtitle="Рост, вес, размер обуви и одежды"
             icon={<Ruler size={18} />}
+            preview={
+              user && paramPills.length ? (
+                <span className="sg-profile-param-pills">
+                  {paramPills.map((pill) => (
+                    <span key={pill}>{pill}</span>
+                  ))}
+                </span>
+              ) : undefined
+            }
           >
             {user ? (
               <ProfileEditor

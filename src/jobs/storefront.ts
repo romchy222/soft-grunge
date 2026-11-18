@@ -300,7 +300,41 @@ export const notifyOrderTask: TaskConfig<OrderInput> = {
       'Итого: ' + total + ' ₸',
       contact,
     ].join('\n')
-    await sendTelegramMessage(process.env.TELEGRAM_CHAT_ID || '', message)
+    const configuredChat = process.env.TELEGRAM_CHAT_ID?.trim()
+    let recipients: string[] = []
+    if (configuredChat) {
+      recipients = [configuredChat]
+    } else {
+      const admins = await payload.find({
+        collection: 'users',
+        depth: 0,
+        pagination: false,
+        select: { telegramId: true },
+        where: {
+          and: [{ role: { equals: 'admin' } }, { telegramId: { exists: true } }],
+        },
+      })
+      const ids = admins.docs
+        .map((admin) => admin.telegramId?.trim())
+        .filter((value): value is string => Boolean(value))
+      const fallbackAdmin = process.env.SG_BOOTSTRAP_ADMIN_TELEGRAM_ID?.trim()
+      if (fallbackAdmin) ids.push(fallbackAdmin)
+      recipients = [...new Set(ids)]
+    }
+    if (!recipients.length) throw new Error('Telegram recipients are missing')
+    let sent = 0
+    for (const chatId of recipients) {
+      try {
+        await sendTelegramMessage(chatId, message)
+        sent++
+      } catch (error) {
+        payload.logger.warn(
+          { err: error, orderId: order.id, chatId },
+          'Failed to deliver Telegram order alert',
+        )
+      }
+    }
+    if (!sent) throw new Error('Telegram sendMessage failed for all recipients')
     await payload.update({
       collection: 'orders',
       id: order.id,

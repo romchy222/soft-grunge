@@ -104,7 +104,7 @@ export default async function Catalog({
   const filters: Where[] = []
   if (onlyNew) filters.push({ isNew: { equals: true } })
   if (query.stock === 'in') filters.push({ totalStock: { greater_than: 0 } })
-  if (query.stock === 'out') filters.push({ totalStock: { less_than_equal: 0 } })
+  if (query.stock === 'out' && !query.size) filters.push({ totalStock: { less_than_equal: 0 } })
   if (query.category.startsWith(catalogGroupPrefix)) {
     filters.push({ moyskladGroup: { equals: query.category.slice(catalogGroupPrefix.length) } })
   } else if (query.category) {
@@ -125,8 +125,15 @@ export default async function Catalog({
     }
   }
   if (query.size) {
-    filters.push({ 'sizes.sizeName': { equals: query.size } })
-    if (query.stock === 'in') filters.push({ 'sizes.stock': { greater_than: 0 } })
+    const sql =
+      query.stock === 'in'
+        ? 'SELECT DISTINCT _parent_id AS id FROM products_sizes WHERE size_name = $1 AND stock > 0'
+        : query.stock === 'out'
+          ? 'SELECT DISTINCT _parent_id AS id FROM products_sizes WHERE size_name = $1 AND stock <= 0'
+          : 'SELECT DISTINCT _parent_id AS id FROM products_sizes WHERE size_name = $1'
+    const sizeRows = await payload.db.pool.query<{ id: number }>(sql, [query.size])
+    const sizeProductIds = sizeRows.rows.map((row) => row.id)
+    filters.push({ id: { in: sizeProductIds.length ? sizeProductIds : [-1] } })
   }
   if (query.min) filters.push({ price: { greater_than_equal: Number(query.min) } })
   if (query.max) filters.push({ price: { less_than_equal: Number(query.max) } })

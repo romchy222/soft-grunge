@@ -1,5 +1,5 @@
 import type { Payload, PayloadRequest } from 'payload'
-import type { Order, Product, User } from '@/payload-types'
+import type { Order, User } from '@/payload-types'
 import { normalizePhone } from '@/app/(frontend)/_shop/phone'
 import { isMockMoySklad, mockLoyalty, mockOrderId, transferMockReserve } from './mock-moysklad'
 

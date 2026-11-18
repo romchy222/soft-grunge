@@ -11,12 +11,12 @@ export async function POST(request: Request) {
       ? { ...body, preorder: body.type === 'preorder' }
       : body,
   )
-  if ('orderId' in result && process.env.VERCEL === '1' && isMoySkladConfigured()) {
+  if ('orderId' in result && process.env.VERCEL === '1') {
     const where = { 'input.orderId': { equals: result.orderId } }
     after(async () => {
       const payload = await shopPayload()
-      await payload.jobs.run({ queue: moyQueue, where, limit: 1 })
-      if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID) {
+      if (isMoySkladConfigured()) await payload.jobs.run({ queue: moyQueue, where, limit: 1 })
+      if (process.env.TELEGRAM_BOT_TOKEN) {
         await payload.jobs.run({ queue: telegramQueue, where, limit: 1 })
       }
     })

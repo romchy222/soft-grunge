@@ -14,14 +14,44 @@
   color: #292929;
   isolation: isolate;
 }
-.sg-canvas-empty {
+.sg-canvas-placeholder {
   position: absolute;
-  inset: 0;
+  transform: translate(-50%, -50%);
+  width: 38%;
+  height: 27%;
+  border: 1.5px dashed #4a4a4a;
+  border-radius: 14px;
+  background: rgb(13 13 13 / 10%);
+  color: #1c1c1c;
   display: grid;
   justify-items: center;
   align-content: center;
-  gap: 10px;
-  font-weight: 650;
+  gap: 4px;
+  font-size: clamp(0.68rem, 2.2vw, 0.82rem);
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+.sg-canvas-placeholder:hover,
+.sg-canvas-placeholder:focus-visible {
+  background: rgb(13 13 13 / 18%);
+  border-color: #111;
+}
+.sg-canvas-placeholder[data-slot='bottom'] {
+  width: 36%;
+  height: 29%;
+}
+.sg-canvas-placeholder[data-slot='shoes'] {
+  width: 35%;
+  height: 20%;
+}
+.sg-canvas-placeholder[data-slot='accessories'] {
+  width: 26%;
+  height: 21%;
 }
 .sg-canvas-item {
   display: grid;
@@ -33,6 +63,22 @@
   cursor: grab;
   border-radius: 14px;
   user-select: none;
+}
+.sg-canvas-item-badge {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #0d0d0de6;
+  border: 1px solid #3c3c3c;
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 750;
+  white-space: nowrap;
+  pointer-events: none;
 }
 .sg-canvas-item:active {
   cursor: grabbing;
@@ -47,6 +93,10 @@
   object-fit: contain;
   user-select: none;
   pointer-events: none;
+}
+.sg-canvas-item img {
+  border-radius: 10px;
+  filter: drop-shadow(0 12px 18px rgb(0 0 0 / 45%));
 }
 .sg-canvas-item[data-slot='bottom'] {
   width: 42%;
@@ -70,8 +120,13 @@
   margin-top: 9px;
   box-shadow: 0 -4px 18px #0004;
 }
-.sg-compose-controls > .sg-button {
-  justify-self: start;
+.sg-compose-top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sg-compose-top-actions > .sg-button {
+  flex: 1 1 140px;
 }
 .sg-compose-item-actions {
   display: flex;
@@ -253,13 +308,18 @@
   gap: 6px;
   padding: 7px 9px;
 }
-.sg-fit .sg-compose-controls > .sg-button,
+.sg-fit .sg-compose-top-actions > .sg-button,
 .sg-fit .sg-compose-submit .sg-button {
   min-height: 40px;
   padding-block: 6px;
 }
 .sg-compose-dialog .sg-dialog-inner {
   gap: 8px;
+}
+.sg-compose-dialog .sg-look-grid {
+  max-height: 46dvh;
+  overflow-y: auto;
+  padding-right: 4px;
 }
 .sg-compose-dialog .sg-look .sg-photo {
   aspect-ratio: auto;

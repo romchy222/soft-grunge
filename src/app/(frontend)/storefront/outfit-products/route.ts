@@ -1,7 +1,35 @@
 import type { Where } from 'payload'
 import { shopPayload } from '../../_shop/data'
-import { slots } from '../../compose/model'
-import { outfitProduct } from '../../compose/data'
+import { slots, type Slot } from '../../compose/model'
+import { outfitProduct, slotKeywords } from '../../compose/data'
+
+function slotFilter(slot: Slot): Where {
+  const likes: Where[] = slotKeywords[slot].flatMap((term) =>
+    (['moyskladGroup', 'originalName', 'displayName'] as const).map(
+      (field): Where => ({ [field]: { like: term } }),
+    ),
+  )
+  const unset: Where = { subCategory: { exists: false } }
+  if (slot === 'shoes' || slot === 'accessories') {
+    return {
+      or: [
+        { subCategory: { equals: slot } },
+        { and: [unset, { or: [{ category: { equals: slot } }, ...likes] }] },
+      ],
+    }
+  }
+  if (slot === 'top') {
+    return {
+      or: [
+        { subCategory: { equals: 'top' } },
+        { and: [unset, { or: [{ category: { equals: 'clothes' } }, ...likes] }] },
+      ],
+    }
+  }
+  return {
+    or: [{ subCategory: { equals: 'bottom' } }, { and: [unset, { or: likes }] }],
+  }
+}
 
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams
@@ -14,7 +42,7 @@ export async function GET(request: Request) {
     .map(Number)
   const query = params.get('q')?.trim().slice(0, 100)
   const page = Math.max(1, Math.min(1000, Number(params.get('page')) || 1))
-  const limit = params.get('limit') === '2' ? 2 : 18
+  const limit = Math.max(1, Math.min(24, Number(params.get('limit')) || 12))
   const sort =
     params.get('sort') === 'price'
       ? 'price'
@@ -23,18 +51,8 @@ export async function GET(request: Request) {
         : '-createdAt'
   const filters: Where[] = []
   if (ids?.length) filters.push({ id: { in: ids } })
-  else if (slot) {
-    filters.push(
-      slot === 'shoes' || slot === 'accessories'
-        ? {
-            or: [
-              { subCategory: { equals: slot } },
-              { and: [{ subCategory: { exists: false } }, { category: { equals: slot } }] },
-            ],
-          }
-        : { subCategory: { equals: slot } },
-    )
-  } else return Response.json({ docs: [], hasNextPage: false })
+  else if (slot) filters.push(slotFilter(slot))
+  else return Response.json({ docs: [], hasNextPage: false })
   if (query)
     filters.push({
       or: ['originalName', 'displayName', 'article', 'searchSynonyms'].map((field) => ({

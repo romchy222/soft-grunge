@@ -250,6 +250,34 @@
   text-align: left;
   cursor: pointer;
 }
+.sg-profile-action > button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+}
+.sg-profile-row-head {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+.sg-profile-param-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+}
+.sg-profile-param-pills > span {
+  border: 1px solid #353535;
+  background: #141414;
+  border-radius: 10px;
+  padding: 5px 10px;
+  font-size: clamp(0.7rem, 2.2vw, 0.79rem);
+  font-weight: 600;
+  color: #ececec;
+  line-height: 1.2;
+}
 .sg-profile-icon {
   width: clamp(32px, 4.6dvh, 38px);
   height: clamp(32px, 4.6dvh, 38px);

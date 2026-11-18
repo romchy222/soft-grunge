@@ -147,7 +147,7 @@ export default buildConfig({
                   { queue: moyQueue, cron: '* * * * *' },
                 ]
               : []),
-            ...(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID
+            ...(process.env.TELEGRAM_BOT_TOKEN
               ? [{ queue: telegramQueue, cron: '* * * * *' }]
               : []),
           ],

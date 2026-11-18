@@ -1,6 +1,6 @@
 'use client'
 
-import { ImageOff, Minus, Plus, Search, Shirt, X } from 'lucide-react'
+import { ImageOff, Minus, Plus, Search, Shuffle, X } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
@@ -49,11 +49,13 @@ function Canvas({
   selected,
   select,
   change,
+  openSlot,
 }: {
   pieces: OutfitPiece[]
   selected?: Slot
   select: (value: Slot) => void
   change: (slot: Slot, patch: Partial<OutfitPiece>) => void
+  openSlot: (value: Slot) => void
 }) {
   const canvas = useRef<HTMLDivElement>(null)
   const gesture = useRef<{
@@ -108,12 +110,22 @@ function Canvas({
 
   return (
     <div className="sg-compose-canvas" ref={canvas} aria-label="Холст образа">
-      {!pieces.length && (
-        <div className="sg-canvas-empty">
-          <Shirt size={28} />
-          <p>Добавь первую вещь</p>
-        </div>
-      )}
+      {slots
+        .filter(({ id }) => !pieces.some((piece) => piece.slot === id))
+        .map((slotInfo) => (
+          <button
+            key={'placeholder-' + slotInfo.id}
+            type="button"
+            className="sg-canvas-placeholder"
+            data-slot={slotInfo.id}
+            style={{ left: slotInfo.x + '%', top: slotInfo.y + '%' }}
+            onClick={() => openSlot(slotInfo.id)}
+            aria-label={'Добавить ' + slotInfo.label.toLowerCase()}
+          >
+            <Plus size={16} aria-hidden />
+            <span>{slotInfo.label}</span>
+          </button>
+        ))}
       {pieces.map((piece) => (
         <button
           key={piece.slot}
@@ -135,6 +147,11 @@ function Canvas({
           aria-label={piece.product.title}
         >
           <ItemPhoto product={piece.product} />
+          {selected === piece.slot && (
+            <span className="sg-canvas-item-badge">
+              {piece.product.price === null ? 'По запросу' : money(piece.product.price)}
+            </span>
+          )}
         </button>
       ))}
     </div>
@@ -164,6 +181,7 @@ export function Composer({
   const [loadError, setLoadError] = useState(false)
   const [message, setMessage] = useState('')
   const [saving, setSaving] = useState(false)
+  const [randomizing, setRandomizing] = useState(false)
   const [checking, setChecking] = useState(false)
   const [purchase, setPurchase] = useState<OutfitProduct[]>([])
   const [chosenSizes, setChosenSizes] = useState<Record<number, string>>({})
@@ -185,7 +203,7 @@ export function Composer({
     const controller = new AbortController()
     const timer = setTimeout(() => {
       fetchProducts(
-        new URLSearchParams({ slot, q: query, sort, page: String(page), limit: '2' }),
+        new URLSearchParams({ slot, q: query, sort, page: String(page), limit: '12' }),
         controller.signal,
       )
         .then((result) => setProducts(result))
@@ -311,6 +329,46 @@ export function Composer({
     setMessage('Вещи добавлены в корзину.')
   }
 
+  async function randomizeSet() {
+    if (randomizing) return
+    setRandomizing(true)
+    setMessage('')
+    try {
+      const results = await Promise.all(
+        slots.map(async (slotInfo) => {
+          const data = await fetchProducts(
+            new URLSearchParams({ slot: slotInfo.id, limit: '12', sort: '-createdAt' }),
+          )
+          return { slotInfo, docs: data.docs }
+        }),
+      )
+      const nextPieces: OutfitPiece[] = []
+      for (const { slotInfo, docs } of results) {
+        const inStock = docs.filter((item) => item.stock > 0)
+        const pool = inStock.length ? inStock : docs
+        if (!pool.length) continue
+        const chosen = pool[Math.floor(Math.random() * pool.length)]
+        nextPieces.push({
+          slot: slotInfo.id,
+          product: chosen,
+          x: slotInfo.x,
+          y: slotInfo.y,
+          scale: 1,
+        })
+      }
+      if (!nextPieces.length) {
+        setMessage('Нет доступных вещей для случайного сета.')
+        return
+      }
+      setPieces(nextPieces)
+      setSelected(nextPieces[0]?.slot)
+    } catch {
+      setMessage('Не удалось собрать случайный сет. Попробуй ещё раз.')
+    } finally {
+      setRandomizing(false)
+    }
+  }
+
   const active = pieces.find(({ slot }) => selected === slot)
   const total = pieces.reduce((sum, { product }) => sum + (product.price ?? 0), 0)
   const displayedLooks = tab === 1 ? readyLooks : looks
@@ -335,11 +393,31 @@ export function Composer({
       </nav>
       {tab === 0 ? (
         <>
-          <Canvas pieces={pieces} selected={selected} select={setSelected} change={changePiece} />
+          <Canvas
+            pieces={pieces}
+            selected={selected}
+            select={setSelected}
+            change={changePiece}
+            openSlot={(target) => openProducts(target)}
+          />
           <div className="sg-panel sg-compose-controls">
-            <button type="button" className="sg-button sg-outline" onClick={() => openProducts()}>
-              <Plus size={17} /> Добавить вещь
-            </button>
+            <div className="sg-compose-top-actions">
+              <button
+                type="button"
+                className="sg-button sg-outline"
+                onClick={() => openProducts()}
+              >
+                <Plus size={17} /> Добавить вещь
+              </button>
+              <button
+                type="button"
+                className="sg-button sg-outline"
+                disabled={randomizing}
+                onClick={randomizeSet}
+              >
+                <Shuffle size={16} /> {randomizing ? 'Собираем…' : 'Случайный сет'}
+              </button>
+            </div>
             {active && (
               <div className="sg-compose-item-actions">
                 <span>{active.product.title}</span>
