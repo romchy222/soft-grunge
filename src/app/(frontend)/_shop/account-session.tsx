@@ -85,7 +85,7 @@ export function AccountSession({ signedIn }: { signedIn: boolean }) {
       {sent && (
         <>
           <label className="sg-field">
-            Код из четырёх цифр
+            Четырёхзначный код из WhatsApp
             <input
               name="code"
               value={code}
@@ -112,7 +112,7 @@ export function AccountSession({ signedIn }: { signedIn: boolean }) {
       )}
       {message && <p role="status">{message}</p>}
       <button className="sg-button" disabled={pending}>
-        {pending ? 'Подожди…' : sent ? 'Войти' : 'Получить код'}
+        {pending ? 'Подожди…' : sent ? 'Войти' : 'Получить код в WhatsApp'}
       </button>
       {sent && (
         <div className="sg-account-links">

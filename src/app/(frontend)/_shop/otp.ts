@@ -5,6 +5,7 @@ import { moyQueue } from '@/jobs/storefront'
 import { after } from 'next/server'
 import { isMoySkladConfigured, syncCustomerLoyalty } from '@/lib/moysklad'
 import { isMockMoySklad } from '@/lib/mock-moysklad'
+import { sendWhatsAppCode, whatsappOtpConfig } from '@/lib/whatsapp-otp'
 import { setCustomerSession, sign } from './customer-session'
 
 const error = (message: string, status: number) => Response.json({ error: message }, { status })
@@ -15,13 +16,15 @@ function consoleDeliveryEnabled() {
 }
 
 export async function sendPhoneCode(request: Request) {
-  if (!consoleDeliveryEnabled()) return error('Отправка кодов пока недоступна.', 503)
+  const whatsapp = whatsappOtpConfig()
+  if (!whatsapp && !consoleDeliveryEnabled()) return error('Отправка кодов пока недоступна.', 503)
   const { phone: input } = (await request.json().catch(() => null)) ?? {}
   const phone = normalizePhone(input)
   if (!phone) return error('Укажи номер в формате +7 (7XX) XXX-XX-XX.', 400)
 
   const key = sign('phone-lookup', phone)
   const code = String(randomInt(10000)).padStart(4, '0')
+  const digest = sign('otp-code', key + ':' + code)
   const payload = await shopPayload()
   const { rowCount } = await payload.db.pool.query(
     `INSERT INTO phone_challenges (phone_key, digest, expires_at, attempts, created_at, updated_at)
@@ -30,16 +33,29 @@ export async function sendPhoneCode(request: Request) {
        SET digest = excluded.digest, expires_at = excluded.expires_at, attempts = 0, updated_at = now()
        WHERE phone_challenges.updated_at <= now() - interval '60 seconds'
      RETURNING id`,
-    [key, sign('otp-code', key + ':' + code)],
+    [key, digest],
   )
   if (!rowCount) return error('Новый код можно запросить через минуту.', 429)
-  // Local development delivery adapter. Replace with a customer messaging provider for production.
-  console.info('[Soft Grunge OTP …' + phone.slice(-2) + '] ' + code)
+  if (whatsapp) {
+    try {
+      await sendWhatsAppCode(whatsapp, phone, code)
+    } catch (deliveryError) {
+      await payload.db.pool.query(
+        'UPDATE phone_challenges SET expires_at = now() WHERE phone_key = $1 AND digest = $2',
+        [key, digest],
+      )
+      payload.logger.warn({ err: deliveryError }, 'WhatsApp verification delivery failed')
+      return error('Не удалось отправить код в WhatsApp. Попробуй через минуту.', 503)
+    }
+  } else {
+    console.info('[Soft Grunge OTP …' + phone.slice(-2) + '] ' + code)
+  }
   return Response.json({ ok: true, expiresIn: 300 })
 }
 
 export async function verifyPhoneCode(request: Request) {
-  if (!consoleDeliveryEnabled()) return error('Вход по телефону пока недоступен.', 503)
+  if (!whatsappOtpConfig() && !consoleDeliveryEnabled())
+    return error('Вход по телефону пока недоступен.', 503)
   const { phone: input, code, consent } = (await request.json().catch(() => null)) ?? {}
   const phone = normalizePhone(input)
   if (!phone || typeof code !== 'string' || !/^\d{4}$/.test(code)) return invalid()
