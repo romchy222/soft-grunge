@@ -294,7 +294,7 @@ export async function readMoySkladOrderStatus(
   if (state === 'новый') return 'new'
 }
 
-type Counterparty = { id: string; phone?: string; bonusPoints?: number }
+type Counterparty = { id: string; name?: string; phone?: string; bonusPoints?: number }
 async function findCounterparty(phone: string) {
   const normalized = normalizePhone(phone)
   if (!normalized) return
@@ -309,25 +309,119 @@ async function findCounterparty(phone: string) {
   return matches.length === 1 ? matches[0] : undefined
 }
 
+function counterpartyFullName(
+  orderName: string,
+  user?: Pick<User, 'firstName' | 'lastName'> | null,
+  fallbackPhone?: string,
+) {
+  const cleanOrderName = orderName.trim()
+  const first = user?.firstName?.trim()
+  const last = user?.lastName?.trim()
+  const profileName = [first, last].filter(Boolean).join(' ')
+  if (profileName && first && last && cleanOrderName.toLowerCase() === first.toLowerCase()) {
+    return profileName
+  }
+  return cleanOrderName || profileName || fallbackPhone || 'Покупатель Soft Grunge'
+}
+
+async function ensureOrderCounterparty(order: Order, user?: User | null): Promise<string> {
+  const phone = normalizePhone(order.customerPhone) || order.customerPhone.trim()
+  const name = counterpartyFullName(order.customerName, user, phone)
+  const guestId = process.env.MOYSKLAD_GUEST_COUNTERPARTY_ID
+  const linkedId =
+    user?.moyskladCounterpartyId &&
+    uuid.test(user.moyskladCounterpartyId) &&
+    user.moyskladCounterpartyId !== guestId
+      ? user.moyskladCounterpartyId
+      : undefined
+
+  let existing: Counterparty | undefined
+  if (linkedId) {
+    try {
+      existing = await request<Counterparty>('entity/counterparty/' + identifier(linkedId))
+    } catch {
+      existing = undefined
+    }
+  }
+  if (!existing && phone) {
+    const found = await findCounterparty(phone)
+    if (found && found.id !== guestId) existing = found
+  }
+  if (existing) {
+    const existingPhone = normalizePhone(existing.phone)
+    const existingName = existing.name?.trim() || ''
+    const needsPhone = Boolean(phone) && existingPhone !== phone
+    const hasBetterName =
+      Boolean(name) && (!existingName || (name.includes(' ') && name !== existingName))
+    if (needsPhone || hasBetterName) {
+      try {
+        await request(
+          'entity/counterparty/' + identifier(existing.id),
+          undefined,
+          {
+            ...(hasBetterName ? { name } : {}),
+            ...(needsPhone ? { phone } : {}),
+          },
+          'PUT',
+        )
+      } catch {}
+    }
+    return identifier(existing.id)
+  }
+
+  const created = await request<{ id: string }>('entity/counterparty', undefined, {
+    name,
+    phone,
+    companyType: 'individual',
+  })
+  return identifier(created.id)
+}
+
+export async function syncCounterpartyProfile(
+  counterpartyId: string,
+  name: string,
+  phone?: string | null,
+) {
+  if (isMockMoySklad() || !isMoySkladConfigured()) return
+  const guestId = process.env.MOYSKLAD_GUEST_COUNTERPARTY_ID
+  if (!uuid.test(counterpartyId) || counterpartyId === guestId) return
+  const cleanName = name.trim()
+  const cleanPhone = normalizePhone(phone) || phone?.trim() || undefined
+  if (!cleanName && !cleanPhone) return
+  try {
+    await request(
+      'entity/counterparty/' + identifier(counterpartyId),
+      undefined,
+      {
+        ...(cleanName ? { name: cleanName } : {}),
+        ...(cleanPhone ? { phone: cleanPhone } : {}),
+      },
+      'PUT',
+    )
+  } catch {}
+}
+
 export async function createMoySkladOrder(
   order: Order,
-  linkedId?: string | null,
+  user?: User | null,
   req?: PayloadRequest,
-) {
+): Promise<{ orderId: string; counterpartyId: string }> {
   if (isMockMoySklad()) {
     if (req && order.type === 'order') await transferMockReserve(order, req)
-    return mockOrderId(order.id)
+    return {
+      orderId: mockOrderId(order.id),
+      counterpartyId: user?.moyskladCounterpartyId || 'MS-MOCK-COUNTERPARTY-' + order.id,
+    }
   }
   const code = order.idempotencyKey
   const existing = await request<Listing<{ id: string }>>('entity/customerorder', {
     filter: 'syncId=' + identifier(code),
     limit: '1',
   })
-  if (existing.rows[0]) return identifier(existing.rows[0].id)
-  const counterparty =
-    linkedId ||
-    (await findCounterparty(order.customerPhone))?.id ||
-    process.env.MOYSKLAD_GUEST_COUNTERPARTY_ID
+  const counterparty = await ensureOrderCounterparty(order, user)
+  if (existing.rows[0]) {
+    return { orderId: identifier(existing.rows[0].id), counterpartyId: counterparty }
+  }
   const preorder = order.type === 'preorder'
   const document = await request<{ id: string }>('entity/customerorder', undefined, {
     name: order.orderNumber,
@@ -355,7 +449,7 @@ export async function createMoySkladOrder(
       reserve: preorder ? 0 : item.quantity,
     })),
   })
-  return identifier(document.id)
+  return { orderId: identifier(document.id), counterpartyId: counterparty }
 }
 
 export async function releaseMoySkladReserve(orderId: string) {
@@ -394,6 +488,7 @@ type Transaction = {
 
 export async function readCustomerLoyalty(
   phone: string,
+  counterpartyId?: string | null,
 ): Promise<
   Partial<
     Pick<
@@ -407,7 +502,17 @@ export async function readCustomerLoyalty(
     >
   >
 > {
-  const customer = await findCounterparty(phone)
+  const guestId = process.env.MOYSKLAD_GUEST_COUNTERPARTY_ID
+  const directId =
+    counterpartyId && uuid.test(counterpartyId) && counterpartyId !== guestId
+      ? counterpartyId
+      : undefined
+  let customer = await findCounterparty(phone)
+  if (!customer && directId) {
+    try {
+      customer = await request<Counterparty>('entity/counterparty/' + identifier(directId))
+    } catch {}
+  }
   if (!customer) return {}
   const agent = entity('counterparty', customer.id)
   const filter = 'agent=' + agent + ';applicable=true'
@@ -479,9 +584,6 @@ export async function syncCustomerLoyalty(phone: string, payload?: Payload) {
   const normalized = normalizePhone(phone)
   if (!normalized) return false
   payload ??= await localPayload()
-  const mock = isMockMoySklad() ? mockLoyalty(normalized) : undefined
-  const data = mock?.data ?? (await readCustomerLoyalty(normalized))
-  if (!mock && !data.moyskladCounterpartyId) return false
   const {
     docs: [user],
   } = await payload.find({
@@ -490,6 +592,9 @@ export async function syncCustomerLoyalty(phone: string, payload?: Payload) {
     depth: 0,
     limit: 1,
   })
+  const mock = isMockMoySklad() ? mockLoyalty(normalized) : undefined
+  const data = mock?.data ?? (await readCustomerLoyalty(normalized, user?.moyskladCounterpartyId))
+  if (!mock && !data.moyskladCounterpartyId) return false
   if (user) await payload.update({ collection: 'users', id: user.id, data })
   return mock ? { ...data, status: mock.status } : Boolean(user)
 }

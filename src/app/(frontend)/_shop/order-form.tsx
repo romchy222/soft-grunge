@@ -103,14 +103,14 @@ export function OrderForm({
   return (
     <form className="sg-panel sg-form" onSubmit={submit}>
       <label className="sg-field">
-        Имя
+        Имя и фамилия
         <input
           name="name"
-          autoComplete="given-name"
+          autoComplete="name"
           defaultValue={name}
           required
           maxLength={100}
-          placeholder="Твоё имя"
+          placeholder="Имя и фамилия"
         />
       </label>
       <label className="sg-field">

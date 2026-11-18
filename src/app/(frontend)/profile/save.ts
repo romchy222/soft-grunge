@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { shopCustomer, shopPayload } from '../_shop/data'
+import { syncCounterpartyProfile } from '@/lib/moysklad'
 
 export async function saveProfile(_previous: string, form: FormData) {
   const user = await shopCustomer()
@@ -34,16 +35,22 @@ export async function saveProfile(_previous: string, form: FormData) {
         },
       })
     } else if (text('section') === 'personal') {
+      const firstName = text('firstName').slice(0, 80) || null
+      const lastName = text('lastName').slice(0, 80) || null
       await payload.update({
         collection: 'users',
         id: user.id,
         user,
         overrideAccess: false,
         data: {
-          firstName: text('firstName').slice(0, 80) || null,
-          lastName: text('lastName').slice(0, 80) || null,
+          firstName,
+          lastName,
         },
       })
+      const fullName = [firstName, lastName].filter(Boolean).join(' ')
+      if (user.moyskladCounterpartyId && (fullName || user.phone)) {
+        await syncCounterpartyProfile(user.moyskladCounterpartyId, fullName, user.phone)
+      }
     } else return 'Не удалось сохранить изменения.'
     revalidatePath('/profile')
     return 'Изменения сохранены.'

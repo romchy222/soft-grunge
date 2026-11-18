@@ -10,6 +10,7 @@ import {
 import { sendTelegramMessage } from '@/lib/telegram'
 import { withOrderStock } from '@/lib/order-stock'
 import { isMockMoySklad, transferMockReserve } from '@/lib/mock-moysklad'
+import { normalizePhone } from '@/app/(frontend)/_shop/phone'
 
 const mockQueueSuffix = isMockMoySklad() ? '-mock' : ''
 export const moyQueue = 'moysklad-orders' + mockQueueSuffix
@@ -115,6 +116,7 @@ export const synchronizeOrderTask: TaskConfig<OrderInput> = {
       return { output: {} }
     const syncAttempts = (order.syncAttempts ?? 0) + 1
     try {
+      const normalizedPhone = normalizePhone(order.customerPhone)
       const user =
         typeof order.user === 'number'
           ? await payload.findByID({
@@ -123,7 +125,18 @@ export const synchronizeOrderTask: TaskConfig<OrderInput> = {
               depth: 0,
               disableErrors: true,
             })
-          : null
+          : normalizedPhone
+            ? (
+                await payload.find({
+                  collection: 'users',
+                  where: {
+                    and: [{ role: { equals: 'customer' } }, { phone: { equals: normalizedPhone } }],
+                  },
+                  depth: 0,
+                  limit: 1,
+                })
+              ).docs[0] ?? null
+            : null
       await withOrderStock(
         payload,
         order.type === 'order' ? order.items.map((item) => item.moyskladVariantId) : [],
@@ -136,9 +149,13 @@ export const synchronizeOrderTask: TaskConfig<OrderInput> = {
             disableErrors: true,
           })
           if (!current || current.status === 'cancelled' || current.syncStatus === 'synced') return
-          const id =
-            current.moyskladOrderId ||
-            (await createMoySkladOrder(current, user?.moyskladCounterpartyId, transaction))
+          let orderId = current.moyskladOrderId
+          let counterpartyId: string | undefined
+          if (!orderId) {
+            const created = await createMoySkladOrder(current, user, transaction)
+            orderId = created.orderId
+            counterpartyId = created.counterpartyId
+          }
           if (current.type === 'order') {
             const configuredMinutes = Number(process.env.MOYSKLAD_RESERVE_TTL_MINUTES || '1440')
             const minutes =
@@ -155,8 +172,29 @@ export const synchronizeOrderTask: TaskConfig<OrderInput> = {
             collection: 'orders',
             id: order.id,
             req: transaction,
-            data: { moyskladOrderId: id, syncStatus: 'synced', syncAttempts },
+            data: {
+              moyskladOrderId: orderId,
+              syncStatus: 'synced',
+              syncAttempts,
+              ...(user && !current.user ? { user: user.id } : {}),
+            },
           })
+          if (user && counterpartyId) {
+            if (!isMockMoySklad() && user.moyskladCounterpartyId !== counterpartyId) {
+              await payload.update({
+                collection: 'users',
+                id: user.id,
+                req: transaction,
+                data: { moyskladCounterpartyId: counterpartyId },
+              })
+            }
+            await payload.jobs.queue({
+              task: 'syncCustomerLoyalty',
+              queue: moyQueue,
+              input: { userId: user.id },
+              req: transaction,
+            })
+          }
         },
       )
       return { output: {} }
