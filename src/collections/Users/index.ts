@@ -12,6 +12,7 @@ const adminOrCustomer: Access = ({ req: { user } }) => {
 
 export const Users: CollectionConfig = {
   slug: 'users',
+  labels: { singular: 'Пользователь', plural: 'Пользователи' },
   access: {
     admin: canManageContent,
     create: isAdmin,

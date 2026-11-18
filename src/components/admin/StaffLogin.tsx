@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, type FormEvent } from 'react'
-import './admin.css'
 
 export default function StaffLogin() {
   const [codeStep, setCodeStep] = useState(false)

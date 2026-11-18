@@ -19,6 +19,7 @@ const readBanners: Access = (args) => {
 
 export const Banners: CollectionConfig = {
   slug: 'banners',
+  labels: { singular: 'Баннер', plural: 'Баннеры' },
   access: {
     create: canManageContent,
     read: readBanners,

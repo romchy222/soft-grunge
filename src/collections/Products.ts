@@ -7,6 +7,7 @@ import { isMockMoySklad } from '@/lib/mock-moysklad'
 
 export const Products: CollectionConfig = {
   slug: 'products',
+  labels: { singular: 'Товар', plural: 'Товары' },
   access: { create: isAdmin, read: anyone, update: canManageContent, delete: isAdmin },
   admin: {
     useAsTitle: 'originalName',
@@ -38,15 +39,21 @@ export const Products: CollectionConfig = {
     { name: 'moyskladId', type: 'text', unique: true, required: true, ...serverManagedField },
     { name: 'article', type: 'text', index: true, ...serverManagedField },
     { name: 'originalName', type: 'text', ...serverManagedField },
-    { name: 'displayName', type: 'text' },
-    { name: 'searchSynonyms', type: 'textarea' },
-    { name: 'description', type: 'textarea' },
+    { name: 'displayName', label: 'Название на витрине', type: 'text' },
+    { name: 'searchSynonyms', label: 'Поисковые синонимы', type: 'textarea' },
+    { name: 'description', label: 'Описание', type: 'textarea' },
     { name: 'category', type: 'select', options: ['shoes', 'clothes', 'accessories'] },
     { name: 'subCategory', type: 'select', options: ['top', 'bottom', 'shoes', 'accessories'] },
     { name: 'price', type: 'number', min: 0, ...serverManagedField },
     { name: 'oldPrice', type: 'number', min: 0, ...serverManagedField },
     { name: 'isNew', type: 'checkbox', defaultValue: false },
-    { name: 'images', type: 'upload', relationTo: 'media', hasMany: true },
+    {
+      name: 'images',
+      label: 'Фотографии товара',
+      type: 'upload',
+      relationTo: 'media',
+      hasMany: true,
+    },
     { name: 'transparentImage', type: 'upload', relationTo: 'media' },
     {
       name: 'sizes',

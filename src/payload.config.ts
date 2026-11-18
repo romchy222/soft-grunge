@@ -1,4 +1,5 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
+import { ru } from '@payloadcms/translations/languages/ru'
 import sharp from 'sharp'
 import path from 'path'
 import { buildConfig, PayloadRequest } from 'payload'
@@ -40,10 +41,18 @@ const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
 export default buildConfig({
+  i18n: { fallbackLanguage: 'ru', supportedLanguages: { ru } },
   admin: {
+    theme: 'dark',
     components: {
       beforeDashboard: ['@/components/admin/DashboardStats'],
+      beforeNavLinks: ['@/components/admin/AdminNav#AdminNav'],
+      graphics: {
+        Logo: '@/components/admin/AdminNav#AdminWordmark',
+        Icon: '@/components/admin/AdminNav#AdminWordmark',
+      },
       views: {
+        dashboard: { Component: '@/components/admin/AdminDashboard' },
         login: { Component: '@/components/admin/StaffLogin' },
         createFirstUser: { Component: '@/components/admin/StaffSetup' },
       },

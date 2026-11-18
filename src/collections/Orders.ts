@@ -10,6 +10,7 @@ const adminOrOwner: Access = ({ req: { user } }) => {
 
 export const Orders: CollectionConfig = {
   slug: 'orders',
+  labels: { singular: 'Заказ', plural: 'Заказы' },
   access: { create: isAdmin, read: adminOrOwner, update: adminOrOwner, delete: isAdmin },
   admin: { useAsTitle: 'orderNumber' },
   fields: [
