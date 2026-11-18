@@ -7,7 +7,6 @@ import {
   Menu,
   Search,
   ShoppingBag,
-  ShoppingCart,
   UserRound,
   X,
 } from 'lucide-react'
@@ -25,11 +24,12 @@ const tabs = [
 ]
 
 const shopSections = [
-  { path: '/catalog', label: 'Каталог' },
-  { path: '/compose', label: 'Конструктор сетов' },
   { path: '/catalog?new=1', label: 'Новинки' },
-  { path: '/orders', label: 'Заказы' },
-  { path: '/info', label: 'О магазине' },
+  { path: '/catalog?category=clothes', label: 'Одежда' },
+  { path: '/catalog?category=shoes', label: 'Обувь' },
+  { path: '/catalog?category=accessories', label: 'Аксессуары' },
+  { path: '/compose', label: 'Сеты' },
+  { path: '/info', label: 'Инфо' },
 ]
 
 export function ShopNavigation() {
@@ -81,18 +81,18 @@ export function ShopNavigation() {
             >
               <Search />
             </Link>
-            <Link className="sg-icon sg-desktop-action" href="/profile" aria-label="Профиль">
-              <UserRound />
-            </Link>
             <Link className="sg-icon" href="/favorites" aria-label="Избранное">
               <Heart />
+            </Link>
+            <Link className="sg-icon sg-desktop-action" href="/profile" aria-label="Профиль">
+              <UserRound />
             </Link>
             <Link
               className="sg-icon sg-cart-icon"
               href="/cart"
               aria-label={count ? 'Корзина, товаров: ' + count : 'Корзина'}
             >
-              <ShoppingCart />
+              <ShoppingBag />
               {count > 0 && <span>{count}</span>}
             </Link>
           </div>
