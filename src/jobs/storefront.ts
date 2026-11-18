@@ -26,7 +26,7 @@ type OrderInput = { input: { orderId: number }; output: Record<string, never> }
 export const syncCatalogTask: TaskConfig = {
   slug: 'syncAssortment',
   schedule: [{ cron: '*/5 * * * *', queue: catalogQueue }],
-  concurrency: { key: () => 'moysklad-catalog', supersedes: true },
+  concurrency: { key: ({ queue }) => 'refresh-' + queue, supersedes: true },
   handler: async ({ req }) => {
     if (!isMoySkladConfigured()) return { output: {} }
     const results = await Promise.allSettled([
