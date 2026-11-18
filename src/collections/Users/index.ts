@@ -26,6 +26,7 @@ export const Users: CollectionConfig = {
     useAsTitle: 'email',
   },
   auth: {
+    tokenExpiration: 60 * 60 * 24 * 30,
     useSessions: true,
     loginWithUsername: { allowEmailLogin: true, requireEmail: false, requireUsername: false },
   },

@@ -5,13 +5,13 @@ import type { ReactNode } from 'react'
 
 export function ShopPages({ children, footer }: { children: ReactNode; footer: ReactNode }) {
   const path = usePathname()
-  const catalog = path === '/catalog'
+  const scrollable = path === '/' || path === '/catalog'
   const profile = path === '/profile'
 
   return (
     <div
       className={
-        catalog
+        scrollable
           ? 'sg-shop-pages'
           : profile
             ? 'sg-shop-pages sg-fit sg-fit-profile'
@@ -21,7 +21,7 @@ export function ShopPages({ children, footer }: { children: ReactNode; footer: R
       <main id="main" tabIndex={-1}>
         <div className="sg-page-content">{children}</div>
       </main>
-      {catalog && footer}
+      {scrollable && footer}
     </div>
   )
 }

@@ -43,7 +43,7 @@
 .sg-catalog-categories .sg-category img {
   object-fit: contain;
   object-position: center 20%;
-  filter: grayscale(1) brightness(0.58);
+  filter: brightness(0.75);
 }
 .sg-catalog-categories .sg-category > span {
   display: block;
