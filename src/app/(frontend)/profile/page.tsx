@@ -74,7 +74,11 @@ export default async function ProfilePage() {
     user?.bonusHistory?.slice().sort((a, b) => b.date.localeCompare(a.date)) ?? []
 
   return (
-    <Screen title="Личный кабинет" className="sg-profile-screen">
+    <Screen
+      title="Личный кабинет"
+      subtitle="Профиль, бонусы и заказы"
+      className="sg-profile-screen"
+    >
       <div className="sg-profile">
         <a href="#personal" className="sg-panel sg-profile-person">
           <Image src="/soft-grunge/avatar.webp" alt="" width={76} height={76} />
@@ -137,7 +141,12 @@ export default async function ProfilePage() {
           </ul>
         </article>
         <div className="sg-profile-actions">
-          <ProfilePanel id="parameters" title="Мои параметры" icon={<Ruler />}>
+          <ProfilePanel
+            id="parameters"
+            title="Мои параметры"
+            subtitle="Рост, вес, размер обуви и одежды"
+            icon={<Ruler />}
+          >
             {user ? (
               <ProfileEditor
                 section="params"
@@ -153,7 +162,12 @@ export default async function ProfilePage() {
               <p>Войди, чтобы сохранить свои параметры.</p>
             )}
           </ProfilePanel>
-          <ProfilePanel id="bonus-history" title="История бонусов" icon={<Coins />}>
+          <ProfilePanel
+            id="bonus-history"
+            title="История бонусов"
+            subtitle="Начисления и списания"
+            icon={<Coins />}
+          >
             {bonusHistory.length ? (
               <ul className="sg-bonus-history">
                 {bonusHistory.map((operation) => (
@@ -178,11 +192,15 @@ export default async function ProfilePage() {
             )}
           </ProfilePanel>
           <Link className="sg-panel sg-profile-shortcut" href="/orders">
-            <Box /> Мои заказы
+            <Box />
+            <span>
+              Мои заказы<small>История заказов с сайта</small>
+            </span>
           </Link>
           <ProfilePanel
             id="personal"
             title={user ? 'Личные данные' : 'Вход в профиль'}
+            subtitle={user ? 'Имя, фамилия, номер телефона' : 'WhatsApp или Telegram'}
             icon={<UserRound />}
           >
             {user && (
@@ -199,6 +217,12 @@ export default async function ProfilePage() {
             )}
             <AccountSession signedIn={Boolean(user)} />
           </ProfilePanel>
+          <Link className="sg-panel sg-profile-shortcut" href="/rating">
+            <Trophy />
+            <span>
+              Топ покупателей<small>Общий рейтинг покупателей</small>
+            </span>
+          </Link>
         </div>
       </div>
     </Screen>

@@ -6,11 +6,13 @@ import { X } from 'lucide-react'
 export function ProfilePanel({
   id,
   title,
+  subtitle,
   icon,
   children,
 }: {
   id: string
   title: string
+  subtitle: string
   icon: ReactNode
   children: ReactNode
 }) {
@@ -29,7 +31,10 @@ export function ProfilePanel({
     <div className="sg-profile-action">
       <button type="button" className="sg-panel" onClick={() => dialog.current?.showModal()}>
         {icon}
-        <span>{title}</span>
+        <span>
+          {title}
+          <small>{subtitle}</small>
+        </span>
       </button>
       <dialog
         ref={dialog}
