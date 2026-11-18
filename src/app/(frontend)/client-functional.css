@@ -231,30 +231,30 @@
   }
 }
 
-.sg-paged .sg-compose-screen {
+.sg-fit .sg-compose-screen {
   padding-block: 10px 12px;
 }
-.sg-paged .sg-compose-screen > h1 {
+.sg-fit .sg-compose-screen > h1 {
   font-size: clamp(1.45rem, 3.4vw, 2rem);
   margin-bottom: 8px;
 }
-.sg-paged .sg-compose > .sg-pills {
+.sg-fit .sg-compose > .sg-pills {
   margin-bottom: 7px;
 }
-.sg-paged .sg-compose-canvas {
+.sg-fit .sg-compose-canvas {
   width: min(100%, clamp(148px, calc(100dvh - 390px), 476px));
   margin-inline: auto;
 }
-.sg-paged .sg-compose:has(.sg-compose-item-actions) .sg-compose-canvas {
+.sg-fit .sg-compose:has(.sg-compose-item-actions) .sg-compose-canvas {
   width: min(100%, clamp(135px, calc(100dvh - 460px), 420px));
 }
-.sg-paged .sg-compose-controls {
+.sg-fit .sg-compose-controls {
   position: static;
   gap: 6px;
   padding: 7px 9px;
 }
-.sg-paged .sg-compose-controls > .sg-button,
-.sg-paged .sg-compose-submit .sg-button {
+.sg-fit .sg-compose-controls > .sg-button,
+.sg-fit .sg-compose-submit .sg-button {
   min-height: 40px;
   padding-block: 6px;
 }

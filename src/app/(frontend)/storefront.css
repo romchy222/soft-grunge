@@ -1335,68 +1335,55 @@
 }
 
 /* Fixed-height storefront sections. The catalog retains document scrolling. */
-.sg-body:has(.sg-paged) {
+.sg-body:has(.sg-fit) {
   display: flex;
   flex-direction: column;
   height: 100dvh;
   min-height: 0;
   overflow: hidden;
 }
-.sg-body:has(.sg-paged) > .sg-header {
+.sg-body:has(.sg-fit) > .sg-header {
   flex: none;
 }
-.sg-paged {
+.sg-fit {
   display: flex;
   flex: 1;
   flex-direction: column;
   min-height: 0;
 }
-.sg-body .sg-paged #main {
+.sg-body .sg-fit #main {
   flex: 1;
   min-height: 0;
   padding-bottom: 0;
-  overflow: hidden;
-  overscroll-behavior: none;
+  overflow: clip;
 }
-.sg-paged #main:focus {
+.sg-fit #main:focus {
   outline: none;
 }
 .sg-page-content {
   display: flow-root;
 }
-.sg-page-turn {
-  flex: none;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 14px;
-  padding: 6px 16px;
-  background: var(--sg-wall);
-  border-top: 1px solid var(--sg-line);
-  font-variant-numeric: tabular-nums;
+.sg-fit .sg-page-content {
+  transform: scale(var(--sg-fit-scale, 1));
+  transform-origin: top center;
 }
-.sg-page-turn .sg-button {
-  min-height: 38px;
-  min-width: 80px;
-  padding-block: 5px;
-}
-.sg-paged .sg-screen,
-.sg-paged .sg-home {
+.sg-fit .sg-screen,
+.sg-fit .sg-home {
   padding-bottom: 20px;
 }
-.sg-paged .sg-hero {
+.sg-fit .sg-hero {
   min-height: clamp(225px, calc(100dvh - 365px), 540px);
 }
 @media (max-width: 767px) {
-  .sg-paged {
+  .sg-fit {
     margin-bottom: calc(61px + env(safe-area-inset-bottom));
   }
   .sg-header:has(.sg-menu) .sg-menu {
     max-height: calc(100dvh - 128px);
     overflow: auto;
   }
-  .sg-paged .sg-screen,
-  .sg-paged .sg-home {
+  .sg-fit .sg-screen,
+  .sg-fit .sg-home {
     padding-top: 16px;
   }
 }
