@@ -50,8 +50,10 @@
   height: 20%;
 }
 .sg-canvas-placeholder[data-slot='accessories'] {
-  width: 26%;
+  width: 31%;
   height: 21%;
+  padding-inline: 6px;
+  text-align: center;
 }
 .sg-canvas-item {
   display: grid;

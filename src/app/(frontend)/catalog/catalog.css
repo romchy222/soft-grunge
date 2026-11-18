@@ -38,7 +38,10 @@
 .sg-catalog-categories .sg-category {
   aspect-ratio: 0.71;
   border-radius: 10px;
-  background: #282828;
+  background: #7e7e7e;
+}
+.sg-catalog-categories .sg-category::after {
+  background: linear-gradient(0deg, #121315 0%, #121315d9 32%, transparent 62%);
 }
 .sg-catalog-categories .sg-category img {
   object-fit: contain;
@@ -426,13 +429,14 @@
   .sg-catalog-categories .sg-category img {
     position: static;
     z-index: auto;
-    background: #252525;
+    background: #7e7e7e;
     width: clamp(43px, 5vw, 65px);
     height: auto;
     aspect-ratio: 1;
     border: 1px solid #565656;
     border-radius: 50%;
     flex-shrink: 0;
+    object-fit: cover;
     object-position: center;
   }
   .sg-catalog-categories .sg-category[aria-current='true'] img {
