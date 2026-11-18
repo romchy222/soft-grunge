@@ -4,7 +4,6 @@ import { shopPayload } from './data'
 import { moyQueue } from '@/jobs/storefront'
 import { after } from 'next/server'
 import { isMoySkladConfigured, syncCustomerLoyalty } from '@/lib/moysklad'
-import { sendWhatsAppCode, whatsappOtpConfig } from '@/lib/whatsapp-otp'
 import { setCustomerSession, sign } from './customer-session'
 import { beginTelegramLogin, savePhoneCode, telegramLoginConfig } from './telegram-login'
 
@@ -16,12 +15,11 @@ function consoleDeliveryEnabled() {
 }
 
 export async function sendPhoneCode(request: Request) {
-  const whatsapp = whatsappOtpConfig()
-  const { phone: input, channel } = (await request.json().catch(() => null)) ?? {}
+  const { phone: input } = (await request.json().catch(() => null)) ?? {}
   const phone = normalizePhone(input)
   if (!phone) return error('Укажи номер в формате +7 (7XX) XXX-XX-XX.', 400)
-  if (channel === 'telegram') return beginTelegramLogin(phone)
-  if (!whatsapp && !consoleDeliveryEnabled()) return error('Отправка кодов пока недоступна.', 503)
+  if (telegramLoginConfig()) return beginTelegramLogin(phone)
+  if (!consoleDeliveryEnabled()) return error('Вход через Telegram пока недоступен.', 503)
 
   const key = sign('phone-lookup', phone)
   const code = String(randomInt(10000)).padStart(4, '0')
@@ -29,25 +27,12 @@ export async function sendPhoneCode(request: Request) {
   const payload = await shopPayload()
   if (!(await savePhoneCode(payload.db, key, digest)))
     return error('Новый код можно запросить через минуту.', 429)
-  if (whatsapp) {
-    try {
-      await sendWhatsAppCode(whatsapp, phone, code)
-    } catch (deliveryError) {
-      await payload.db.pool.query(
-        'UPDATE phone_challenges SET expires_at = now() WHERE phone_key = $1 AND digest = $2',
-        [key, digest],
-      )
-      payload.logger.warn({ err: deliveryError }, 'WhatsApp verification delivery failed')
-      return error('Не удалось отправить код в WhatsApp. Попробуй через минуту.', 503)
-    }
-  } else {
-    console.info('[Soft Grunge OTP …' + phone.slice(-2) + '] ' + code)
-  }
+  console.info('[Soft Grunge OTP …' + phone.slice(-2) + '] ' + code)
   return Response.json({ ok: true, expiresIn: 300 })
 }
 
 export async function verifyPhoneCode(request: Request) {
-  if (!whatsappOtpConfig() && !telegramLoginConfig() && !consoleDeliveryEnabled())
+  if (!telegramLoginConfig() && !consoleDeliveryEnabled())
     return error('Вход по телефону пока недоступен.', 503)
   const { phone: input, code, consent } = (await request.json().catch(() => null)) ?? {}
   const phone = normalizePhone(input)

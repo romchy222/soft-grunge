@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowRight, Check, MessageCircle } from 'lucide-react'
+import { ArrowRight, Check, Send } from 'lucide-react'
 import Link from 'next/link'
 import { useRef, useState, type FormEvent } from 'react'
 import type { OrderLine, OrderResult, StockIssue } from './checkout-action'
@@ -26,7 +26,7 @@ export function OrderForm({
   preorder = false,
   name = '',
   phone: initialPhone = '',
-  whatsapp,
+  telegram = 'https://t.me/SoftGrunge_bot',
   onAccepted,
   onStockIssue,
 }: {
@@ -34,7 +34,7 @@ export function OrderForm({
   preorder?: boolean
   name?: string
   phone?: string
-  whatsapp?: string
+  telegram?: string
   onAccepted?: () => void
   onStockIssue?: (items: StockIssue[]) => void
 }) {
@@ -88,10 +88,10 @@ export function OrderForm({
         <Check size={32} />
         <h1>{preorder ? 'ЗАЯВКА ПРИНЯТА!' : 'ЗАКАЗ ПРИНЯТ!'}</h1>
         <strong>{accepted}</strong>
-        <p>Ожидайте подтверждения менеджером в WhatsApp.</p>
-        {whatsapp && (
-          <a className="sg-button" href={whatsapp} target="_blank" rel="noreferrer">
-            <MessageCircle size={18} /> Написать в WhatsApp
+        <p>Ожидайте подтверждения менеджером в Telegram.</p>
+        {telegram && (
+          <a className="sg-button" href={telegram} target="_blank" rel="noreferrer">
+            <Send size={18} /> Написать в Telegram
           </a>
         )}
         <Link className="sg-button sg-outline" href="/catalog">

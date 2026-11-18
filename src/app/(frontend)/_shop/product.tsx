@@ -212,7 +212,9 @@ function SizePicker({ product }: { product: ShopProduct }) {
               <OrderForm
                 key={size.key}
                 lines={[{ productId: product.id, variant: size.key, quantity: 1 }]}
-                whatsapp={process.env.NEXT_PUBLIC_SOFT_GRUNGE_WHATSAPP}
+                telegram={
+                  process.env.NEXT_PUBLIC_SOFT_GRUNGE_TELEGRAM || 'https://t.me/SoftGrunge_bot'
+                }
                 preorder
               />
             </div>

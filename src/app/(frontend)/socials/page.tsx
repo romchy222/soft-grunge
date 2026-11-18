@@ -1,4 +1,4 @@
-import { ArrowUpRight, Instagram, MessageCircle, Music2, Send, type LucideIcon } from 'lucide-react'
+import { ArrowUpRight, Instagram, Music2, Send, type LucideIcon } from 'lucide-react'
 import { socialLinks } from '../_shop/data'
 import { Screen } from '../_shop/ui'
 
@@ -8,7 +8,6 @@ export default function SocialsPage() {
   const links = socialLinks()
   const entries: [string, string | undefined, LucideIcon][] = [
     ['Instagram', links.instagram, Instagram],
-    ['WhatsApp', links.whatsapp, MessageCircle],
     ['Telegram', links.telegram, Send],
     ['TikTok', links.tiktok, Music2],
   ]

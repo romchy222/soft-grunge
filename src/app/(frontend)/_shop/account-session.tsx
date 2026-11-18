@@ -13,7 +13,6 @@ export function AccountSession({ signedIn }: { signedIn: boolean }) {
   const [pending, setPending] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
-  const [channel, setChannel] = useState<'whatsapp' | 'telegram'>('whatsapp')
   const [telegramUrl, setTelegramUrl] = useState('')
 
   async function submit(event: FormEvent<HTMLFormElement>, resend = false) {
@@ -28,7 +27,7 @@ export function AccountSession({ signedIn }: { signedIn: boolean }) {
       const response = await fetch('/api/auth/' + action, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone, code, channel, consent: form.has('consent') }),
+        body: JSON.stringify({ phone, code, channel: 'telegram', consent: form.has('consent') }),
       })
       const result = await response.json()
       if (!response.ok) throw new Error(result.error)
@@ -76,20 +75,6 @@ export function AccountSession({ signedIn }: { signedIn: boolean }) {
         )
       }
     >
-      {!sent && (
-        <label className="sg-field">
-          Способ входа
-          <select
-            value={channel}
-            onChange={(event) =>
-              setChannel(event.target.value === 'telegram' ? 'telegram' : 'whatsapp')
-            }
-          >
-            <option value="whatsapp">WhatsApp</option>
-            <option value="telegram">Telegram</option>
-          </select>
-        </label>
-      )}
       <label className="sg-field">
         Номер телефона
         <input
@@ -111,7 +96,7 @@ export function AccountSession({ signedIn }: { signedIn: boolean }) {
             </a>
           )}
           <label className="sg-field">
-            Четырёхзначный код из {channel === 'telegram' ? 'Telegram' : 'WhatsApp'}
+            Четырёхзначный код из Telegram
             <input
               name="code"
               value={code}
@@ -138,13 +123,7 @@ export function AccountSession({ signedIn }: { signedIn: boolean }) {
       )}
       {message && <p role="status">{message}</p>}
       <button className="sg-button" disabled={pending}>
-        {pending
-          ? 'Подожди…'
-          : sent
-            ? 'Войти'
-            : channel === 'telegram'
-              ? 'Войти через Telegram'
-              : 'Получить код в WhatsApp'}
+        {pending ? 'Подожди…' : sent ? 'Войти' : 'Войти через Telegram'}
       </button>
       {sent && (
         <div className="sg-account-links">

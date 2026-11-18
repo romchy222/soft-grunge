@@ -272,7 +272,7 @@ export const notifyOrderTask: TaskConfig<OrderInput> = {
       disableErrors: true,
     })
     if (!order || order.telegramNotifiedAt) return { output: {} }
-    const contact = 'https://wa.me/' + order.customerPhone.replace(/\D/g, '')
+    const contact = 'https://t.me/+' + order.customerPhone.replace(/\D/g, '')
     const total = new Intl.NumberFormat('ru-KZ').format(order.totalAmount ?? 0)
     const heading =
       (isMockMoySklad() ? '[MOCK] ' : '') +

@@ -38,7 +38,7 @@ export default async function OrdersPage() {
     sort: '-createdAt',
     limit: 30,
   })
-  const whatsapp = socialLinks().whatsapp
+  const telegram = socialLinks().telegram
   return (
     <Screen title="Мои заказы">
       {orders.docs.length ? (
@@ -67,14 +67,14 @@ export default async function OrdersPage() {
                   </li>
                 ))}
               </ul>
-              {whatsapp && (
+              {telegram && (
                 <a
                   className="sg-button sg-outline"
                   target="_blank"
                   rel="noreferrer"
-                  href={orderContact(whatsapp, order.orderNumber || String(order.id))}
+                  href={telegram}
                 >
-                  Связаться по заказу в WhatsApp
+                  Связаться по заказу в Telegram
                 </a>
               )}
             </details>
@@ -85,13 +85,4 @@ export default async function OrdersPage() {
       )}
     </Screen>
   )
-}
-
-function orderContact(base: string, number: string) {
-  const contact = new URL(base)
-  contact.searchParams.set(
-    'text',
-    'Здравствуйте! Уточните, пожалуйста, статус заказа ' + number + '.',
-  )
-  return contact.toString()
 }

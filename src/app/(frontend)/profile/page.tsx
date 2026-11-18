@@ -199,7 +199,7 @@ export default async function ProfilePage() {
           <ProfilePanel
             id="personal"
             title={user ? 'Личные данные' : 'Вход в профиль'}
-            subtitle={user ? 'Имя, фамилия, номер телефона' : 'WhatsApp или Telegram'}
+            subtitle={user ? 'Имя, фамилия, номер телефона' : 'Вход через Telegram'}
             icon={<UserRound size={18} />}
           >
             {user && (

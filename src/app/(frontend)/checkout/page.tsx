@@ -9,7 +9,7 @@ export default async function CheckoutPage() {
     <Checkout
       name={fullName}
       phone={user?.phone ?? ''}
-      whatsapp={socialLinks().whatsapp}
+      telegram={socialLinks().telegram}
     />
   )
 }

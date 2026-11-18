@@ -10,11 +10,11 @@ import { OrderForm } from '../_shop/order-form'
 export function Checkout({
   name,
   phone,
-  whatsapp,
+  telegram,
 }: {
   name: string
   phone: string
-  whatsapp?: string
+  telegram?: string
 }) {
   const { ready, state, clear, markStock } = useShop()
   const [done, setDone] = useState(false)
@@ -50,7 +50,7 @@ export function Checkout({
           }))}
           name={name}
           phone={phone}
-          whatsapp={whatsapp}
+          telegram={telegram}
           onStockIssue={markStock}
           onAccepted={() => {
             setDone(true)

@@ -95,8 +95,7 @@ export async function ranking() {
 export function socialLinks() {
   return {
     instagram: 'https://www.instagram.com/softgrunge.kz/',
-    whatsapp: process.env.NEXT_PUBLIC_SOFT_GRUNGE_WHATSAPP,
-    telegram: process.env.NEXT_PUBLIC_SOFT_GRUNGE_TELEGRAM,
+    telegram: process.env.NEXT_PUBLIC_SOFT_GRUNGE_TELEGRAM || 'https://t.me/SoftGrunge_bot',
     tiktok: process.env.NEXT_PUBLIC_SOFT_GRUNGE_TIKTOK,
   }
 }
