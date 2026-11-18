@@ -22,9 +22,17 @@
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 50% 34%, rgb(48 49 52 / 14%) 0%, rgb(25 26 28 / 66%) 100%),
-    url('/soft-grunge/bg-industrial.webp') center top / cover no-repeat,
+    url('/soft-grunge/concrete.webp') 0 0 / 220px 220px repeat,
+    url('/soft-grunge/bg-industrial.webp') center / 100% 100% no-repeat,
     var(--sg-wall);
+}
+@media (min-width: 768px) {
+  .sg-body::before {
+    background:
+      url('/soft-grunge/concrete.webp') 0 0 / 220px 220px repeat,
+      url('/soft-grunge/bg-industrial-desktop.webp') center / 100% 100% no-repeat,
+      var(--sg-wall);
+  }
 }
 .sg-body #main {
   min-height: 55vh;
