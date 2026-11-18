@@ -1,0 +1,203 @@
+import type { Where } from 'payload'
+import Link from 'next/link'
+import Image from 'next/image'
+import { ChevronRight, House } from 'lucide-react'
+import { shopPayload, shopProduct } from '../_shop/data'
+import { categories } from '../_shop/model'
+import { EmptyState, Screen } from '../_shop/ui'
+import { CatalogFilters } from '../_shop/catalog-filters'
+import {
+  catalogAvailability,
+  catalogCategories,
+  catalogHref,
+  catalogSizes,
+  catalogSorts,
+  type CatalogQuery,
+} from '../_shop/catalog-model'
+import { ProductCard } from '../_shop/product'
+import './catalog.css'
+
+export const metadata = { title: 'Каталог' }
+const clothingKeywords = {
+  outerwear: ['puffer', 'jacket', 'coat', 'пуховик', 'куртк', 'пальто', 'парка', 'ветровк'],
+  hoodies: ['hoodie', 'sweatshirt', 'crewneck', 'худи', 'свитшот', 'толстовк'],
+}
+
+function categoryFilter(category: string): Where {
+  if (category === 'bottom') return { subCategory: { equals: 'bottom' } }
+  if (category === 'outerwear' || category === 'hoodies') {
+    const keywords = clothingKeywords[category]
+    return {
+      and: [
+        { subCategory: { equals: 'top' } },
+        {
+          or: ['originalName', 'displayName', 'searchSynonyms'].flatMap((field) =>
+            keywords.map((word) => ({ [field]: { like: word } })),
+          ),
+        },
+      ],
+    }
+  }
+  return { category: { equals: category } }
+}
+
+export default async function Catalog({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | undefined>>
+}) {
+  const params = await searchParams
+  const onlyNew = params.new === '1'
+  const category =
+    [...catalogCategories, ...categories].find(({ value }) => value === params.category)?.value ||
+    ''
+  const validSizes = catalogSizes(category)
+  const sort = catalogSorts.find(({ value }) => value === params.sort) ?? catalogSorts[0]
+  const query: CatalogQuery = {
+    new: onlyNew ? '1' : undefined,
+    category,
+    size: validSizes.includes(params.size || '') ? params.size! : '',
+    stock: catalogAvailability.find(({ value }) => value === params.stock)?.value || 'in',
+    sort: sort.value,
+    view: params.view === 'compact' ? 'compact' : 'grid',
+    min: /^\d{1,8}$/.test(params.min || '') ? params.min! : '',
+    max: /^\d{1,8}$/.test(params.max || '') ? params.max! : '',
+    q: typeof params.q === 'string' ? params.q.trim().slice(0, 100) : '',
+  }
+  const page = /^\d{1,5}$/.test(params.page || '') ? Math.max(1, Number(params.page)) : 1
+  const href = (changes: Partial<CatalogQuery> & { page?: number }) =>
+    catalogHref({ ...query, ...changes })
+  const filters: Where[] = []
+  if (onlyNew) filters.push({ isNew: { equals: true } })
+  if (query.stock === 'in') filters.push({ totalStock: { greater_than: 0 } })
+  if (query.stock === 'out') filters.push({ totalStock: { less_than_equal: 0 } })
+  if (query.category) filters.push(categoryFilter(query.category))
+  if (query.size) {
+    filters.push({ 'sizes.sizeName': { equals: query.size } })
+    if (query.stock === 'in') filters.push({ 'sizes.stock': { greater_than: 0 } })
+  }
+  if (query.min) filters.push({ price: { greater_than_equal: Number(query.min) } })
+  if (query.max) filters.push({ price: { less_than_equal: Number(query.max) } })
+  if (query.q)
+    filters.push({
+      or: ['displayName', 'originalName', 'searchSynonyms', 'article'].map((field) => ({
+        [field]: { like: query.q },
+      })),
+    })
+
+  const payload = await shopPayload()
+  const [collection, highest] = await Promise.all([
+    payload.find({
+      collection: 'products',
+      overrideAccess: false,
+      depth: 1,
+      limit: 24,
+      page,
+      sort: [sort.field, '-id'],
+      where: filters.length ? { and: filters } : undefined,
+    }),
+    payload.find({
+      collection: 'products',
+      overrideAccess: false,
+      depth: 0,
+      limit: 1,
+      sort: '-price',
+      where: { price: { exists: true } },
+      select: { price: true },
+    }),
+  ])
+  const priceCeiling = Math.max(
+    1000,
+    Math.ceil((highest.docs[0]?.price ?? 0) / 1000) * 1000,
+    Number(query.min),
+    Number(query.max),
+  )
+
+  return (
+    <Screen
+      title={onlyNew ? 'Новинки' : 'Каталог'}
+      className="sg-catalog"
+      breadcrumbs={
+        <nav className="sg-catalog-breadcrumbs" aria-label="Хлебные крошки">
+          <Link href="/" aria-label="Главная">
+            <House size={15} />
+          </Link>
+          <ChevronRight size={13} aria-hidden />
+          <span aria-current="page">{onlyNew ? 'Новинки' : 'Каталог'}</span>
+        </nav>
+      }
+    >
+      <nav className="sg-pills sg-catalog-pills" aria-label="Наличие">
+        {catalogAvailability.map((tab) => (
+          <Link
+            key={tab.value}
+            className="sg-pill"
+            aria-current={tab.value === query.stock ? 'true' : undefined}
+            href={href({ stock: tab.value })}
+          >
+            {tab.label}
+          </Link>
+        ))}
+      </nav>
+      <nav className="sg-catalog-categories" aria-label="Категории товаров">
+        {catalogCategories.map(({ value, label, image }) => (
+          <Link
+            key={value}
+            className="sg-category"
+            aria-current={category === value ? 'true' : undefined}
+            href={href({ category: category === value ? '' : value, size: '' })}
+          >
+            <Image
+              src={image}
+              alt=""
+              width={360}
+              height={360}
+              sizes="(max-width: 1023px) 20vw, 65px"
+            />
+            <span>{label}</span>
+          </Link>
+        ))}
+      </nav>
+      <CatalogFilters
+        key={JSON.stringify(query)}
+        query={query}
+        priceCeiling={priceCeiling}
+        autoFocus={params.search === '1'}
+        total={collection.totalDocs}
+      />
+      {collection.docs.length ? (
+        <div className="sg-product-grid" data-view={query.view}>
+          {collection.docs.map((item) => (
+            <ProductCard
+              product={shopProduct(item, 'catalog')}
+              catalogSizes={[
+                ...new Set(
+                  (item.sizes ?? [])
+                    .filter(({ stock }) => stock > 0)
+                    .map(({ sizeName }) => sizeName),
+                ),
+              ]}
+              key={item.id}
+            />
+          ))}
+        </div>
+      ) : (
+        <EmptyState type="results" />
+      )}
+      {(collection.hasPrevPage || collection.hasNextPage) && (
+        <nav className="sg-pagination" aria-label="Страницы каталога">
+          {collection.prevPage && (
+            <Link className="sg-button sg-outline" href={href({ page: collection.prevPage })}>
+              Назад
+            </Link>
+          )}
+          {collection.nextPage && (
+            <Link className="sg-button sg-outline" href={href({ page: collection.nextPage })}>
+              Далее
+            </Link>
+          )}
+        </nav>
+      )}
+    </Screen>
+  )
+}

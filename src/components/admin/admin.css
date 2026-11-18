@@ -1,0 +1,82 @@
+.sg-admin-stats {
+  margin-block: 0 32px;
+  color: var(--theme-text);
+}
+.sg-admin-stats h1 {
+  margin-bottom: 16px;
+}
+.sg-admin-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
+  gap: 12px;
+}
+.sg-admin-metrics article,
+.sg-admin-traffic,
+.sg-admin-login {
+  background: var(--theme-elevation-50);
+  border: 1px solid var(--theme-elevation-200);
+  border-radius: 16px;
+  padding: 16px;
+}
+.sg-admin-metrics h2 {
+  font-size: 0.9rem;
+  margin: 0 0 8px;
+}
+.sg-admin-metrics strong {
+  font-size: 1.65rem;
+}
+.sg-admin-traffic {
+  margin-top: 14px;
+}
+.sg-admin-traffic h2 {
+  margin-top: 0;
+}
+.sg-admin-traffic table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.sg-admin-traffic th,
+.sg-admin-traffic td {
+  padding: 7px 4px;
+  text-align: left;
+  border-bottom: 1px solid var(--theme-elevation-200);
+}
+.sg-admin-traffic progress {
+  width: 100%;
+  display: block;
+  height: 5px;
+  accent-color: var(--theme-elevation-900);
+}
+.sg-admin-login {
+  display: grid;
+  gap: 14px;
+  width: min(420px, 90vw);
+}
+.sg-admin-login h1 {
+  margin: 0 0 8px;
+  font-size: 1.6rem;
+}
+.sg-admin-login label {
+  display: grid;
+  gap: 5px;
+}
+.sg-admin-login input {
+  min-height: 40px;
+  padding: 8px 10px;
+  background: var(--theme-input-bg);
+  color: var(--theme-text);
+  border: 1px solid var(--theme-elevation-250);
+  border-radius: 6px;
+}
+.sg-admin-login button {
+  min-height: 40px;
+  border-radius: 6px;
+  border: 1px solid var(--theme-elevation-300);
+  background: var(--theme-elevation-900);
+  color: var(--theme-elevation-0);
+  cursor: pointer;
+}
+.sg-admin-login button[type='button'] {
+  background: var(--theme-elevation-100);
+  color: var(--theme-text);
+}

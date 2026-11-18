@@ -6,37 +6,58 @@ import { GeistSans } from 'geist/font/sans'
 import React from 'react'
 
 import { AdminBar } from '@/components/AdminBar'
-import { Footer } from '@/Footer/Component'
-import { Header } from '@/Header/Component'
 import { Providers } from '@/providers'
-import { InitTheme } from '@/providers/Theme/InitTheme'
-import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { draftMode } from 'next/headers'
+import Link from 'next/link'
 
 import './globals.css'
+import './storefront.css'
+import './client-functional.css'
 import { getServerSideURL } from '@/utilities/getURL'
+import { ShopNavigation } from './_shop/navigation'
+import { ShopProvider } from './_shop/state'
+import { VisitBeacon } from './_shop/visit-beacon'
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { isEnabled } = await draftMode()
 
   return (
-    <html className={cn(GeistSans.variable, GeistMono.variable)} lang="en" suppressHydrationWarning>
+    <html
+      className={cn(GeistSans.variable, GeistMono.variable)}
+      lang="ru"
+      data-theme="dark"
+      suppressHydrationWarning
+    >
       <head>
-        <InitTheme />
         <link href="/favicon.ico" rel="icon" sizes="32x32" />
         <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
       </head>
-      <body>
+      <body className="sg-body">
         <Providers>
-          <AdminBar
-            adminBarProps={{
-              preview: isEnabled,
-            }}
-          />
-
-          <Header />
-          {children}
-          <Footer />
+          {isEnabled && <AdminBar adminBarProps={{ preview: true }} />}
+          <ShopProvider>
+            <VisitBeacon />
+            <a className="sg-skip" href="#main">
+              К содержимому
+            </a>
+            <ShopNavigation />
+            <main id="main">{children}</main>
+            <footer className="sg-footer sg-shell">
+              <div>
+                <Link className="sg-brand" href="/" aria-label="Soft Grunge — главная">
+                  <span />
+                </Link>
+                <small>Семей, Казахстан</small>
+              </div>
+              <nav aria-label="Информация">
+                <Link href="/info">О магазине</Link>
+                <Link href="/compose">Конструктор сетов</Link>
+                <Link href="/info/faq">FAQ</Link>
+                <Link href="/info/privacy">Конфиденциальность</Link>
+                <Link href="/socials">Соцсети</Link>
+              </nav>
+            </footer>
+          </ShopProvider>
         </Providers>
       </body>
     </html>
@@ -45,9 +66,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
 export const metadata: Metadata = {
   metadataBase: new URL(getServerSideURL()),
-  openGraph: mergeOpenGraph(),
+  title: { default: 'Soft Grunge — магазин одежды и обуви в Семее', template: '%s | Soft Grunge' },
+  description: 'Магазин одежды, обуви и аксессуаров Soft Grunge в Семее, Казахстан.',
+  openGraph: { siteName: 'Soft Grunge', images: ['/soft-grunge/store.webp'], locale: 'ru_KZ' },
   twitter: {
     card: 'summary_large_image',
-    creator: '@payloadcms',
   },
 }

@@ -1,0 +1,12 @@
+.env*
+*.env
+.neon
+.agents
+.vscode
+.next
+.git
+node_modules
+test-results
+playwright-report
+public/media/*
+!public/media/sg-demo-*.webp

@@ -7,8 +7,9 @@ node_modules
 next-env.d.ts
 .vercel
 
-# Payload default media upload directory
-public/media/
+# Payload uploads. Include the demo WebP files used by Vercel builds from Git.
+public/media/*
+!public/media/sg-demo-*.webp
 
 public/robots.txt
 public/sitemap*.xml
@@ -20,3 +21,7 @@ node_modules/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+.neon
+
+.env*
+*.tsbuildinfo

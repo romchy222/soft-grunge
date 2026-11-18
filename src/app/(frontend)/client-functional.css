@@ -1,0 +1,236 @@
+.sg-compose {
+  max-width: 690px;
+  margin-inline: auto;
+}
+.sg-screen:has(> .sg-compose) > h1 {
+  max-width: 690px;
+  margin-inline: auto;
+}
+.sg-compose-canvas {
+  aspect-ratio: 1;
+  position: relative;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid #c1c1c1;
+  background:
+    url('/soft-grunge/concrete.webp'),
+    radial-gradient(ellipse at 43% 37%, #b5b5b5 5%, #a6a6a6 76%, #989898);
+  color: #292929;
+  isolation: isolate;
+}
+.sg-canvas-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 10px;
+  font-weight: 650;
+}
+.sg-canvas-item {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  width: 45%;
+  height: 33%;
+  touch-action: none;
+  cursor: grab;
+  border-radius: 14px;
+  user-select: none;
+}
+.sg-canvas-item:active {
+  cursor: grabbing;
+}
+.sg-canvas-item[aria-pressed='true'] {
+  z-index: 2;
+  outline: 1px dashed #333;
+  outline-offset: 2px;
+}
+.sg-canvas-item img,
+.sg-look img {
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+}
+.sg-canvas-item[data-slot='bottom'] {
+  width: 42%;
+  height: 35%;
+}
+.sg-canvas-item[data-slot='shoes'] {
+  width: 39%;
+  height: 22%;
+}
+.sg-canvas-item[data-slot='accessories'] {
+  width: 27%;
+  height: 23%;
+}
+.sg-compose-controls {
+  position: sticky;
+  bottom: calc(63px + env(safe-area-inset-bottom));
+  z-index: 5;
+  display: grid;
+  gap: 9px;
+  padding: 12px;
+  margin-top: 9px;
+  box-shadow: 0 -4px 18px #0004;
+}
+.sg-compose-controls > .sg-button {
+  justify-self: start;
+}
+.sg-compose-item-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.sg-compose-item-actions span {
+  font-size: 0.86rem;
+  font-weight: 650;
+  margin-right: auto;
+}
+.sg-compose-item-actions .sg-icon {
+  width: 35px;
+  height: 35px;
+}
+.sg-compose-item-actions .sg-button {
+  min-height: 35px;
+  padding: 5px 11px;
+}
+.sg-compose-submit {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.sg-compose-submit .sg-button {
+  padding-inline: 7px;
+}
+.sg-compose-search {
+  padding: 5px 10px;
+  min-height: 44px;
+  gap: 9px;
+}
+.sg-compose-search svg {
+  flex: none;
+}
+.sg-compose-dialog .sg-pills {
+  margin-bottom: 0;
+}
+.sg-look-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+.sg-look {
+  display: grid;
+  padding: 8px;
+  gap: 7px;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+}
+.sg-look .sg-photo,
+.sg-look-photos {
+  aspect-ratio: 1;
+}
+.sg-look strong {
+  overflow-wrap: anywhere;
+}
+.sg-look-photos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: minmax(0, 1fr);
+  border-radius: 10px;
+  padding: 6px;
+  gap: 4px;
+  background: url('/soft-grunge/concrete.webp'), #a6a6a6;
+}
+.sg-look-photos > span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: #333;
+}
+.sg-cart-line[data-stock-issue] {
+  border-color: #dfdfdf;
+  box-shadow: inset 3px 0 #dfdfdf;
+}
+.sg-cart-line[data-stock-issue] .sg-cart-copy > small[role='status'] {
+  color: #fff;
+  font-weight: 650;
+}
+.sg-cart-item-actions {
+  display: flex;
+  gap: 3px;
+}
+.sg-clear-cart {
+  justify-self: end;
+  min-height: 39px;
+}
+.sg-checkout-terms {
+  font-size: 0.8rem;
+}
+.sg-checkout-terms a,
+.sg-consent a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sg-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.86rem;
+}
+.sg-consent input {
+  width: 17px;
+  height: 17px;
+  accent-color: white;
+  flex-shrink: 0;
+}
+.sg-account-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.83rem;
+}
+.sg-account-links button {
+  cursor: pointer;
+}
+.sg-stat .sg-no-rank {
+  font-size: clamp(0.78rem, 3.4vw, 1.3rem);
+  line-height: 1.2;
+}
+.sg-bonus-history li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 0;
+  border-top: 1px solid var(--sg-line);
+}
+.sg-bonus-history small {
+  display: block;
+}
+.sg-info-topics {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.sg-info-topics a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px;
+}
+.sg-info-topics svg {
+  flex-shrink: 0;
+}
+.sg-policy-note {
+  padding: 14px;
+  color: var(--sg-muted);
+}
+@media (min-width: 768px) {
+  .sg-compose-controls {
+    bottom: 12px;
+  }
+}

@@ -4,16 +4,37 @@ import path from 'path'
 import { buildConfig, PayloadRequest } from 'payload'
 import { fileURLToPath } from 'url'
 
+import { canManageContent, isAdmin } from './access/roles'
+import { AuditLogs } from './collections/AuditLogs'
+import { Banners } from './collections/Banners'
 import { Categories } from './collections/Categories'
 import { Media } from './collections/Media'
+import { Orders } from './collections/Orders'
+import { Outfits } from './collections/Outfits'
+import { PhoneChallenges } from './collections/PhoneChallenges'
 import { Pages } from './collections/Pages'
 import { Posts } from './collections/Posts'
+import { Products } from './collections/Products'
 import { Users } from './collections/Users'
+import { Visits } from './collections/Visits'
+import { StoreContent } from './collections/StoreContent'
 import { Footer } from './Footer/config'
 import { Header } from './Header/config'
 import { plugins } from './plugins'
 import { defaultLexical } from '@/fields/defaultLexical'
 import { getServerSideURL } from './utilities/getURL'
+import { staffJWT } from './lib/staff-auth'
+import { isMoySkladConfigured } from './lib/moysklad'
+import {
+  catalogQueue,
+  moyQueue,
+  telegramQueue,
+  syncCatalogTask,
+  synchronizeOrderTask,
+  releaseReserveTask,
+  notifyOrderTask,
+  syncLoyaltyTask,
+} from './jobs/storefront'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -21,12 +42,11 @@ const dirname = path.dirname(filename)
 export default buildConfig({
   admin: {
     components: {
-      // The `BeforeLogin` component renders a message that you see while logging into your admin panel.
-      // Feel free to delete this at any time. Simply remove the line below.
-      beforeLogin: ['@/components/BeforeLogin'],
-      // The `BeforeDashboard` component renders the 'welcome' block that you see after logging into your admin panel.
-      // Feel free to delete this at any time. Simply remove the line below.
-      beforeDashboard: ['@/components/BeforeDashboard'],
+      beforeDashboard: ['@/components/admin/DashboardStats'],
+      views: {
+        login: { Component: '@/components/admin/StaffLogin' },
+        createFirstUser: { Component: '@/components/admin/StaffSetup' },
+      },
     },
     importMap: {
       baseDir: path.resolve(dirname),
@@ -62,20 +82,70 @@ export default buildConfig({
       connectionString: process.env.DATABASE_URL || '',
     },
   }),
-  collections: [Pages, Posts, Media, Categories, Users],
+  collections: [
+    Pages,
+    Posts,
+    Media,
+    Categories,
+    Users,
+    Products,
+    Orders,
+    Banners,
+    Visits,
+    AuditLogs,
+    Outfits,
+    PhoneChallenges,
+  ],
   cors: [getServerSideURL()].filter(Boolean),
-  globals: [Header, Footer],
+  folders: {
+    collectionOverrides: [
+      ({ collection }) => ({
+        ...collection,
+        access: {
+          create: canManageContent,
+          read: canManageContent,
+          readVersions: canManageContent,
+          update: canManageContent,
+          delete: canManageContent,
+        },
+      }),
+    ],
+  },
+  globals: [Header, Footer, StoreContent].map((global) => ({
+    ...global,
+    access: { ...global.access, update: isAdmin },
+  })),
   plugins,
   secret: process.env.PAYLOAD_SECRET,
   sharp,
+  onInit: (payload) => {
+    const jwt = payload.authStrategies.find((strategy) => strategy.name === 'local-jwt')
+    if (jwt) jwt.authenticate = staffJWT
+  },
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
   jobs: {
+    enableConcurrencyControl: true,
+    autoRun: () =>
+      process.env.STOREFRONT_JOBS_WORKER === 'false'
+        ? []
+        : [
+            ...(isMoySkladConfigured()
+              ? [
+                  { queue: catalogQueue, cron: '* * * * *' },
+                  { queue: moyQueue, cron: '* * * * *' },
+                ]
+              : []),
+            ...(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID
+              ? [{ queue: telegramQueue, cron: '* * * * *' }]
+              : []),
+          ],
     access: {
+      queue: isAdmin,
+      cancel: isAdmin,
       run: ({ req }: { req: PayloadRequest }): boolean => {
-        // Allow logged in users to execute this endpoint (default)
-        if (req.user) return true
+        if (req.user?.role === 'admin') return true
 
         const secret = process.env.CRON_SECRET
         if (!secret) return false
@@ -87,6 +157,12 @@ export default buildConfig({
         return authHeader === `Bearer ${secret}`
       },
     },
-    tasks: [],
+    tasks: [
+      syncCatalogTask,
+      synchronizeOrderTask,
+      releaseReserveTask,
+      notifyOrderTask,
+      syncLoyaltyTask,
+    ],
   },
 })

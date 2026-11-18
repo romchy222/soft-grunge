@@ -9,19 +9,20 @@ import path from 'path'
 import { fileURLToPath } from 'url'
 
 import { anyone } from '../access/anyone'
-import { authenticated } from '../access/authenticated'
+import { canManageContent } from '../access/roles'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
+const webp = { format: 'webp' } as const
 
 export const Media: CollectionConfig = {
   slug: 'media',
   folders: true,
   access: {
-    create: authenticated,
-    delete: authenticated,
+    create: canManageContent,
+    delete: canManageContent,
     read: anyone,
-    update: authenticated,
+    update: canManageContent,
   },
   fields: [
     {
@@ -44,37 +45,56 @@ export const Media: CollectionConfig = {
     staticDir: path.resolve(dirname, '../../public/media'),
     adminThumbnail: 'thumbnail',
     focalPoint: true,
+    mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif', 'image/tiff'],
+    formatOptions: webp,
     imageSizes: [
       {
         name: 'thumbnail',
-        width: 300,
+        width: 400,
+        formatOptions: webp,
+      },
+      {
+        name: 'card',
+        width: 800,
+        formatOptions: webp,
+      },
+      {
+        name: 'banner',
+        width: 1440,
+        formatOptions: webp,
       },
       {
         name: 'square',
         width: 500,
         height: 500,
+        formatOptions: webp,
       },
       {
         name: 'small',
         width: 600,
+        formatOptions: webp,
       },
       {
         name: 'medium',
         width: 900,
+        formatOptions: webp,
       },
       {
         name: 'large',
         width: 1400,
+        formatOptions: webp,
       },
       {
         name: 'xlarge',
         width: 1920,
+        formatOptions: webp,
       },
       {
         name: 'og',
         width: 1200,
         height: 630,
         crop: 'center',
+        formatOptions: webp,
       },
     ],
   },

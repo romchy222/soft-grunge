@@ -22,8 +22,12 @@ const nextConfig: NextConfig = {
       {
         pathname: '/api/media/file/**',
       },
+      {
+        pathname: '/soft-grunge/**',
+        search: '',
+      },
     ],
-    qualities: [100],
+    qualities: [75, 100],
     remotePatterns: [
       ...[NEXT_PUBLIC_SERVER_URL /* 'https://example.com' */].map((item) => {
         const url = new URL(item)
@@ -46,6 +50,19 @@ const nextConfig: NextConfig = {
   },
   reactStrictMode: true,
   redirects,
+  async rewrites() {
+    return {
+      beforeFiles:
+        process.env.VERCEL === '1' && process.env.MOCK_MOYSKLAD === 'true'
+          ? [
+              {
+                source: '/api/media/file/:filename(sg-demo-.*\\.webp)',
+                destination: '/media/:filename',
+              },
+            ]
+          : [],
+    }
+  },
   turbopack: {
     root: path.resolve(dirname),
   },
