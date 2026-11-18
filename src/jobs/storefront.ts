@@ -1,4 +1,4 @@
-import type { PayloadRequest, TaskConfig } from 'payload'
+import type { Payload, PayloadRequest, TaskConfig } from 'payload'
 import {
   createMoySkladOrder,
   releaseMoySkladReserve,
@@ -28,55 +28,53 @@ export const syncCatalogTask: TaskConfig = {
   schedule: [{ cron: '*/5 * * * *', queue: catalogQueue }],
   concurrency: () => 'moysklad-catalog',
   handler: async ({ req }) => {
-    if (isMoySkladConfigured()) await syncAssortment(req.payload)
+    if (!isMoySkladConfigured()) return { output: {} }
+    const results = await Promise.allSettled([
+      syncAssortment(req.payload),
+      syncOrderStatuses(req.payload),
+    ])
+    for (const result of results) if (result.status === 'rejected') throw result.reason
     return { output: {} }
   },
 }
 
-export const syncOrderStatusesTask: TaskConfig = {
-  slug: 'syncMoySkladOrderStatuses',
-  schedule: [{ cron: '*/5 * * * *', queue: catalogQueue }],
-  concurrency: () => 'moysklad-order-statuses',
-  handler: async ({ req }) => {
-    if (!isMoySkladConfigured() || isMockMoySklad()) return { output: {} }
-    const payload = req.payload
-    const { docs } = await payload.find({
-      collection: 'orders',
-      depth: 0,
-      pagination: false,
-      select: { status: true, moyskladOrderId: true, user: true },
-      where: {
-        and: [
-          { moyskladOrderId: { exists: true } },
-          { syncStatus: { equals: 'synced' } },
-          { status: { not_in: ['cancelled', 'completed'] } },
-        ],
-      },
-    })
-    for (const order of docs) {
-      const remoteId = order.moyskladOrderId
-      if (!remoteId || remoteId.startsWith('MS-MOCK-')) continue
-      try {
-        const status = await readMoySkladOrderStatus(remoteId)
-        if (status && status !== order.status) {
-          await payload.update({ collection: 'orders', id: order.id, data: { status } })
-          if (typeof order.user === 'number') {
-            await payload.jobs.queue({
-              task: 'syncCustomerLoyalty',
-              queue: moyQueue,
-              input: { userId: order.user },
-            })
-          }
+async function syncOrderStatuses(payload: Payload) {
+  if (isMockMoySklad()) return
+  const { docs } = await payload.find({
+    collection: 'orders',
+    depth: 0,
+    pagination: false,
+    select: { status: true, moyskladOrderId: true, user: true },
+    where: {
+      and: [
+        { moyskladOrderId: { exists: true } },
+        { syncStatus: { equals: 'synced' } },
+        { status: { not_in: ['cancelled', 'completed'] } },
+      ],
+    },
+  })
+  for (const order of docs) {
+    const remoteId = order.moyskladOrderId
+    if (!remoteId || remoteId.startsWith('MS-MOCK-')) continue
+    try {
+      const status = await readMoySkladOrderStatus(remoteId)
+      if (status && status !== order.status) {
+        await payload.update({ collection: 'orders', id: order.id, data: { status } })
+        if (typeof order.user === 'number') {
+          await payload.jobs.queue({
+            task: 'syncCustomerLoyalty',
+            queue: moyQueue,
+            input: { userId: order.user },
+          })
         }
-      } catch (error) {
-        payload.logger.warn(
-          { err: error, orderId: order.id },
-          'Could not refresh MoySklad order status',
-        )
       }
+    } catch (error) {
+      payload.logger.warn(
+        { err: error, orderId: order.id },
+        'Could not refresh MoySklad order status',
+      )
     }
-    return { output: {} }
-  },
+  }
 }
 
 export const syncLoyaltyTask: TaskConfig<{
