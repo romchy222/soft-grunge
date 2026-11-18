@@ -9,6 +9,8 @@ import { CatalogFilters } from '../_shop/catalog-filters'
 import {
   catalogAvailability,
   catalogCategories,
+  catalogGroupMatches,
+  catalogGroupPrefix,
   catalogHref,
   catalogSizes,
   catalogSorts,
@@ -23,7 +25,24 @@ const clothingKeywords = {
   hoodies: ['hoodie', 'sweatshirt', 'crewneck', 'худи', 'свитшот', 'толстовк'],
 }
 
-function categoryFilter(category: string): Where {
+const ungroupedTypes = [
+  { value: 'tshirts', label: 'Футболки', term: 'футболк' },
+  { value: 'shirts', label: 'Рубашки', term: 'рубашк' },
+  { value: 'longsleeves', label: 'Лонгсливы', term: 'лонгслив' },
+  { value: 'shorts', label: 'Шорты', term: 'шорт' },
+] as const
+
+function fallbackCategoryFilter(category: string): Where {
+  const type = ungroupedTypes.find(({ value }) => value === category)
+  if (type) {
+    return {
+      or: [
+        { moyskladGroup: { like: type.term } },
+        { and: [{ moyskladGroup: { exists: false } }, { originalName: { like: type.term } }] },
+      ],
+    }
+  }
+  if (category === 'top') return { subCategory: { equals: 'top' } }
   if (category === 'bottom') return { subCategory: { equals: 'bottom' } }
   if (category === 'outerwear' || category === 'hoodies') {
     const keywords = clothingKeywords[category]
@@ -48,9 +67,24 @@ export default async function Catalog({
 }) {
   const params = await searchParams
   const onlyNew = params.new === '1'
+  const payload = await shopPayload()
+  const { values } = await payload.findDistinct({
+    collection: 'products',
+    field: 'moyskladGroup',
+    overrideAccess: false,
+    where: { moyskladGroup: { exists: true } },
+  })
+  const groups = values
+    .flatMap(({ moyskladGroup }) => (moyskladGroup ? [moyskladGroup] : []))
+    .sort((a, b) => a.localeCompare(b, 'ru'))
+  const categoryOptions = [
+    ...catalogCategories,
+    { value: 'top', label: 'Верх' },
+    ...ungroupedTypes.filter(({ label }) => !groups.includes(label)),
+    ...groups.map((label) => ({ value: catalogGroupPrefix + label, label })),
+  ]
   const category =
-    [...catalogCategories, ...categories].find(({ value }) => value === params.category)?.value ||
-    ''
+    [...categoryOptions, ...categories].find(({ value }) => value === params.category)?.value || ''
   const validSizes = catalogSizes(category)
   const sort = catalogSorts.find(({ value }) => value === params.sort) ?? catalogSorts[0]
   const query: CatalogQuery = {
@@ -71,7 +105,25 @@ export default async function Catalog({
   if (onlyNew) filters.push({ isNew: { equals: true } })
   if (query.stock === 'in') filters.push({ totalStock: { greater_than: 0 } })
   if (query.stock === 'out') filters.push({ totalStock: { less_than_equal: 0 } })
-  if (query.category) filters.push(categoryFilter(query.category))
+  if (query.category.startsWith(catalogGroupPrefix)) {
+    filters.push({ moyskladGroup: { equals: query.category.slice(catalogGroupPrefix.length) } })
+  } else if (query.category) {
+    const matching = groups.filter((group) => catalogGroupMatches(group, query.category))
+    const fallback = fallbackCategoryFilter(query.category)
+    if (
+      ['outerwear', 'hoodies', 'bottom', 'shoes', 'accessories'].includes(query.category) &&
+      groups.length
+    ) {
+      filters.push({
+        or: [
+          { and: [{ moyskladGroup: { exists: false } }, fallback] },
+          ...(matching.length ? [{ moyskladGroup: { in: matching } }] : []),
+        ],
+      })
+    } else {
+      filters.push(fallback)
+    }
+  }
   if (query.size) {
     filters.push({ 'sizes.sizeName': { equals: query.size } })
     if (query.stock === 'in') filters.push({ 'sizes.stock': { greater_than: 0 } })
@@ -85,7 +137,6 @@ export default async function Catalog({
       })),
     })
 
-  const payload = await shopPayload()
   const [collection, highest] = await Promise.all([
     payload.find({
       collection: 'products',
@@ -164,6 +215,7 @@ export default async function Catalog({
         priceCeiling={priceCeiling}
         autoFocus={params.search === '1'}
         total={collection.totalDocs}
+        categoryOptions={categoryOptions}
       />
       {collection.docs.length ? (
         <div className="sg-product-grid" data-view={query.view}>

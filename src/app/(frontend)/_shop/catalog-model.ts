@@ -8,6 +8,10 @@ export const catalogCategories = [
   { value: 'accessories', label: 'Аксессуары', image: '/soft-grunge/catalog-headwear.webp' },
 ] as const
 
+export const catalogGroupPrefix = 'group:'
+
+export type CatalogCategoryOption = { value: string; label: string }
+
 export const catalogAvailability = [
   { value: 'all', label: 'Все товары' },
   { value: 'in', label: 'В наличии' },
@@ -33,9 +37,39 @@ export type CatalogQuery = {
 }
 
 export function catalogSizes(category: string) {
-  if (category === 'shoes') return shoeSizes
-  if (['clothes', 'outerwear', 'hoodies', 'bottom'].includes(category)) return clothingSizes
+  const group = category.startsWith(catalogGroupPrefix)
+    ? category.slice(catalogGroupPrefix.length)
+    : ''
+  if (category === 'shoes' || (group && catalogGroupMatches(group, 'shoes'))) return shoeSizes
+  if (
+    [
+      'clothes',
+      'outerwear',
+      'hoodies',
+      'bottom',
+      'top',
+      'tshirts',
+      'shirts',
+      'longsleeves',
+      'shorts',
+    ].includes(category) ||
+    (group && !catalogGroupMatches(group, 'accessories'))
+  )
+    return clothingSizes
   return []
+}
+
+const groupPatterns: Record<string, RegExp> = {
+  outerwear: /куртк|бомбер|ветровк|анорак|кожанк|пальто|пуховик|тренч|джинсовк|верхняя одежда/i,
+  hoodies: /худи|свитшот|cвитшот|толстовк/i,
+  bottom: /джинс(?!овк)|брюк|штан|трико|шорт|юбк|лосин|джоггер|джогер/i,
+  shoes: /обув|кросс|кед|тапк|ботин|сапог|лофер|сандал/i,
+  accessories:
+    /аксессуар|кепк|носки|сумк|ремн|ремень|панам|очки|барсет|часы|рюкзак|браслет|кольц|портмоне|перчат|шарф|шапк|снуд|шопер|подвеск|цепоч|серьг|брелк|патч|значк|пины/i,
+}
+
+export function catalogGroupMatches(group: string, category: string) {
+  return groupPatterns[category]?.test(group) ?? false
 }
 
 export function catalogHref(query: CatalogQuery & { page?: number }) {

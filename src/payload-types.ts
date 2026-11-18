@@ -869,6 +869,7 @@ export interface Product {
   searchSynonyms?: string | null;
   isNew?: boolean | null;
   transparentImage?: (number | null) | Media;
+  moyskladGroup?: string | null;
   originalName?: string | null;
   price?: number | null;
   oldPrice?: number | null;
@@ -1694,6 +1695,7 @@ export interface ProductsSelect<T extends boolean = true> {
   searchSynonyms?: T;
   isNew?: T;
   transparentImage?: T;
+  moyskladGroup?: T;
   originalName?: T;
   price?: T;
   oldPrice?: T;

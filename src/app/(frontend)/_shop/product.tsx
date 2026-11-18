@@ -149,11 +149,13 @@ function Price({ product }: { product: ShopProduct }) {
 
 function SizePicker({ product }: { product: ShopProduct }) {
   const [selected, setSelected] = useState<string>()
-  const [added, setAdded] = useState(false)
   const request = useRef<HTMLDialogElement>(null)
   const requestTitle = useId()
-  const { add, ready } = useShop()
+  const { add, ready, state } = useShop()
   const size = product.sizes.find(({ key }) => key === selected)
+  const inCart = state.cart.some(
+    (line) => line.productId === product.id && line.variant === size?.key,
+  )
   return (
     <div className="sg-picker">
       {!!product.sizes.length && (
@@ -167,10 +169,7 @@ function SizePicker({ product }: { product: ShopProduct }) {
                 aria-pressed={key === selected}
                 aria-label={stock <= 0 ? label + ', нет в наличии' : label}
                 key={key}
-                onClick={() => {
-                  setAdded(false)
-                  setSelected(key)
-                }}
+                onClick={() => setSelected(key)}
               >
                 {label}
               </button>
@@ -219,28 +218,21 @@ function SizePicker({ product }: { product: ShopProduct }) {
             </div>
           </dialog>
         </>
+      ) : inCart ? (
+        <Link className="sg-button sg-wide" href="/cart">
+          <ShoppingCart size={18} /> Перейти в корзину
+        </Link>
       ) : (
         <button
           className="sg-button sg-wide"
           type="button"
           disabled={!ready || !size || product.price === null}
           onClick={() => {
-            if (size) {
-              add(product, size.key)
-              setAdded(true)
-            }
+            if (size) add(product, size.key)
           }}
         >
           <ShoppingCart size={18} /> В корзину
         </button>
-      )}
-      {added && (
-        <p className="sg-muted" role="status">
-          Товар в корзине.{' '}
-          <Link className="sg-text-link" href="/cart">
-            Перейти в корзину
-          </Link>
-        </p>
       )}
     </div>
   )

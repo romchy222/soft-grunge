@@ -104,6 +104,13 @@ export const Products: CollectionConfig = {
       label: 'Данные из МоегоСклада',
       admin: { initCollapsed: true },
       fields: [
+        {
+          name: 'moyskladGroup',
+          label: 'Группа в МоемСкладе',
+          type: 'text',
+          index: true,
+          ...serverManagedField,
+        },
         { name: 'originalName', label: 'Исходное название', type: 'text', ...serverManagedField },
         { name: 'price', label: 'Цена', type: 'number', min: 0, ...serverManagedField },
         { name: 'oldPrice', label: 'Старая цена', type: 'number', min: 0, ...serverManagedField },

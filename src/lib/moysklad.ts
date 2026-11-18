@@ -143,6 +143,7 @@ type Assortment = {
   id: string
   name: string
   article?: string
+  pathName?: string
   archived?: boolean
   salePrices?: Price[]
   meta: { type: string }
@@ -187,6 +188,7 @@ export async function syncAssortment(payload?: Payload) {
     pagination: false,
     select: {
       moyskladId: true,
+      moyskladGroup: true,
       sizes: true,
       totalStock: true,
       originalName: true,
@@ -221,10 +223,12 @@ export async function syncAssortment(payload?: Payload) {
       retail && Number.isFinite(retail.value) ? retail.value / 100 : (existing?.price ?? null)
     const oldPrice = old && Number.isFinite(old.value) && old.value > 0 ? old.value / 100 : null
     const totalStock = sizes.reduce((total, size) => total + size.stock, 0)
-    const data = { originalName: row.name, price, oldPrice, sizes, totalStock }
+    const moyskladGroup = row.pathName?.trim() || null
+    const data = { originalName: row.name, moyskladGroup, price, oldPrice, sizes, totalStock }
     if (existing) {
       const unchanged =
         existing.originalName === data.originalName &&
+        (existing.moyskladGroup ?? null) === moyskladGroup &&
         existing.price === price &&
         (existing.oldPrice ?? null) === oldPrice &&
         existing.totalStock === totalStock &&

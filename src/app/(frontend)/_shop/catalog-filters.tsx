@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import {
   catalogAvailability,
-  catalogCategories,
+  type CatalogCategoryOption,
   catalogHref,
   catalogSizes,
   catalogSorts,
@@ -30,11 +30,13 @@ export function CatalogFilters({
   priceCeiling,
   autoFocus,
   total,
+  categoryOptions,
 }: {
   query: CatalogQuery
   priceCeiling: number
   autoFocus: boolean
   total: number
+  categoryOptions: CatalogCategoryOption[]
 }) {
   const router = useRouter()
   const dialog = useRef<HTMLDialogElement>(null)
@@ -78,7 +80,7 @@ export function CatalogFilters({
           </button>
         </div>
         <FilterSection title="Категория">
-          {catalogCategories.map(({ value, label }) => (
+          {categoryOptions.map(({ value, label }) => (
             <label className="sg-filter-option" key={value}>
               <input
                 type="checkbox"
