@@ -13,6 +13,8 @@ export function AccountSession({ signedIn }: { signedIn: boolean }) {
   const [pending, setPending] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  const [channel, setChannel] = useState<'whatsapp' | 'telegram'>('whatsapp')
+  const [telegramUrl, setTelegramUrl] = useState('')
 
   async function submit(event: FormEvent<HTMLFormElement>, resend = false) {
     event.preventDefault()
@@ -26,14 +28,19 @@ export function AccountSession({ signedIn }: { signedIn: boolean }) {
       const response = await fetch('/api/auth/' + action, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone, code, consent: form.has('consent') }),
+        body: JSON.stringify({ phone, code, channel, consent: form.has('consent') }),
       })
       const result = await response.json()
       if (!response.ok) throw new Error(result.error)
       if (action === 'send-code') {
         setSent(true)
         setCode('')
-        setMessage('Код действует 5 минут.')
+        setTelegramUrl(result.telegramUrl || '')
+        setMessage(
+          result.telegramUrl
+            ? 'В боте нажми «Старт» и поделись своим номером. Затем введи полученный код здесь.'
+            : 'Код действует 5 минут.',
+        )
       } else {
         setSent(false)
         setPhone('+7')
@@ -69,6 +76,20 @@ export function AccountSession({ signedIn }: { signedIn: boolean }) {
         )
       }
     >
+      {!sent && (
+        <label className="sg-field">
+          Способ входа
+          <select
+            value={channel}
+            onChange={(event) =>
+              setChannel(event.target.value === 'telegram' ? 'telegram' : 'whatsapp')
+            }
+          >
+            <option value="whatsapp">WhatsApp</option>
+            <option value="telegram">Telegram</option>
+          </select>
+        </label>
+      )}
       <label className="sg-field">
         Номер телефона
         <input
@@ -84,8 +105,13 @@ export function AccountSession({ signedIn }: { signedIn: boolean }) {
       </label>
       {sent && (
         <>
+          {telegramUrl && (
+            <a className="sg-button sg-outline" href={telegramUrl} target="_blank" rel="noreferrer">
+              Открыть Telegram
+            </a>
+          )}
           <label className="sg-field">
-            Четырёхзначный код из WhatsApp
+            Четырёхзначный код из {channel === 'telegram' ? 'Telegram' : 'WhatsApp'}
             <input
               name="code"
               value={code}
@@ -112,7 +138,13 @@ export function AccountSession({ signedIn }: { signedIn: boolean }) {
       )}
       {message && <p role="status">{message}</p>}
       <button className="sg-button" disabled={pending}>
-        {pending ? 'Подожди…' : sent ? 'Войти' : 'Получить код в WhatsApp'}
+        {pending
+          ? 'Подожди…'
+          : sent
+            ? 'Войти'
+            : channel === 'telegram'
+              ? 'Войти через Telegram'
+              : 'Получить код в WhatsApp'}
       </button>
       {sent && (
         <div className="sg-account-links">

@@ -1,4 +1,4 @@
-export async function sendTelegramMessage(chatId: string, message: string) {
+export async function sendTelegramMessage(chatId: string, message: string, replyMarkup?: object) {
   const token = process.env.TELEGRAM_BOT_TOKEN
   if (!token || !chatId) throw new Error('Telegram credentials are missing')
   const result = await fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
@@ -7,6 +7,7 @@ export async function sendTelegramMessage(chatId: string, message: string) {
     body: JSON.stringify({
       chat_id: chatId,
       text: message,
+      reply_markup: replyMarkup,
       link_preview_options: { is_disabled: true },
     }),
     signal: AbortSignal.timeout(8000),

@@ -7,6 +7,7 @@ import { isMoySkladConfigured, syncCustomerLoyalty } from '@/lib/moysklad'
 import { isMockMoySklad } from '@/lib/mock-moysklad'
 import { sendWhatsAppCode, whatsappOtpConfig } from '@/lib/whatsapp-otp'
 import { setCustomerSession, sign } from './customer-session'
+import { beginTelegramLogin, savePhoneCode, telegramLoginConfig } from './telegram-login'
 
 const error = (message: string, status: number) => Response.json({ error: message }, { status })
 const invalid = () => error('Код неверен или истёк. Запроси новый код.', 400)
@@ -17,25 +18,18 @@ function consoleDeliveryEnabled() {
 
 export async function sendPhoneCode(request: Request) {
   const whatsapp = whatsappOtpConfig()
-  if (!whatsapp && !consoleDeliveryEnabled()) return error('Отправка кодов пока недоступна.', 503)
-  const { phone: input } = (await request.json().catch(() => null)) ?? {}
+  const { phone: input, channel } = (await request.json().catch(() => null)) ?? {}
   const phone = normalizePhone(input)
   if (!phone) return error('Укажи номер в формате +7 (7XX) XXX-XX-XX.', 400)
+  if (channel === 'telegram') return beginTelegramLogin(phone)
+  if (!whatsapp && !consoleDeliveryEnabled()) return error('Отправка кодов пока недоступна.', 503)
 
   const key = sign('phone-lookup', phone)
   const code = String(randomInt(10000)).padStart(4, '0')
   const digest = sign('otp-code', key + ':' + code)
   const payload = await shopPayload()
-  const { rowCount } = await payload.db.pool.query(
-    `INSERT INTO phone_challenges (phone_key, digest, expires_at, attempts, created_at, updated_at)
-     VALUES ($1, $2, now() + interval '5 minutes', 0, now(), now())
-     ON CONFLICT (phone_key) DO UPDATE
-       SET digest = excluded.digest, expires_at = excluded.expires_at, attempts = 0, updated_at = now()
-       WHERE phone_challenges.updated_at <= now() - interval '60 seconds'
-     RETURNING id`,
-    [key, digest],
-  )
-  if (!rowCount) return error('Новый код можно запросить через минуту.', 429)
+  if (!(await savePhoneCode(payload.db, key, digest)))
+    return error('Новый код можно запросить через минуту.', 429)
   if (whatsapp) {
     try {
       await sendWhatsAppCode(whatsapp, phone, code)
@@ -54,7 +48,7 @@ export async function sendPhoneCode(request: Request) {
 }
 
 export async function verifyPhoneCode(request: Request) {
-  if (!whatsappOtpConfig() && !consoleDeliveryEnabled())
+  if (!whatsappOtpConfig() && !telegramLoginConfig() && !consoleDeliveryEnabled())
     return error('Вход по телефону пока недоступен.', 503)
   const { phone: input, code, consent } = (await request.json().catch(() => null)) ?? {}
   const phone = normalizePhone(input)
