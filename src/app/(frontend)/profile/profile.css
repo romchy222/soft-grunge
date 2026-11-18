@@ -275,3 +275,121 @@
     margin-bottom: 3px;
   }
 }
+/* Keep the texture behind the content and the burgundy treatment on the reward card. */
+.sg-profile-screen {
+  isolation: isolate;
+  position: relative;
+}
+.sg-profile-screen::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url('/soft-grunge/concrete.webp') right top / 290px repeat;
+  mask-image: linear-gradient(155deg, transparent 12%, black 34%, transparent 62%);
+  opacity: 0.065;
+  pointer-events: none;
+  content: '';
+}
+.sg-profile-screen > h1 {
+  font-weight: 850;
+  letter-spacing: -0.045em;
+}
+.sg-profile-screen .sg-panel {
+  border-color: #333;
+  border-radius: 16px;
+  background: linear-gradient(120deg, #202020, #141414 76%);
+  box-shadow:
+    inset 0 1px rgb(255 255 255 / 4%),
+    0 5px 16px rgb(0 0 0 / 16%);
+}
+.sg-profile-screen .sg-profile-person img {
+  object-fit: cover;
+  border-color: #575757;
+  border-radius: 32%;
+}
+.sg-profile-screen .sg-stat strong {
+  font-variant-numeric: tabular-nums;
+  font-weight: 830;
+}
+.sg-profile-screen .sg-stat-rank {
+  background: radial-gradient(ellipse at 90% 12%, #303030, transparent 63%), #171717;
+}
+.sg-profile-screen .sg-crown {
+  color: #5d5d5d;
+  width: 39%;
+  max-width: 82px;
+  right: 6%;
+  opacity: 0.6;
+}
+.sg-profile-screen .sg-cashback {
+  border-color: #674248;
+  background:
+    radial-gradient(ellipse at 91% 15%, #461c25, transparent 65%),
+    linear-gradient(115deg, #28171a, #130f10 80%);
+}
+.sg-profile-screen .sg-cashback > div {
+  position: relative;
+  isolation: isolate;
+  padding-right: clamp(44px, 15vw, 118px);
+}
+.sg-profile-screen .sg-cashback > div::after {
+  position: absolute;
+  z-index: -1;
+  inset: -9px 0 -5px auto;
+  width: clamp(53px, 19%, 112px);
+  background: url('/soft-grunge/profile-cashback.webp') center right / contain no-repeat;
+  content: '';
+}
+.sg-profile-screen .sg-cashback > div > svg {
+  color: #dc939a;
+}
+.sg-profile-screen .sg-cashback li + li {
+  border-left: 1px solid #553a3e;
+  padding-left: 7px;
+}
+.sg-profile-actions :is(button.sg-panel, a.sg-panel) {
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+.sg-profile-actions :is(button.sg-panel, a.sg-panel) > svg {
+  width: 27px;
+  height: 27px;
+  padding: 5px;
+  border-radius: 50%;
+  background: #292929;
+  box-shadow: inset 0 1px rgb(255 255 255 / 8%);
+}
+.sg-profile-actions :is(button.sg-panel, a.sg-panel):is(:hover, :focus-visible),
+.sg-profile-screen :is(.sg-profile-person, .sg-stat-rank):is(:hover, :focus-visible) {
+  border-color: #747474;
+}
+@media (max-height: 690px) {
+  .sg-profile-actions :is(button.sg-panel, a.sg-panel) > svg {
+    width: 23px;
+    height: 23px;
+    padding: 4px;
+  }
+}
+@media (max-height: 760px) {
+  .sg-profile-screen .sg-cashback > div {
+    gap: 8px;
+    padding-right: 39px;
+  }
+  .sg-profile-screen .sg-cashback > div::after {
+    width: 43px;
+  }
+}
+@media (max-width: 767px) and (max-height: 690px) {
+  .sg-profile-screen .sg-cashback p {
+    font-size: 0.72rem;
+  }
+  .sg-profile-screen .sg-profile {
+    gap: 4px;
+  }
+}
+@media (orientation: landscape) and (max-height: 440px) and (min-width: 600px) {
+  .sg-profile-screen .sg-stat {
+    row-gap: 1px;
+  }
+}
