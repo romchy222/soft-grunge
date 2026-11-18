@@ -267,3 +267,11 @@
     font-size: 0.68rem;
   }
 }
+@media (orientation: landscape) and (max-height: 440px) and (min-width: 600px) {
+  .sg-fit-profile .sg-profile-screen {
+    padding-top: 3px;
+  }
+  .sg-profile-screen > h1 {
+    margin-bottom: 3px;
+  }
+}
