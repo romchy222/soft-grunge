@@ -4,7 +4,6 @@ import { shopPayload } from './data'
 import { moyQueue } from '@/jobs/storefront'
 import { after } from 'next/server'
 import { isMoySkladConfigured, syncCustomerLoyalty } from '@/lib/moysklad'
-import { isMockMoySklad } from '@/lib/mock-moysklad'
 import { sendWhatsAppCode, whatsappOtpConfig } from '@/lib/whatsapp-otp'
 import { setCustomerSession, sign } from './customer-session'
 import { beginTelegramLogin, savePhoneCode, telegramLoginConfig } from './telegram-login'
@@ -109,24 +108,29 @@ export async function verifyPhoneCode(request: Request) {
     })
   }
   if (user.role !== 'customer') return invalid()
-  if (isMockMoySklad()) {
-    await syncCustomerLoyalty(phone, payload)
-  } else if (isMoySkladConfigured()) {
-    const userId = user.id
-    await payload.jobs
-      .queue({ task: 'syncCustomerLoyalty', queue: moyQueue, input: { userId } })
-      .then(() => {
+  if (isMoySkladConfigured()) {
+    try {
+      await syncCustomerLoyalty(phone, payload)
+    } catch {
+      try {
+        const job = await payload.jobs.queue({
+          task: 'syncCustomerLoyalty',
+          queue: moyQueue,
+          input: { userId: user.id },
+        })
         if (process.env.VERCEL === '1') {
           after(async () => {
             await payload.jobs.run({
               queue: moyQueue,
-              where: { 'input.userId': { equals: userId } },
+              where: { id: { equals: job.id } },
               limit: 1,
             })
           })
         }
-      })
-      .catch(() => payload.logger.error('Could not queue customer loyalty sync'))
+      } catch {
+        payload.logger.error('Could not queue customer loyalty sync')
+      }
+    }
   }
   await setCustomerSession(user.id)
   return Response.json({ ok: true })

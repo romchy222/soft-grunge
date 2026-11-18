@@ -592,7 +592,11 @@ export async function syncCustomerLoyalty(phone: string, payload?: Payload) {
     depth: 0,
     limit: 1,
   })
-  const mock = isMockMoySklad() ? mockLoyalty(normalized) : undefined
+  const mockMode = isMockMoySklad()
+  // A test runtime can share a database with the live storefront.
+  if (mockMode && user?.moyskladCounterpartyId && uuid.test(user.moyskladCounterpartyId))
+    return false
+  const mock = mockMode ? mockLoyalty(normalized) : undefined
   const data = mock?.data ?? (await readCustomerLoyalty(normalized, user?.moyskladCounterpartyId))
   if (!mock && !data.moyskladCounterpartyId) return false
   if (user) await payload.update({ collection: 'users', id: user.id, data })
