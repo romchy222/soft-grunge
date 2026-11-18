@@ -22,7 +22,7 @@ export const Products: CollectionConfig = {
           data.article !== undefined &&
           data.article !== originalDoc.article
         ) {
-          throw new APIError('The original MoySklad article cannot be changed.', 400)
+          throw new APIError('Исходный артикул из МоегоСклада нельзя изменить.', 400)
         }
         if (Array.isArray(data.sizes)) {
           data.totalStock = data.sizes.reduce((total, size) => total + Number(size.stock ?? 0), 0)
@@ -36,17 +36,26 @@ export const Products: CollectionConfig = {
     ],
   },
   fields: [
-    { name: 'moyskladId', type: 'text', unique: true, required: true, ...serverManagedField },
-    { name: 'article', type: 'text', index: true, ...serverManagedField },
-    { name: 'originalName', type: 'text', ...serverManagedField },
-    { name: 'displayName', label: 'Название на витрине', type: 'text' },
-    { name: 'searchSynonyms', label: 'Поисковые синонимы', type: 'textarea' },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'displayName',
+          label: 'Название на витрине',
+          type: 'text',
+          admin: { width: '65%' },
+        },
+        {
+          name: 'article',
+          label: 'Артикул',
+          type: 'text',
+          index: true,
+          ...serverManagedField,
+          admin: { ...serverManagedField.admin, width: '35%' },
+        },
+      ],
+    },
     { name: 'description', label: 'Описание', type: 'textarea' },
-    { name: 'category', type: 'select', options: ['shoes', 'clothes', 'accessories'] },
-    { name: 'subCategory', type: 'select', options: ['top', 'bottom', 'shoes', 'accessories'] },
-    { name: 'price', type: 'number', min: 0, ...serverManagedField },
-    { name: 'oldPrice', type: 'number', min: 0, ...serverManagedField },
-    { name: 'isNew', type: 'checkbox', defaultValue: false },
     {
       name: 'images',
       label: 'Фотографии товара',
@@ -54,18 +63,83 @@ export const Products: CollectionConfig = {
       relationTo: 'media',
       hasMany: true,
     },
-    { name: 'transparentImage', type: 'upload', relationTo: 'media' },
     {
-      name: 'sizes',
-      type: 'array',
-      ...serverManagedField,
-      admin: { readOnly: !isMockMoySklad() },
+      type: 'collapsible',
+      label: 'Каталог и конструктор сетов',
+      admin: { initCollapsed: true },
       fields: [
-        { name: 'sizeName', type: 'text', required: true },
-        { name: 'stock', type: 'number', required: true },
-        { name: 'moyskladVariantId', type: 'text', required: true },
+        {
+          name: 'category',
+          label: 'Категория каталога',
+          type: 'select',
+          options: [
+            { value: 'shoes', label: 'Обувь' },
+            { value: 'clothes', label: 'Одежда' },
+            { value: 'accessories', label: 'Аксессуары' },
+          ],
+        },
+        {
+          name: 'subCategory',
+          label: 'Категория в конструкторе',
+          type: 'select',
+          options: [
+            { value: 'top', label: 'Верх' },
+            { value: 'bottom', label: 'Низ' },
+            { value: 'shoes', label: 'Обувь' },
+            { value: 'accessories', label: 'Аксессуары' },
+          ],
+        },
+        { name: 'searchSynonyms', label: 'Поисковые синонимы', type: 'textarea' },
+        { name: 'isNew', label: 'Отметить как новинку', type: 'checkbox', defaultValue: false },
+        {
+          name: 'transparentImage',
+          label: 'Фото без фона для конструктора',
+          type: 'upload',
+          relationTo: 'media',
+        },
       ],
     },
-    { name: 'totalStock', type: 'number', defaultValue: 0, ...serverManagedField },
+    {
+      type: 'collapsible',
+      label: 'Данные из МоегоСклада',
+      admin: { initCollapsed: true },
+      fields: [
+        { name: 'originalName', label: 'Исходное название', type: 'text', ...serverManagedField },
+        { name: 'price', label: 'Цена', type: 'number', min: 0, ...serverManagedField },
+        { name: 'oldPrice', label: 'Старая цена', type: 'number', min: 0, ...serverManagedField },
+        {
+          name: 'totalStock',
+          label: 'Общий остаток',
+          type: 'number',
+          defaultValue: 0,
+          ...serverManagedField,
+        },
+        {
+          name: 'moyskladId',
+          label: 'Идентификатор товара',
+          type: 'text',
+          unique: true,
+          required: true,
+          ...serverManagedField,
+        },
+        {
+          name: 'sizes',
+          label: 'Размеры и остатки',
+          type: 'array',
+          ...serverManagedField,
+          admin: { readOnly: !isMockMoySklad() },
+          fields: [
+            { name: 'sizeName', label: 'Размер', type: 'text', required: true },
+            { name: 'stock', label: 'Остаток', type: 'number', required: true },
+            {
+              name: 'moyskladVariantId',
+              label: 'Идентификатор варианта',
+              type: 'text',
+              required: true,
+            },
+          ],
+        },
+      ],
+    },
   ],
 }

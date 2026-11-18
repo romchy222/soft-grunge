@@ -65,9 +65,7 @@
   border-color: #56292c;
   background: linear-gradient(100deg, #501b22, #201418 70%, #151515);
 }
-.sg-admin-nav
-  ~ .nav-group
-  :is(#nav-products, #nav-orders, #nav-users, #nav-banners, #nav-media, #nav-global-store-content) {
+.sg-admin-nav ~ .nav-group {
   display: none;
 }
 .template-default :is(.list-controls, .render-fields, .collection-list .table) {

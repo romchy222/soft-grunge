@@ -475,9 +475,15 @@ export interface User {
   firstName?: string | null;
   lastName?: string | null;
   phone?: string | null;
-  phoneConsentAt?: string | null;
-  phoneConsentVersion?: string | null;
   nickname?: string | null;
+  bodyParams?: {
+    height?: number | null;
+    weight?: number | null;
+    clothesSize?: string | null;
+    shoesSize?: string | null;
+    bottomSize?: string | null;
+  };
+  telegramId?: string | null;
   moyskladCounterpartyId?: string | null;
   bonusBalance?: number | null;
   ratingTotalSpent?: number | null;
@@ -492,14 +498,8 @@ export interface User {
         id?: string | null;
       }[]
     | null;
-  bodyParams?: {
-    height?: number | null;
-    weight?: number | null;
-    clothesSize?: string | null;
-    shoesSize?: string | null;
-    bottomSize?: string | null;
-  };
-  telegramId?: string | null;
+  phoneConsentAt?: string | null;
+  phoneConsentVersion?: string | null;
   updatedAt: string;
   createdAt: string;
   email?: string | null;
@@ -860,19 +860,20 @@ export interface Form {
  */
 export interface Product {
   id: number;
-  moyskladId: string;
-  article?: string | null;
-  originalName?: string | null;
   displayName?: string | null;
-  searchSynonyms?: string | null;
+  article?: string | null;
   description?: string | null;
+  images?: (number | Media)[] | null;
   category?: ('shoes' | 'clothes' | 'accessories') | null;
   subCategory?: ('top' | 'bottom' | 'shoes' | 'accessories') | null;
+  searchSynonyms?: string | null;
+  isNew?: boolean | null;
+  transparentImage?: (number | null) | Media;
+  originalName?: string | null;
   price?: number | null;
   oldPrice?: number | null;
-  isNew?: boolean | null;
-  images?: (number | Media)[] | null;
-  transparentImage?: (number | null) | Media;
+  totalStock?: number | null;
+  moyskladId: string;
   sizes?:
     | {
         sizeName: string;
@@ -881,7 +882,6 @@ export interface Product {
         id?: string | null;
       }[]
     | null;
-  totalStock?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -892,7 +892,6 @@ export interface Product {
 export interface Order {
   id: number;
   orderNumber?: string | null;
-  idempotencyKey: string;
   type: 'order' | 'preorder';
   customerName: string;
   customerPhone: string;
@@ -909,6 +908,7 @@ export interface Order {
   }[];
   totalAmount?: number | null;
   status: 'new' | 'confirmed' | 'paid' | 'shipped' | 'completed' | 'cancelled';
+  idempotencyKey: string;
   syncStatus: 'pending' | 'synced' | 'failed';
   moyskladOrderId?: string | null;
   telegramNotifiedAt?: string | null;
@@ -1634,9 +1634,17 @@ export interface UsersSelect<T extends boolean = true> {
   firstName?: T;
   lastName?: T;
   phone?: T;
-  phoneConsentAt?: T;
-  phoneConsentVersion?: T;
   nickname?: T;
+  bodyParams?:
+    | T
+    | {
+        height?: T;
+        weight?: T;
+        clothesSize?: T;
+        shoesSize?: T;
+        bottomSize?: T;
+      };
+  telegramId?: T;
   moyskladCounterpartyId?: T;
   bonusBalance?: T;
   ratingTotalSpent?: T;
@@ -1651,16 +1659,8 @@ export interface UsersSelect<T extends boolean = true> {
         amount?: T;
         id?: T;
       };
-  bodyParams?:
-    | T
-    | {
-        height?: T;
-        weight?: T;
-        clothesSize?: T;
-        shoesSize?: T;
-        bottomSize?: T;
-      };
-  telegramId?: T;
+  phoneConsentAt?: T;
+  phoneConsentVersion?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -1685,19 +1685,20 @@ export interface UsersSelect<T extends boolean = true> {
  * via the `definition` "products_select".
  */
 export interface ProductsSelect<T extends boolean = true> {
-  moyskladId?: T;
-  article?: T;
-  originalName?: T;
   displayName?: T;
-  searchSynonyms?: T;
+  article?: T;
   description?: T;
+  images?: T;
   category?: T;
   subCategory?: T;
+  searchSynonyms?: T;
+  isNew?: T;
+  transparentImage?: T;
+  originalName?: T;
   price?: T;
   oldPrice?: T;
-  isNew?: T;
-  images?: T;
-  transparentImage?: T;
+  totalStock?: T;
+  moyskladId?: T;
   sizes?:
     | T
     | {
@@ -1706,7 +1707,6 @@ export interface ProductsSelect<T extends boolean = true> {
         moyskladVariantId?: T;
         id?: T;
       };
-  totalStock?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1716,7 +1716,6 @@ export interface ProductsSelect<T extends boolean = true> {
  */
 export interface OrdersSelect<T extends boolean = true> {
   orderNumber?: T;
-  idempotencyKey?: T;
   type?: T;
   customerName?: T;
   customerPhone?: T;
@@ -1735,6 +1734,7 @@ export interface OrdersSelect<T extends boolean = true> {
       };
   totalAmount?: T;
   status?: T;
+  idempotencyKey?: T;
   syncStatus?: T;
   moyskladOrderId?: T;
   telegramNotifiedAt?: T;

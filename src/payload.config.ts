@@ -107,6 +107,7 @@ export default buildConfig({
   ],
   cors: [getServerSideURL()].filter(Boolean),
   folders: {
+    browseByFolder: false,
     collectionOverrides: [
       ({ collection }) => ({
         ...collection,
