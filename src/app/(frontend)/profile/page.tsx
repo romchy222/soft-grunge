@@ -76,12 +76,12 @@ export default async function ProfilePage() {
   return (
     <Screen
       title="Личный кабинет"
-      subtitle="Профиль, бонусы и заказы"
+      subtitle="Управляйте профилем, бонусами и заказами"
       className="sg-profile-screen"
     >
       <div className="sg-profile">
         <a href="#personal" className="sg-panel sg-profile-person">
-          <Image src="/soft-grunge/avatar.webp" alt="" width={76} height={76} />
+          <Image src="/soft-grunge/avatar.webp" alt="" width={64} height={64} />
           <div>
             <h2>{user ? fullName : 'Гость'}</h2>
             <p>
@@ -92,51 +92,59 @@ export default async function ProfilePage() {
                 : 'Войти в личный кабинет'}
             </p>
           </div>
-          <ChevronRight size={20} />
+          <ChevronRight size={20} className="sg-profile-chevron" aria-hidden />
         </a>
         <div className="sg-profile-stats">
           <article className="sg-panel sg-stat">
-            <div>
-              <Coins size={22} />
+            <div className="sg-stat-head">
+              <Coins size={20} aria-hidden />
               <h2>Бонусный баланс</h2>
-              <BonusRules />
+              <BonusRules bonusHistory={bonusHistory} signedIn={Boolean(user)} />
             </div>
             <strong>{user ? money(user.bonusBalance ?? 0) : '—'}</strong>
-            <small>Начисляется за покупки наличными</small>
+            <small>Бонусы начисляются только при оплате наличными</small>
           </article>
           <Link href="/rating" className="sg-panel sg-stat sg-stat-rank">
             <Crown className="sg-crown" aria-hidden />
-            <div>
-              <Trophy size={22} />
-              <h2>Моё место в рейтинге</h2>
+            <div className="sg-stat-head">
+              <Trophy size={20} aria-hidden />
+              <h2>
+                Моё место
+                <br />в рейтинге
+              </h2>
             </div>
             <strong className={!position ? 'sg-no-rank' : undefined}>
               {position ? '№ ' + position : user ? 'Не в рейтинге' : '—'}
             </strong>
-            <small>
-              {user
-                ? 'За месяц · ' + (monthSpent === null ? '—' : money(monthSpent))
-                : 'Топ покупателей'}
+            <small className="sg-stat-month">
+              <span>Сумма покупок за месяц</span>
+              <b>{user ? (monthSpent === null ? '—' : money(monthSpent)) : '—'}</b>
             </small>
+            <ChevronRight size={18} className="sg-stat-arrow" aria-hidden />
           </Link>
         </div>
         <article className="sg-panel sg-cashback" id="cashback">
           <div>
-            <Percent size={30} />
+            <span className="sg-cashback-badge" aria-hidden>
+              <Percent size={20} />
+            </span>
             <div>
               <h2>Кэшбэк 5%</h2>
-              <p>Возвращаем 5% за покупки наличными на бонусный баланс.</p>
+              <p>Возвращаем 5% от суммы покупки на ваш бонусный баланс.</p>
             </div>
           </div>
           <ul>
             <li>
-              <Coins size={19} /> За покупки наличными
+              <Percent size={15} aria-hidden />
+              <span>Начисляется за покупки наличными</span>
             </li>
             <li>
-              <Layers size={19} /> Можно потратить на следующую покупку
+              <Layers size={15} aria-hidden />
+              <span>Можно потратить на следующую покупку</span>
             </li>
             <li>
-              <Zap size={19} /> Доступны Kaspi Red и рассрочка
+              <Zap size={15} aria-hidden />
+              <span>Доступна оплата Kaspi Red и рассрочка</span>
             </li>
           </ul>
         </article>
@@ -145,7 +153,7 @@ export default async function ProfilePage() {
             id="parameters"
             title="Мои параметры"
             subtitle="Рост, вес, размер обуви и одежды"
-            icon={<Ruler />}
+            icon={<Ruler size={18} />}
           >
             {user ? (
               <ProfileEditor
@@ -162,46 +170,21 @@ export default async function ProfilePage() {
               <p>Войди, чтобы сохранить свои параметры.</p>
             )}
           </ProfilePanel>
-          <ProfilePanel
-            id="bonus-history"
-            title="История бонусов"
-            subtitle="Начисления и списания"
-            icon={<Coins />}
-          >
-            {bonusHistory.length ? (
-              <ul className="sg-bonus-history">
-                {bonusHistory.map((operation) => (
-                  <li key={operation.operationId}>
-                    <span>
-                      {operation.type === 'earned' ? 'Начисление' : 'Списание'}{' '}
-                      <small>
-                        {new Intl.DateTimeFormat('ru-KZ', { timeZone: 'Asia/Almaty' }).format(
-                          new Date(operation.date),
-                        )}
-                      </small>
-                    </span>
-                    <strong>
-                      {operation.type === 'earned' ? '+' : '−'}
-                      {money(operation.amount)}
-                    </strong>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p>{user ? 'История пока пуста.' : 'Войди, чтобы посмотреть историю.'}</p>
-            )}
-          </ProfilePanel>
           <Link className="sg-panel sg-profile-shortcut" href="/orders">
-            <Box />
-            <span>
-              Мои заказы<small>История заказов с сайта</small>
+            <span className="sg-profile-icon" aria-hidden>
+              <Box size={18} />
             </span>
+            <span className="sg-profile-row-copy">
+              <strong>Мои заказы</strong>
+              <small>История заказов с сайта</small>
+            </span>
+            <ChevronRight size={18} className="sg-profile-chevron" aria-hidden />
           </Link>
           <ProfilePanel
             id="personal"
             title={user ? 'Личные данные' : 'Вход в профиль'}
             subtitle={user ? 'Имя, фамилия, номер телефона' : 'WhatsApp или Telegram'}
-            icon={<UserRound />}
+            icon={<UserRound size={18} />}
           >
             {user && (
               <>
@@ -218,10 +201,14 @@ export default async function ProfilePage() {
             <AccountSession signedIn={Boolean(user)} />
           </ProfilePanel>
           <Link className="sg-panel sg-profile-shortcut" href="/rating">
-            <Trophy />
-            <span>
-              Топ покупателей<small>Общий рейтинг покупателей</small>
+            <span className="sg-profile-icon" aria-hidden>
+              <Trophy size={18} />
             </span>
+            <span className="sg-profile-row-copy">
+              <strong>Топ покупателей</strong>
+              <small>Общий рейтинг и результаты прошлых месяцев</small>
+            </span>
+            <ChevronRight size={18} className="sg-profile-chevron" aria-hidden />
           </Link>
         </div>
       </div>

@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, type ReactNode } from 'react'
-import { X } from 'lucide-react'
+import { ChevronRight, X } from 'lucide-react'
 
 export function ProfilePanel({
   id,
@@ -30,11 +30,14 @@ export function ProfilePanel({
   return (
     <div className="sg-profile-action">
       <button type="button" className="sg-panel" onClick={() => dialog.current?.showModal()}>
-        {icon}
-        <span>
-          {title}
+        <span className="sg-profile-icon" aria-hidden>
+          {icon}
+        </span>
+        <span className="sg-profile-row-copy">
+          <strong>{title}</strong>
           <small>{subtitle}</small>
         </span>
+        <ChevronRight size={18} className="sg-profile-chevron" aria-hidden />
       </button>
       <dialog
         ref={dialog}
