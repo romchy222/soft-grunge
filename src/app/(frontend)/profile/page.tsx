@@ -18,6 +18,8 @@ import { Screen } from '../_shop/ui'
 import { AccountSession } from '../_shop/account-session'
 import { ProfileEditor } from './editor'
 import { BonusRules } from './bonus-rules'
+import { ProfilePanel } from './panel'
+import './profile.css'
 import { isMockMoySklad } from '@/lib/mock-moysklad'
 
 export const metadata = { title: 'Личный кабинет' }
@@ -72,7 +74,7 @@ export default async function ProfilePage() {
     user?.bonusHistory?.slice().sort((a, b) => b.date.localeCompare(a.date)) ?? []
 
   return (
-    <Screen title="Личный кабинет" subtitle="Профиль, бонусы и заказы">
+    <Screen title="Личный кабинет" className="sg-profile-screen">
       <div className="sg-profile">
         <a href="#personal" className="sg-panel sg-profile-person">
           <Image src="/soft-grunge/avatar.webp" alt="" width={76} height={76} />
@@ -134,101 +136,70 @@ export default async function ProfilePage() {
             </li>
           </ul>
         </article>
-        <details className="sg-panel sg-accordion">
-          <summary>
-            <Ruler />{' '}
-            <span>
-              Мои параметры<small>Рост, вес, размер обуви и одежды</small>
-            </span>
-          </summary>
-          {user ? (
-            <ProfileEditor
-              section="params"
-              fields={[
-                { name: 'height', label: 'Рост, см', value: body?.height, max: 300 },
-                { name: 'weight', label: 'Вес, кг', value: body?.weight, max: 700 },
-                { name: 'shoesSize', label: 'Обувь EU', value: body?.shoesSize },
-                { name: 'clothesSize', label: 'Верх', value: body?.clothesSize },
-                { name: 'bottomSize', label: 'Низ W', value: body?.bottomSize },
-              ]}
-            />
-          ) : (
-            <p>Войди, чтобы сохранить свои параметры.</p>
-          )}
-        </details>
-        <details className="sg-panel sg-accordion">
-          <summary>
-            <Coins />
-            <span>
-              История бонусов<small>Начисления и списания</small>
-            </span>
-          </summary>
-          {bonusHistory.length ? (
-            <ul className="sg-bonus-history">
-              {bonusHistory.map((operation) => (
-                <li key={operation.operationId}>
-                  <span>
-                    {operation.type === 'earned' ? 'Начисление' : 'Списание'}{' '}
-                    <small>
-                      {new Intl.DateTimeFormat('ru-KZ', { timeZone: 'Asia/Almaty' }).format(
-                        new Date(operation.date),
-                      )}
-                    </small>
-                  </span>
-                  <strong>
-                    {operation.type === 'earned' ? '+' : '−'}
-                    {money(operation.amount)}
-                  </strong>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p>{user ? 'История пока пуста.' : 'Войди, чтобы посмотреть историю.'}</p>
-          )}
-        </details>
-        <details className="sg-panel sg-accordion">
-          <summary>
-            <Box />{' '}
-            <span>
-              Мои заказы<small>История заказов с сайта</small>
-            </span>
-          </summary>
-          <Link className="sg-button sg-outline" href="/orders">
-            Смотреть заказы <ChevronRight size={17} />
-          </Link>
-        </details>
-        <details className="sg-panel sg-accordion" id="personal" open={!user}>
-          <summary>
-            <UserRound />{' '}
-            <span>
-              Личные данные<small>Имя, фамилия, номер телефона</small>
-            </span>
-          </summary>
-          {user && (
-            <>
-              <p>Телефон · {user.phone || '—'}</p>
+        <div className="sg-profile-actions">
+          <ProfilePanel id="parameters" title="Мои параметры" icon={<Ruler />}>
+            {user ? (
               <ProfileEditor
-                section="personal"
+                section="params"
                 fields={[
-                  { name: 'firstName', label: 'Имя', value: user.firstName },
-                  { name: 'lastName', label: 'Фамилия', value: user.lastName },
+                  { name: 'height', label: 'Рост, см', value: body?.height, max: 300 },
+                  { name: 'weight', label: 'Вес, кг', value: body?.weight, max: 700 },
+                  { name: 'shoesSize', label: 'Обувь EU', value: body?.shoesSize },
+                  { name: 'clothesSize', label: 'Верх', value: body?.clothesSize },
+                  { name: 'bottomSize', label: 'Низ W', value: body?.bottomSize },
                 ]}
               />
-            </>
-          )}
-          <AccountSession signedIn={Boolean(user)} />
-        </details>
-        <details className="sg-panel sg-accordion">
-          <summary>
-            <Trophy />{' '}
-            <span>
-              Топ покупателей<small>Общий рейтинг покупателей</small>
-            </span>
-          </summary>
-          <Link className="sg-button sg-outline" href="/rating">
-            Смотреть рейтинг <ChevronRight size={17} />
+            ) : (
+              <p>Войди, чтобы сохранить свои параметры.</p>
+            )}
+          </ProfilePanel>
+          <ProfilePanel id="bonus-history" title="История бонусов" icon={<Coins />}>
+            {bonusHistory.length ? (
+              <ul className="sg-bonus-history">
+                {bonusHistory.map((operation) => (
+                  <li key={operation.operationId}>
+                    <span>
+                      {operation.type === 'earned' ? 'Начисление' : 'Списание'}{' '}
+                      <small>
+                        {new Intl.DateTimeFormat('ru-KZ', { timeZone: 'Asia/Almaty' }).format(
+                          new Date(operation.date),
+                        )}
+                      </small>
+                    </span>
+                    <strong>
+                      {operation.type === 'earned' ? '+' : '−'}
+                      {money(operation.amount)}
+                    </strong>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>{user ? 'История пока пуста.' : 'Войди, чтобы посмотреть историю.'}</p>
+            )}
+          </ProfilePanel>
+          <Link className="sg-panel sg-profile-shortcut" href="/orders">
+            <Box /> Мои заказы
           </Link>
-        </details>
+          <ProfilePanel
+            id="personal"
+            title={user ? 'Личные данные' : 'Вход в профиль'}
+            icon={<UserRound />}
+          >
+            {user && (
+              <>
+                <p>Телефон · {user.phone || '—'}</p>
+                <ProfileEditor
+                  section="personal"
+                  fields={[
+                    { name: 'firstName', label: 'Имя', value: user.firstName },
+                    { name: 'lastName', label: 'Фамилия', value: user.lastName },
+                  ]}
+                />
+              </>
+            )}
+            <AccountSession signedIn={Boolean(user)} />
+          </ProfilePanel>
+        </div>
       </div>
     </Screen>
   )

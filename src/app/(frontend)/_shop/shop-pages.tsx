@@ -6,13 +6,14 @@ import { useEffect, useRef, type ReactNode } from 'react'
 export function ShopPages({ children, footer }: { children: ReactNode; footer: ReactNode }) {
   const path = usePathname()
   const catalog = path === '/catalog'
+  const profile = path === '/profile'
   const viewport = useRef<HTMLElement>(null)
   const content = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const main = viewport.current
     const inner = content.current
-    if (catalog || !main || !inner) return
+    if (catalog || profile || !main || !inner) return
 
     function fit() {
       if (!main || !inner || !main.clientHeight || !inner.offsetHeight) return
@@ -28,10 +29,18 @@ export function ShopPages({ children, footer }: { children: ReactNode; footer: R
       observer.disconnect()
       inner.style.removeProperty('--sg-fit-scale')
     }
-  }, [catalog])
+  }, [catalog, profile])
 
   return (
-    <div className={catalog ? 'sg-shop-pages' : 'sg-shop-pages sg-fit'}>
+    <div
+      className={
+        catalog
+          ? 'sg-shop-pages'
+          : profile
+            ? 'sg-shop-pages sg-fit sg-fit-profile'
+            : 'sg-shop-pages sg-fit'
+      }
+    >
       <main id="main" ref={viewport} tabIndex={-1}>
         <div ref={content} className="sg-page-content">
           {children}

@@ -1,0 +1,64 @@
+'use client'
+
+import { useEffect, useRef, type ReactNode } from 'react'
+import { X } from 'lucide-react'
+
+export function ProfilePanel({
+  id,
+  title,
+  icon,
+  children,
+}: {
+  id: string
+  title: string
+  icon: ReactNode
+  children: ReactNode
+}) {
+  const dialog = useRef<HTMLDialogElement>(null)
+
+  useEffect(() => {
+    function openFromHash() {
+      if (window.location.hash === '#' + id) dialog.current?.showModal()
+    }
+    openFromHash()
+    window.addEventListener('hashchange', openFromHash)
+    return () => window.removeEventListener('hashchange', openFromHash)
+  }, [id])
+
+  return (
+    <div className="sg-profile-action">
+      <button type="button" className="sg-panel" onClick={() => dialog.current?.showModal()}>
+        {icon}
+        <span>{title}</span>
+      </button>
+      <dialog
+        ref={dialog}
+        className="sg-dialog sg-profile-dialog"
+        aria-labelledby={id + '-title'}
+        onClose={() => {
+          if (window.location.hash === '#' + id)
+            window.history.replaceState(
+              window.history.state,
+              '',
+              window.location.pathname + window.location.search,
+            )
+        }}
+      >
+        <div className="sg-dialog-inner">
+          <div className="sg-row">
+            <h2 id={id + '-title'}>{title}</h2>
+            <button
+              type="button"
+              className="sg-icon"
+              aria-label="Закрыть"
+              onClick={() => dialog.current?.close()}
+            >
+              <X size={21} />
+            </button>
+          </div>
+          {children}
+        </div>
+      </dialog>
+    </div>
+  )
+}

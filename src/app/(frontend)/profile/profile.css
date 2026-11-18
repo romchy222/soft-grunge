@@ -1,0 +1,112 @@
+.sg-fit-profile .sg-page-content {
+  height: 100%;
+  transform: none;
+}
+.sg-fit-profile .sg-profile-screen {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+  max-width: 1080px;
+  padding-block: clamp(12px, 3dvh, 35px);
+  gap: clamp(8px, 1.6dvh, 18px);
+}
+.sg-profile-screen > h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 4.2vw, 3.5rem);
+}
+.sg-profile-screen .sg-profile {
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: 1fr 1.27fr 1.15fr 1.23fr;
+  gap: clamp(7px, 1.5dvh, 16px);
+}
+.sg-profile-screen .sg-profile-person img {
+  width: clamp(48px, 9dvh, 84px);
+  height: auto;
+  aspect-ratio: 1;
+}
+.sg-profile-screen .sg-profile-person {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.sg-profile-screen .sg-profile-person h2 {
+  font-size: clamp(1.15rem, 3vw, 2rem);
+  overflow-wrap: anywhere;
+}
+.sg-profile-screen .sg-stat {
+  padding: clamp(8px, 1.55dvh, 20px);
+  align-content: center;
+}
+.sg-profile-screen .sg-stat strong {
+  font-size: clamp(1rem, 4vw, 2.2rem);
+}
+.sg-profile-screen .sg-profile-person,
+.sg-profile-screen .sg-cashback {
+  padding: clamp(9px, 1.7dvh, 20px);
+}
+.sg-profile-screen .sg-cashback {
+  display: grid;
+  align-content: center;
+}
+.sg-profile-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  min-height: 0;
+}
+.sg-profile-action {
+  min-width: 0;
+  min-height: 0;
+}
+.sg-profile-action > button,
+.sg-profile-shortcut {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px clamp(9px, 2vw, 17px);
+  text-align: left;
+  font-weight: 650;
+}
+.sg-profile-actions svg {
+  flex: none;
+  width: 18px;
+}
+.sg-profile-dialog {
+  max-height: calc(100dvh - 24px);
+}
+.sg-profile-dialog .sg-dialog-inner {
+  padding-bottom: max(18px, env(safe-area-inset-bottom));
+}
+@media (min-width: 790px) {
+  .sg-profile-screen .sg-profile {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1.2fr;
+  }
+  .sg-profile-screen .sg-profile-person {
+    grid-area: 1 / 1;
+  }
+  .sg-profile-screen .sg-profile-stats {
+    grid-area: 1 / 2;
+  }
+  .sg-profile-screen .sg-cashback {
+    grid-area: 2 / 1;
+  }
+  .sg-profile-screen .sg-profile-actions {
+    grid-area: 2 / 2;
+  }
+}
+@media (max-height: 710px) and (max-width: 789px) {
+  .sg-profile-screen .sg-cashback ul {
+    display: none;
+  }
+  .sg-profile-screen .sg-stat small {
+    font-size: 0.68rem;
+  }
+  .sg-profile-screen .sg-cashback p {
+    font-size: 0.78rem;
+  }
+}
