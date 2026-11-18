@@ -2,6 +2,7 @@ import { randomBytes, randomInt } from 'node:crypto'
 import { consentVersion, normalizePhone } from './phone'
 import { shopPayload } from './data'
 import { moyQueue } from '@/jobs/storefront'
+import { after } from 'next/server'
 import { isMoySkladConfigured, syncCustomerLoyalty } from '@/lib/moysklad'
 import { isMockMoySklad } from '@/lib/mock-moysklad'
 import { setCustomerSession, sign } from './customer-session'
@@ -101,8 +102,20 @@ export async function verifyPhoneCode(request: Request) {
   if (isMockMoySklad()) {
     await syncCustomerLoyalty(phone, payload)
   } else if (isMoySkladConfigured()) {
+    const userId = user.id
     await payload.jobs
-      .queue({ task: 'syncCustomerLoyalty', queue: moyQueue, input: { userId: user.id } })
+      .queue({ task: 'syncCustomerLoyalty', queue: moyQueue, input: { userId } })
+      .then(() => {
+        if (process.env.VERCEL === '1') {
+          after(async () => {
+            await payload.jobs.run({
+              queue: moyQueue,
+              where: { 'input.userId': { equals: userId } },
+              limit: 1,
+            })
+          })
+        }
+      })
       .catch(() => payload.logger.error('Could not queue customer loyalty sync'))
   }
   await setCustomerSession(user.id)

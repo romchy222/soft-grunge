@@ -53,7 +53,8 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return {
       beforeFiles:
-        process.env.VERCEL === '1' && process.env.MOCK_MOYSKLAD === 'true'
+        process.env.VERCEL === '1' &&
+        (process.env.MOCK_MOYSKLAD === 'true' || process.env.MOYSKLAD_DEMO_PRODUCT_IDS)
           ? [
               {
                 source: '/api/media/file/:filename(sg-demo-.*\\.webp)',

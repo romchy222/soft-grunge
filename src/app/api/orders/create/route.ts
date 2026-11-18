@@ -2,7 +2,7 @@ import { after } from 'next/server'
 import { placeOrder } from '@/app/(frontend)/_shop/checkout-action'
 import { shopPayload } from '@/app/(frontend)/_shop/data'
 import { moyQueue, telegramQueue } from '@/jobs/storefront'
-import { isMockMoySklad } from '@/lib/mock-moysklad'
+import { isMoySkladConfigured } from '@/lib/moysklad'
 
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null)
@@ -11,7 +11,7 @@ export async function POST(request: Request) {
       ? { ...body, preorder: body.type === 'preorder' }
       : body,
   )
-  if ('orderId' in result && process.env.VERCEL === '1' && isMockMoySklad()) {
+  if ('orderId' in result && process.env.VERCEL === '1' && isMoySkladConfigured()) {
     const where = { 'input.orderId': { equals: result.orderId } }
     after(async () => {
       const payload = await shopPayload()

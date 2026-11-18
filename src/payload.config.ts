@@ -31,6 +31,7 @@ import {
   moyQueue,
   telegramQueue,
   syncCatalogTask,
+  syncOrderStatusesTask,
   synchronizeOrderTask,
   releaseReserveTask,
   notifyOrderTask,
@@ -169,6 +170,7 @@ export default buildConfig({
     },
     tasks: [
       syncCatalogTask,
+      syncOrderStatusesTask,
       synchronizeOrderTask,
       releaseReserveTask,
       notifyOrderTask,

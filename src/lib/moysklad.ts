@@ -161,7 +161,7 @@ export async function syncAssortment(payload?: Payload) {
     return { processed: totalDocs, mock: true }
   }
   const [rows, stock] = await Promise.all([
-    collect<Assortment>('entity/assortment', { filter: 'archived=false' }),
+    collect<Assortment>('entity/assortment', { filter: 'archived=false', limit: '1000' }),
     stockReport(),
   ])
   const variants = new Map<string, Assortment[]>()
@@ -173,7 +173,13 @@ export async function syncAssortment(payload?: Payload) {
     group.push(row)
     variants.set(parent, group)
   }
-  const products = rows.filter((row) => row.meta.type === 'product')
+  const configuredIds = process.env.MOYSKLAD_DEMO_PRODUCT_IDS?.split(',').map((id) =>
+    identifier(id.trim()),
+  )
+  const demoIds = configuredIds ? new Set(configuredIds) : null
+  const products = rows.filter(
+    (row) => row.meta.type === 'product' && (!demoIds || demoIds.has(row.id)),
+  )
   const active = new Set(products.map(({ id }) => id))
   const previous = await payload.find({
     collection: 'products',
@@ -255,6 +261,7 @@ export async function syncAssortment(payload?: Payload) {
   for (const product of previous.docs) {
     if (
       !active.has(product.moyskladId) &&
+      (!demoIds || demoIds.has(product.moyskladId)) &&
       uuid.test(product.moyskladId) &&
       product.sizes?.some(({ stock: count }) => count > 0)
     ) {
@@ -266,6 +273,25 @@ export async function syncAssortment(payload?: Payload) {
     }
   }
   return { processed: products.length }
+}
+
+export async function readMoySkladOrderStatus(
+  orderId: string,
+): Promise<Order['status'] | undefined> {
+  const order = await request<{
+    sum?: number
+    payedSum?: number
+    shippedSum?: number
+    state?: { name?: string }
+  }>('entity/customerorder/' + identifier(orderId), { expand: 'state' })
+  const state = order.state?.name?.trim().toLowerCase().replaceAll('ё', 'е')
+  if (state === 'отменен' || state === 'возврат') return 'cancelled'
+  if (state === 'доставлен' || state === 'завершен') return 'completed'
+  if (state === 'отгружен' || ((order.sum ?? 0) > 0 && (order.shippedSum ?? 0) >= order.sum!))
+    return 'shipped'
+  if ((order.sum ?? 0) > 0 && (order.payedSum ?? 0) >= order.sum!) return 'paid'
+  if (state === 'подтвержден' || state === 'собран') return 'confirmed'
+  if (state === 'новый') return 'new'
 }
 
 type Counterparty = { id: string; phone?: string; bonusPoints?: number }

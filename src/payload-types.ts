@@ -143,6 +143,7 @@ export interface Config {
   jobs: {
     tasks: {
       syncAssortment: TaskSyncAssortment;
+      syncMoySkladOrderStatuses: TaskSyncMoySkladOrderStatuses;
       syncMoySkladOrder: TaskSyncMoySkladOrder;
       releaseMoySkladReserve: TaskReleaseMoySkladReserve;
       notifyTelegramOrder: TaskNotifyTelegramOrder;
@@ -1140,6 +1141,7 @@ export interface PayloadJob {
         taskSlug:
           | 'inline'
           | 'syncAssortment'
+          | 'syncMoySkladOrderStatuses'
           | 'syncMoySkladOrder'
           | 'releaseMoySkladReserve'
           | 'notifyTelegramOrder'
@@ -1181,6 +1183,7 @@ export interface PayloadJob {
     | (
         | 'inline'
         | 'syncAssortment'
+        | 'syncMoySkladOrderStatuses'
         | 'syncMoySkladOrder'
         | 'releaseMoySkladReserve'
         | 'notifyTelegramOrder'
@@ -2279,6 +2282,14 @@ export interface CollectionsWidget {
  * via the `definition` "TaskSyncAssortment".
  */
 export interface TaskSyncAssortment {
+  input?: unknown;
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskSyncMoySkladOrderStatuses".
+ */
+export interface TaskSyncMoySkladOrderStatuses {
   input?: unknown;
   output?: unknown;
 }
