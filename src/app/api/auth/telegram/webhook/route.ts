@@ -56,6 +56,14 @@ export async function POST(request: Request) {
       )
     }
   } else if (message.contact?.user_id === message.from.id) {
+    const { db } = await shopPayload()
+    const {
+      rows: [challenge],
+    } = await db.pool.query<{ digest: string }>(
+      'DELETE FROM phone_challenges WHERE phone_key=$1 AND expires_at>now() RETURNING digest',
+      [sign('telegram-chat', chat)],
+    )
+    if (!challenge) return Response.json({ ok: true })
     const phone = normalizePhone(message.contact.phone_number)
     if (!phone) {
       await sendTelegramMessage(chat, 'Для входа нужен казахстанский номер +7 7XX.', {
@@ -63,13 +71,8 @@ export async function POST(request: Request) {
       })
       return Response.json({ ok: true })
     }
-    const { db } = await shopPayload()
     const key = sign('phone-lookup', phone)
-    const { rowCount } = await db.pool.query(
-      'DELETE FROM phone_challenges WHERE phone_key=$1 AND digest=$2 AND expires_at>now() RETURNING id',
-      [sign('telegram-chat', chat), key],
-    )
-    if (!rowCount) {
+    if (challenge.digest !== key) {
       await sendTelegramMessage(
         chat,
         'Номер должен совпадать с указанным на сайте. Открой новую ссылку для входа.',
