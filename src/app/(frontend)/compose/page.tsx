@@ -27,7 +27,7 @@ export default async function ComposePage() {
       : null,
   ])
   return (
-    <Screen title="Конструктор сетов">
+    <Screen title="Конструктор сетов" className="sg-compose-screen">
       <Composer
         signedIn={Boolean(user)}
         readyLooks={ready.docs.map(outfitLook)}

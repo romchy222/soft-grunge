@@ -15,6 +15,7 @@ import './storefront.css'
 import './client-functional.css'
 import { getServerSideURL } from '@/utilities/getURL'
 import { ShopNavigation } from './_shop/navigation'
+import { ShopPages } from './_shop/shop-pages'
 import { ShopProvider } from './_shop/state'
 import { VisitBeacon } from './_shop/visit-beacon'
 
@@ -41,22 +42,27 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               К содержимому
             </a>
             <ShopNavigation />
-            <main id="main">{children}</main>
-            <footer className="sg-footer sg-shell">
-              <div>
-                <Link className="sg-brand" href="/" aria-label="Soft Grunge — главная">
-                  <span />
-                </Link>
-                <small>Семей, Казахстан</small>
-              </div>
-              <nav aria-label="Информация">
-                <Link href="/info">О магазине</Link>
-                <Link href="/compose">Конструктор сетов</Link>
-                <Link href="/info/faq">FAQ</Link>
-                <Link href="/info/privacy">Конфиденциальность</Link>
-                <Link href="/socials">Соцсети</Link>
-              </nav>
-            </footer>
+            <ShopPages
+              footer={
+                <footer className="sg-footer sg-shell">
+                  <div>
+                    <Link className="sg-brand" href="/" aria-label="Soft Grunge — главная">
+                      <span />
+                    </Link>
+                    <small>Семей, Казахстан</small>
+                  </div>
+                  <nav aria-label="Информация">
+                    <Link href="/info">О магазине</Link>
+                    <Link href="/compose">Конструктор сетов</Link>
+                    <Link href="/info/faq">FAQ</Link>
+                    <Link href="/info/privacy">Конфиденциальность</Link>
+                    <Link href="/socials">Соцсети</Link>
+                  </nav>
+                </footer>
+              }
+            >
+              {children}
+            </ShopPages>
           </ShopProvider>
         </Providers>
       </body>

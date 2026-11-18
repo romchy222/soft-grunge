@@ -14,6 +14,7 @@ export async function GET(request: Request) {
     .map(Number)
   const query = params.get('q')?.trim().slice(0, 100)
   const page = Math.max(1, Math.min(1000, Number(params.get('page')) || 1))
+  const limit = params.get('limit') === '2' ? 2 : 18
   const sort =
     params.get('sort') === 'price'
       ? 'price'
@@ -45,7 +46,7 @@ export async function GET(request: Request) {
     collection: 'products',
     overrideAccess: false,
     depth: 1,
-    limit: ids?.length || 18,
+    limit: ids?.length || limit,
     page,
     sort,
     where: { and: filters },

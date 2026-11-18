@@ -185,7 +185,7 @@ export function Composer({
     const controller = new AbortController()
     const timer = setTimeout(() => {
       fetchProducts(
-        new URLSearchParams({ slot, q: query, sort, page: String(page) }),
+        new URLSearchParams({ slot, q: query, sort, page: String(page), limit: '2' }),
         controller.signal,
       )
         .then((result) => setProducts(result))
