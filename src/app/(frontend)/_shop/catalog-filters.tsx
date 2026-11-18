@@ -229,9 +229,9 @@ export function CatalogFilters({
           </button>
           <button
             type="button"
-            aria-label="Компактный вид"
-            aria-pressed={query.view === 'compact'}
-            onClick={() => navigate({ ...query, view: 'compact' })}
+            aria-label="Список"
+            aria-pressed={query.view === 'list'}
+            onClick={() => navigate({ ...query, view: 'list' })}
           >
             <List size={19} />
           </button>

@@ -24,9 +24,16 @@ const tabs = [
   { path: '/profile', label: 'Профиль', icon: UserRound },
 ]
 
+const shopSections = [
+  { path: '/catalog', label: 'Каталог' },
+  { path: '/compose', label: 'Конструктор сетов' },
+  { path: '/catalog?new=1', label: 'Новинки' },
+  { path: '/orders', label: 'Заказы' },
+  { path: '/info', label: 'О магазине' },
+]
+
 export function ShopNavigation() {
   const path = usePathname()
-  const catalog = path === '/catalog'
   const [menuPath, setMenuPath] = useState<string | null>(null)
   const menu = menuPath === path
   const { state } = useShop()
@@ -34,7 +41,7 @@ export function ShopNavigation() {
 
   return (
     <>
-      <header className={catalog ? 'sg-header sg-header-catalog' : 'sg-header'}>
+      <header className="sg-header">
         <div className="sg-shell sg-header-row">
           <button
             type="button"
@@ -49,28 +56,23 @@ export function ShopNavigation() {
             <span />
           </Link>
           <nav className="sg-desktop-nav" aria-label="Разделы магазина">
-            <Link href="/catalog">Каталог</Link>
-            <Link href="/compose">Конструктор сетов</Link>
-            {catalog ? (
-              <Link href="/catalog?new=1">Новинки</Link>
-            ) : (
-              <Link href="/orders">Заказы</Link>
-            )}
-            <Link href="/info">О магазине</Link>
+            {shopSections.map(({ path, label }) => (
+              <Link key={path} href={path}>
+                {label}
+              </Link>
+            ))}
           </nav>
-          {catalog && (
-            <form className="sg-search sg-header-catalog-search" action="/catalog" role="search">
-              <button className="sg-icon" aria-label="Искать в каталоге">
-                <Search size={17} />
-              </button>
-              <input
-                name="q"
-                type="search"
-                aria-label="Поиск по каталогу"
-                placeholder="Поиск товаров…"
-              />
-            </form>
-          )}
+          <form className="sg-search sg-header-search" action="/catalog" role="search">
+            <button className="sg-icon" aria-label="Искать в каталоге">
+              <Search size={17} />
+            </button>
+            <input
+              name="q"
+              type="search"
+              aria-label="Поиск по каталогу"
+              placeholder="Поиск товаров…"
+            />
+          </form>
           <div className="sg-header-actions">
             <Link
               className="sg-icon sg-header-search-link"
@@ -82,11 +84,7 @@ export function ShopNavigation() {
             <Link className="sg-icon sg-desktop-action" href="/profile" aria-label="Профиль">
               <UserRound />
             </Link>
-            <Link
-              className={catalog ? 'sg-icon sg-catalog-heart' : 'sg-icon sg-desktop-action'}
-              href="/favorites"
-              aria-label="Избранное"
-            >
+            <Link className="sg-icon" href="/favorites" aria-label="Избранное">
               <Heart />
             </Link>
             <Link
@@ -102,9 +100,10 @@ export function ShopNavigation() {
         {menu && (
           <nav className="sg-shell sg-menu" aria-label="Меню">
             {[
-              ...tabs,
-              { path: '/info', label: 'О магазине' },
-              { path: '/compose', label: 'Конструктор сетов' },
+              tabs[0],
+              ...shopSections,
+              tabs[3],
+              tabs[4],
               { path: '/info/faq', label: 'FAQ' },
               { path: '/socials', label: 'Соцсети' },
             ].map((tab) => (

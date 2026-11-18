@@ -59,7 +59,7 @@ export default async function Catalog({
     size: validSizes.includes(params.size || '') ? params.size! : '',
     stock: catalogAvailability.find(({ value }) => value === params.stock)?.value || 'in',
     sort: sort.value,
-    view: params.view === 'compact' ? 'compact' : 'grid',
+    view: params.view === 'list' || params.view === 'compact' ? 'list' : 'grid',
     min: /^\d{1,8}$/.test(params.min || '') ? params.min! : '',
     max: /^\d{1,8}$/.test(params.max || '') ? params.max! : '',
     q: typeof params.q === 'string' ? params.q.trim().slice(0, 100) : '',

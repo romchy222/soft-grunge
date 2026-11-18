@@ -26,7 +26,7 @@ export type CatalogQuery = {
   size: string
   stock: (typeof catalogAvailability)[number]['value']
   sort: (typeof catalogSorts)[number]['value']
-  view: 'grid' | 'compact'
+  view: 'grid' | 'list'
   min: string
   max: string
   q: string

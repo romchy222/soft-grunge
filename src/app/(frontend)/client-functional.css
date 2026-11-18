@@ -2,10 +2,6 @@
   max-width: 690px;
   margin-inline: auto;
 }
-.sg-screen:has(> .sg-compose) > h1 {
-  max-width: 690px;
-  margin-inline: auto;
-}
 .sg-compose-canvas {
   aspect-ratio: 1;
   position: relative;
