@@ -157,7 +157,7 @@
 .sg-catalog .sg-card-photo {
   aspect-ratio: 1;
   border-radius: 11px;
-  background-color: #a6a6a6;
+  background: url('/soft-grunge/concrete.webp'), linear-gradient(145deg, #d1d2d4 0%, #bcbec0 100%);
 }
 .sg-catalog .sg-favorite {
   background: #ffffff65;
@@ -182,7 +182,9 @@
 .sg-catalog-price .sg-price {
   display: block;
   flex: 1;
-  font-size: clamp(0.83rem, 3.7vw, 1rem);
+  font-size: clamp(0.92rem, 3.9vw, 1.05rem);
+  font-weight: 800;
+  color: #f5f5f3;
   white-space: nowrap;
 }
 .sg-catalog-price del {
@@ -282,28 +284,28 @@
 .sg-filter-option {
   display: flex;
   align-items: center;
-  gap: 9px;
-  min-height: 30px;
+  gap: 10px;
+  min-height: 38px;
   cursor: pointer;
-  font-size: 0.89rem;
+  font-size: 0.92rem;
 }
 .sg-filter-option input {
-  width: 17px;
-  height: 17px;
+  width: 19px;
+  height: 19px;
   margin: 0;
   accent-color: #fff;
 }
 .sg-filter-sizes {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 5px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
 }
 .sg-filter-sizes .sg-size {
   min-width: 0;
-  min-height: 32px;
-  padding: 3px 0;
-  border-radius: 7px;
-  font-size: 0.78rem;
+  min-height: 38px;
+  padding: 4px 0;
+  border-radius: 8px;
+  font-size: 0.82rem;
 }
 .sg-filter-range {
   position: relative;
@@ -373,6 +375,26 @@
 @media (max-width: 767px) {
   .sg-catalog-pills .sg-pill {
     flex: 1;
+    min-height: 40px;
+  }
+  .sg-catalog-toolbar .sg-filter-trigger {
+    min-height: 44px;
+    padding-inline: 14px;
+  }
+  .sg-catalog-sort {
+    max-width: none;
+  }
+  .sg-catalog-sort select {
+    min-height: 44px;
+    font-size: 0.86rem;
+  }
+  .sg-catalog-dialog .sg-filter-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin-inline: -20px;
+    padding: 12px 20px max(12px, env(safe-area-inset-bottom));
+    background: #17181a;
   }
   .sg-catalog-view {
     display: none;

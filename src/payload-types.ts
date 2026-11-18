@@ -863,6 +863,7 @@ export interface Product {
   displayName?: string | null;
   article?: string | null;
   description?: string | null;
+  materials?: string | null;
   images?: (number | Media)[] | null;
   category?: ('shoes' | 'clothes' | 'accessories') | null;
   subCategory?: ('top' | 'bottom' | 'shoes' | 'accessories') | null;
@@ -1689,6 +1690,7 @@ export interface ProductsSelect<T extends boolean = true> {
   displayName?: T;
   article?: T;
   description?: T;
+  materials?: T;
   images?: T;
   category?: T;
   subCategory?: T;

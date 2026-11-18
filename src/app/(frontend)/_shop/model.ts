@@ -7,8 +7,10 @@ export const categories = [
 export type ShopProduct = {
   id: number
   title: string
+  article?: string | null
   category?: string | null
   description?: string | null
+  materials?: string | null
   price: number | null
   oldPrice?: number | null
   stock: number

@@ -40,8 +40,10 @@ export function shopProduct(product: Product, mode: 'detail' | 'catalog' = 'deta
   return {
     id: product.id,
     title,
+    article: mode === 'detail' ? product.article : undefined,
     category: product.category,
     description: mode === 'detail' ? product.description : undefined,
+    materials: mode === 'detail' ? product.materials : undefined,
     price: product.price ?? null,
     oldPrice: product.oldPrice,
     stock: product.totalStock ?? 0,

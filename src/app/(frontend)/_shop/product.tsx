@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowLeft, Heart, ImageOff, ShoppingCart } from 'lucide-react'
+import { ArrowLeft, Heart, ImageOff, Ruler, ShoppingCart } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useId, useRef, useState } from 'react'
@@ -147,7 +147,111 @@ function Price({ product }: { product: ShopProduct }) {
   )
 }
 
-function SizePicker({ product }: { product: ShopProduct }) {
+const shoeSizeRows = [
+  ['36', '23.0'],
+  ['37', '23.5'],
+  ['38', '24.0'],
+  ['39', '24.5'],
+  ['40', '25.5'],
+  ['41', '26.0'],
+  ['42', '26.5'],
+  ['43', '27.5'],
+  ['44', '28.0'],
+  ['45', '29.0'],
+  ['46', '29.5'],
+]
+
+const clothesSizeRows = [
+  ['XS', '84–88', '68–72', '160–170'],
+  ['S', '88–94', '72–78', '165–175'],
+  ['M', '94–100', '78–84', '170–180'],
+  ['L', '100–106', '84–90', '175–185'],
+  ['XL', '106–112', '90–96', '180–190'],
+  ['XXL', '112–118', '96–104', '182–195'],
+]
+
+function detectSizeChartKind(product: ShopProduct): 'shoes' | 'clothes' | 'accessories' {
+  if (product.category === 'shoes') return 'shoes'
+  if (product.category === 'accessories') return 'accessories'
+  if (product.category === 'clothes') return 'clothes'
+  const hasShoeNumeric = product.sizes.some(({ label }) => /^(3[5-9]|4[0-7])$/.test(label.trim()))
+  if (hasShoeNumeric) return 'shoes'
+  const hasClothesAlpha = product.sizes.some(({ label }) => /^(XXS|XS|S|M|L|XL|XXL|2XL)$/i.test(label.trim()))
+  return hasClothesAlpha ? 'clothes' : 'accessories'
+}
+
+function SizeChartContent({ product }: { product: ShopProduct }) {
+  const kind = detectSizeChartKind(product)
+  if (kind === 'shoes') {
+    return (
+      <div className="sg-size-guide">
+        <table className="sg-size-table">
+          <thead>
+            <tr>
+              <th>Размер EU</th>
+              <th>Длина стопы, см</th>
+            </tr>
+          </thead>
+          <tbody>
+            {shoeSizeRows.map(([eu, cm]) => (
+              <tr key={eu}>
+                <td>{eu}</td>
+                <td>{cm}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="sg-size-note">
+          Измерьте стопу от пятки до кончика большого пальца. Если значение между размерами — выбирайте больший.
+        </p>
+      </div>
+    )
+  }
+  if (kind === 'clothes') {
+    return (
+      <div className="sg-size-guide">
+        <table className="sg-size-table">
+          <thead>
+            <tr>
+              <th>Размер</th>
+              <th>Грудь, см</th>
+              <th>Талия, см</th>
+              <th>Рост, см</th>
+            </tr>
+          </thead>
+          <tbody>
+            {clothesSizeRows.map(([size, chest, waist, height]) => (
+              <tr key={size}>
+                <td>{size}</td>
+                <td>{chest}</td>
+                <td>{waist}</td>
+                <td>{height}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="sg-size-note">
+          Для оверсайз-моделей ориентируйтесь на свой стандартный размер; точные замеры по изделию подскажет менеджер в Telegram.
+        </p>
+      </div>
+    )
+  }
+  return (
+    <div className="sg-size-guide">
+      <p className="sg-size-note">
+        Большинство аксессуаров поставляется в универсальном размере (One Size) или с регулировкой посадки. Точные габариты можно уточнить у менеджера в Telegram перед оформлением заказа.
+      </p>
+    </div>
+  )
+}
+
+function SizePicker({
+  product,
+  onOpenSizeGuide,
+}: {
+  product: ShopProduct
+  onOpenSizeGuide?: () => void
+}) {
   const [selected, setSelected] = useState<string>()
   const request = useRef<HTMLDialogElement>(null)
   const requestTitle = useId()
@@ -160,7 +264,14 @@ function SizePicker({ product }: { product: ShopProduct }) {
     <div className="sg-picker">
       {!!product.sizes.length && (
         <>
-          <h2>Размер</h2>
+          <div className="sg-picker-head">
+            <h2>Размер</h2>
+            {onOpenSizeGuide && (
+              <button type="button" className="sg-size-guide-trigger" onClick={onOpenSizeGuide}>
+                <Ruler size={15} /> Размерная сетка
+              </button>
+            )}
+          </div>
           <div className="sg-sizes">
             {product.sizes.map(({ key, label, stock }) => (
               <button
@@ -242,6 +353,13 @@ function SizePicker({ product }: { product: ShopProduct }) {
 
 export function ProductDetail({ product }: { product: ShopProduct }) {
   const [index, setIndex] = useState(0)
+  const sizeGuideRef = useRef<HTMLDetailsElement>(null)
+  const openSizeGuide = () => {
+    const el = sizeGuideRef.current
+    if (!el) return
+    el.open = true
+    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+  }
   return (
     <section className="sg-shell sg-screen">
       <Link className="sg-back" href="/catalog">
@@ -271,15 +389,30 @@ export function ProductDetail({ product }: { product: ShopProduct }) {
         </div>
         <div className="sg-detail-copy">
           <h1>{product.title}</h1>
+          {product.article?.trim() && <p className="sg-detail-article">Артикул: {product.article}</p>}
           <Price product={product} />
-          <SizePicker product={product} />
+          <SizePicker product={product} onOpenSizeGuide={openSizeGuide} />
           <Favorite product={product} full />
-          {product.description?.trim() && (
-            <details className="sg-panel sg-accordion">
-              <summary>Описание</summary>
-              <p className="sg-description">{product.description}</p>
-            </details>
-          )}
+          <details className="sg-panel sg-accordion" open={Boolean(product.description?.trim())}>
+            <summary>Описание</summary>
+            <p className="sg-description">
+              {product.description?.trim()
+                ? product.description
+                : 'Подробные замеры, посадку и дополнительные фото этого товара можно уточнить у менеджера Soft Grunge в Telegram перед оформлением заказа.'}
+            </p>
+          </details>
+          <details className="sg-panel sg-accordion" open={Boolean(product.materials?.trim())}>
+            <summary>Состав и материалы</summary>
+            <p className="sg-description">
+              {product.materials?.trim()
+                ? product.materials
+                : 'Точный состав ткани, плотность материала и рекомендации по уходу указаны на бирке изделия — при необходимости менеджер отправит фото бирки в Telegram.'}
+            </p>
+          </details>
+          <details className="sg-panel sg-accordion" ref={sizeGuideRef}>
+            <summary>Размерная сетка</summary>
+            <SizeChartContent product={product} />
+          </details>
         </div>
       </div>
     </section>

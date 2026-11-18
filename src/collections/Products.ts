@@ -56,6 +56,7 @@ export const Products: CollectionConfig = {
       ],
     },
     { name: 'description', label: 'Описание', type: 'textarea' },
+    { name: 'materials', label: 'Состав и материалы', type: 'textarea' },
     {
       name: 'images',
       label: 'Фотографии товара',
