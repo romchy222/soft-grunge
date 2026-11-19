@@ -13,6 +13,7 @@ type HeroSlide = {
   ctaLabel: string
   ctaHref: string
   image: string
+  mobileImage?: string
   imagePosition?: string
 }
 
@@ -25,6 +26,7 @@ const slides: HeroSlide[] = [
     ctaLabel: 'ПЕРЕЙТИ В КОЛЛЕКЦИЮ',
     ctaHref: '/catalog?new=1',
     image: '/soft-grunge/hero-winter-drop.webp',
+    mobileImage: '/soft-grunge/hero-winter-drop-mobile.webp',
     imagePosition: 'center 25%',
   },
   {
@@ -59,16 +61,18 @@ export function HomeHero() {
   return (
     <section className="sg-hero-editorial" aria-label="Коллекции Soft Grunge">
       <div className="sg-hero-media">
-        <Image
-          key={slide.image}
-          src={slide.image}
-          alt={slide.titleTop + ' ' + slide.titleBottom}
-          fill
-          sizes="100vw"
-          priority
-          unoptimized
-          style={{ objectPosition: slide.imagePosition || 'center' }}
-        />
+        <picture key={slide.image}>
+          {slide.mobileImage && <source media="(max-width: 767px)" srcSet={slide.mobileImage} />}
+          <Image
+            src={slide.image}
+            alt={slide.titleTop + ' ' + slide.titleBottom}
+            fill
+            loading="eager"
+            fetchPriority={active === 0 ? 'high' : 'auto'}
+            unoptimized
+            style={{ objectPosition: slide.imagePosition || 'center' }}
+          />
+        </picture>
         <div className="sg-hero-editorial-shade" />
       </div>
 

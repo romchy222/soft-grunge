@@ -1,4 +1,8 @@
-# Payload Website Template
+# Soft Grunge
+
+Сборка и развёртывание магазина на PostgreSQL описаны в [инструкции по релизу](RELEASE.md).
+
+## Документация шаблона Payload
 
 This is the official [Payload Website Template](https://github.com/payloadcms/payload/blob/3.x/templates/website). Use it to power websites, blogs, or portfolios from small to enterprise. This repo includes a fully-working backend, enterprise-grade admin panel, and a beautifully designed, production-ready website.
 
@@ -214,13 +218,7 @@ This command will check for any migrations that have not yet been run and try to
 
 ### Docker
 
-Alternatively, you can use [Docker](https://www.docker.com) to spin up this template locally. To do so, follow these steps:
-
-1. Follow [steps 1 and 2 from above](#development), the docker-compose file will automatically use the `.env` file in your project root
-1. Next run `docker-compose up`
-1. Follow [steps 4 and 5 from above](#development) to login and create your first admin user
-
-That's it! The Docker instance will help you get up and running quickly while also standardizing the development environment across your teams.
+The inherited Docker example uses MongoDB. For Soft Grunge, run PostgreSQL and use the [release instructions](RELEASE.md).
 
 ### Seed
 

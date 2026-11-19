@@ -1,0 +1,108 @@
+import { randomInt, randomUUID } from 'node:crypto'
+import { expect, test } from '@playwright/test'
+import { getPayload } from 'payload'
+import config from '../../src/payload.config'
+import { moyQueue } from '../../src/jobs/storefront'
+
+test('keeps one guest order on retry and protects the last available unit', async ({
+  page,
+  request,
+}) => {
+  test.skip(process.env.MOCK_MOYSKLAD !== 'true', 'Requires the local MoySklad mock')
+  const payload = await getPayload({ config })
+  const variant = randomUUID()
+  const product = await payload.create({
+    collection: 'products',
+    data: {
+      moyskladId: randomUUID(),
+      originalName: 'Checkout test product',
+      price: 1000,
+      sizes: [
+        { sizeName: 'M', stock: 1, moyskladVariantId: variant },
+        { sizeName: 'L', stock: 0, moyskladVariantId: randomUUID() },
+      ],
+    },
+  })
+  const idempotencyKey = randomUUID()
+  const otherKey = randomUUID()
+  const phone = '+7700' + randomInt(1000000, 10000000)
+  const customer = await payload.create({
+    collection: 'users',
+    data: {
+      role: 'customer',
+      phone,
+      username: 'checkout-' + idempotencyKey,
+      password: randomUUID(),
+    },
+  })
+  const order = {
+    lines: [{ productId: product.id, variant, quantity: 1 }],
+    name: 'Тестовый покупатель',
+    phone,
+    comment: '',
+    type: 'order',
+    idempotencyKey,
+  }
+
+  try {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/catalog/' + product.id)
+    await page.getByRole('button', { name: 'L, нет в наличии' }).click()
+    await expect(page.getByText('Этот размер сейчас недоступен')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Запросить размер' })).toBeVisible()
+    await page.getByRole('button', { name: 'M', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'В корзину', exact: true })).toBeEnabled()
+
+    const [first, retry] = await Promise.all(
+      [order, order].map((data) => request.post('/api/orders/create', { data })),
+    )
+    expect(first.status()).toBe(200)
+    expect(retry.status()).toBe(200)
+    const accepted = await first.json()
+    expect(accepted.number).toMatch(/^SG-/)
+    expect(await retry.json()).toEqual(accepted)
+
+    const competingOrder = await request.post('/api/orders/create', {
+      data: { ...order, idempotencyKey: otherKey },
+    })
+    expect(competingOrder.status()).toBe(409)
+    expect(await competingOrder.json()).toMatchObject({ code: 'OUT_OF_STOCK' })
+
+    const matching = await payload.find({
+      collection: 'orders',
+      where: { idempotencyKey: { in: [idempotencyKey, otherKey] } },
+    })
+    expect(matching.totalDocs).toBe(1)
+
+    await payload.jobs.run({
+      queue: moyQueue,
+      where: { 'input.orderId': { equals: accepted.orderId } },
+      limit: 1,
+    })
+    const synchronized = await payload.findByID({ collection: 'orders', id: accepted.orderId })
+    expect(synchronized.syncStatus).toBe('synced')
+    expect(synchronized.user).toBeFalsy()
+
+    const afterSync = await request.post('/api/orders/create', { data: order })
+    expect(afterSync.status()).toBe(200)
+    expect(await afterSync.json()).toEqual(accepted)
+  } finally {
+    const orders = await payload.find({
+      collection: 'orders',
+      where: { idempotencyKey: { in: [idempotencyKey, otherKey] } },
+    })
+    for (const { id } of orders.docs) {
+      await payload.delete({
+        collection: 'payload-jobs',
+        where: { 'input.orderId': { equals: id } },
+      })
+      await payload.delete({ collection: 'orders', id })
+    }
+    await payload.delete({
+      collection: 'payload-jobs',
+      where: { 'input.userId': { equals: customer.id } },
+    })
+    await payload.delete({ collection: 'users', id: customer.id })
+    await payload.delete({ collection: 'products', id: product.id })
+  }
+})

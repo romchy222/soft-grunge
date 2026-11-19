@@ -10,6 +10,7 @@ import { fileURLToPath } from 'url'
 
 import { anyone } from '../access/anyone'
 import { canManageContent } from '../access/roles'
+import { auditChanges } from '@/hooks/auditChanges'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -19,6 +20,7 @@ export const Media: CollectionConfig = {
   slug: 'media',
   labels: { singular: 'Медиафайл', plural: 'Медиафайлы' },
   folders: true,
+  hooks: auditChanges('media'),
   access: {
     create: canManageContent,
     delete: canManageContent,

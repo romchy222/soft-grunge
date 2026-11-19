@@ -21,10 +21,7 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background:
-    url('/soft-grunge/concrete.webp') 0 0 / 220px 220px repeat,
-    url('/soft-grunge/bg-industrial.webp') center / 100% 100% no-repeat,
-    var(--sg-wall);
+  background: var(--sg-wall) url('/soft-grunge/bg-industrial.webp') center / 100% 100% no-repeat;
 }
 @media (min-width: 768px) {
   .sg-body::before {
@@ -428,6 +425,10 @@
   position: absolute;
   inset: 0;
   z-index: -2;
+}
+.sg-hero-media > picture {
+  position: absolute;
+  inset: 0;
 }
 .sg-hero-media img {
   object-fit: cover;

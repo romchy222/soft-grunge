@@ -1,0 +1,15 @@
+import * as migration_20261119_103417_initial_storefront from './20261119_103417_initial_storefront';
+import * as migration_20261119_103950_audit_media_and_store_content from './20261119_103950_audit_media_and_store_content';
+
+export const migrations = [
+  {
+    up: migration_20261119_103417_initial_storefront.up,
+    down: migration_20261119_103417_initial_storefront.down,
+    name: '20261119_103417_initial_storefront',
+  },
+  {
+    up: migration_20261119_103950_audit_media_and_store_content.up,
+    down: migration_20261119_103950_audit_media_and_store_content.down,
+    name: '20261119_103950_audit_media_and_store_content'
+  },
+];

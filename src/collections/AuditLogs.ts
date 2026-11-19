@@ -4,7 +4,7 @@ import { isAdmin } from '@/access/roles'
 
 export const AuditLogs: CollectionConfig = {
   slug: 'audit-logs',
-  access: { create: isAdmin, read: isAdmin, update: isAdmin, delete: isAdmin },
+  access: { create: () => false, read: isAdmin, update: () => false, delete: () => false },
   admin: {
     useAsTitle: 'documentId',
     defaultColumns: ['timestamp', 'actor', 'action', 'collection', 'documentId'],
@@ -18,7 +18,7 @@ export const AuditLogs: CollectionConfig = {
       name: 'collection',
       type: 'select',
       required: true,
-      options: ['products', 'banners', 'users'],
+      options: ['products', 'banners', 'users', 'media', 'store-content'],
     },
     { name: 'documentId', type: 'text', required: true, index: true },
     { name: 'timestamp', type: 'date', required: true, index: true },

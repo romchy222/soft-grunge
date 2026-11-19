@@ -1,17 +1,30 @@
-import { test, expect, Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 
-test.describe('Frontend', () => {
-  let page: Page
+test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
-  test.beforeAll(async ({ browser }, testInfo) => {
-    const context = await browser.newContext()
-    page = await context.newPage()
-  })
+test('shows the Soft Grunge storefront and opens the catalogue', async ({ page }) => {
+  await page.goto('/')
+  await expect(page).toHaveTitle(/Soft Grunge.*Семее/)
+  await expect(page.getByRole('heading', { name: 'Категории', exact: true })).toBeVisible()
 
-  test('can load homepage', async ({ page }) => {
-    await page.goto('http://localhost:3000')
-    await expect(page).toHaveTitle(/Payload Website Template/)
-    const heading = page.locator('h1').first()
-    await expect(heading).toHaveText('Payload Website Template')
-  })
+  const catalogue = page.getByRole('link', { name: 'Все товары', exact: true })
+  await expect(catalogue).toHaveAttribute('href', '/catalog')
+  await catalogue.click()
+  await expect(page).toHaveURL(/\/catalog(?:\?.*)?$/)
+})
+
+test('shows recovery actions for an empty cart and favourites on mobile', async ({ page }) => {
+  await page.goto('/cart')
+  await expect(page.getByText(/Корзина пуста/)).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Перейти в каталог' })).toHaveAttribute(
+    'href',
+    '/catalog',
+  )
+
+  await page.goto('/favorites')
+  await expect(page.getByText(/Здесь пока ничего нет/)).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Смотреть товары' })).toHaveAttribute(
+    'href',
+    '/catalog',
+  )
 })

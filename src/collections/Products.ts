@@ -1,16 +1,21 @@
 import { APIError, type CollectionConfig } from 'payload'
 
 import { anyone } from '@/access/anyone'
-import { canManageContent, isAdmin, serverManagedField } from '@/access/roles'
+import { canManageContent } from '@/access/roles'
 import { auditChanges } from '@/hooks/auditChanges'
-import { isMockMoySklad } from '@/lib/mock-moysklad'
+
+const importedField = {
+  admin: { readOnly: true },
+  access: { create: () => false, update: () => false },
+}
 
 export const Products: CollectionConfig = {
   slug: 'products',
   labels: { singular: 'Товар', plural: 'Товары' },
-  access: { create: isAdmin, read: anyone, update: canManageContent, delete: isAdmin },
+  access: { create: () => false, read: anyone, update: canManageContent, delete: () => false },
   admin: {
     useAsTitle: 'originalName',
+    listSearchableFields: ['article', 'originalName', 'displayName'],
     defaultColumns: ['displayName', 'originalName', 'article', 'price', 'totalStock'],
   },
   hooks: {
@@ -50,8 +55,8 @@ export const Products: CollectionConfig = {
           label: 'Артикул',
           type: 'text',
           index: true,
-          ...serverManagedField,
-          admin: { ...serverManagedField.admin, width: '35%' },
+          ...importedField,
+          admin: { ...importedField.admin, width: '35%' },
         },
       ],
     },
@@ -110,17 +115,17 @@ export const Products: CollectionConfig = {
           label: 'Группа в МоемСкладе',
           type: 'text',
           index: true,
-          ...serverManagedField,
+          ...importedField,
         },
-        { name: 'originalName', label: 'Исходное название', type: 'text', ...serverManagedField },
-        { name: 'price', label: 'Цена', type: 'number', min: 0, ...serverManagedField },
-        { name: 'oldPrice', label: 'Старая цена', type: 'number', min: 0, ...serverManagedField },
+        { name: 'originalName', label: 'Исходное название', type: 'text', ...importedField },
+        { name: 'price', label: 'Цена', type: 'number', min: 0, ...importedField },
+        { name: 'oldPrice', label: 'Старая цена', type: 'number', min: 0, ...importedField },
         {
           name: 'totalStock',
           label: 'Общий остаток',
           type: 'number',
           defaultValue: 0,
-          ...serverManagedField,
+          ...importedField,
         },
         {
           name: 'moyskladId',
@@ -128,14 +133,13 @@ export const Products: CollectionConfig = {
           type: 'text',
           unique: true,
           required: true,
-          ...serverManagedField,
+          ...importedField,
         },
         {
           name: 'sizes',
           label: 'Размеры и остатки',
           type: 'array',
-          ...serverManagedField,
-          admin: { readOnly: !isMockMoySklad() },
+          ...importedField,
           fields: [
             { name: 'sizeName', label: 'Размер', type: 'text', required: true },
             { name: 'stock', label: 'Остаток', type: 'number', required: true },

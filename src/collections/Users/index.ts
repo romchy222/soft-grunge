@@ -22,7 +22,8 @@ export const Users: CollectionConfig = {
     unlock: isAdmin,
   },
   admin: {
-    defaultColumns: ['email', 'phone', 'role'],
+    defaultColumns: ['firstName', 'lastName', 'phone', 'createdAt', 'role'],
+    listSearchableFields: ['firstName', 'lastName', 'phone', 'email'],
     useAsTitle: 'email',
   },
   auth: {

@@ -957,7 +957,7 @@ export interface AuditLog {
   actor?: (number | null) | User;
   actorIdentifier: string;
   action: 'create' | 'update' | 'delete';
-  collection: 'products' | 'banners' | 'users';
+  collection: 'products' | 'banners' | 'users' | 'media' | 'store-content';
   documentId: string;
   timestamp: string;
   updatedAt: string;

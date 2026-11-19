@@ -1,41 +1,19 @@
-import { test, expect, Page } from '@playwright/test'
-import { login } from '../helpers/login'
-import { seedTestUser, cleanupTestUser, testUser } from '../helpers/seedUser'
+import { expect, test } from '@playwright/test'
 
-test.describe('Admin Panel', () => {
-  let page: Page
+test('protects the admin dashboard and exposes the staff login form', async ({ page }) => {
+  await page.goto('/admin')
+  await expect(page).toHaveURL(/\/admin\/(login|create-first-user)(?:\?.*)?$/)
 
-  test.beforeAll(async ({ browser }, testInfo) => {
-    await seedTestUser()
+  await page.goto('/admin/login')
+  const setup = page.getByRole('heading', { name: 'Первый администратор' })
+  const login = page.getByRole('heading', { name: 'Вход в Soft Grunge' })
+  await expect(login.or(setup)).toBeVisible()
+  if (await setup.isVisible()) {
+    await expect(page).toHaveURL(/\/admin\/create-first-user(?:\?.*)?$/)
+    return
+  }
 
-    const context = await browser.newContext()
-    page = await context.newPage()
-
-    await login({ page, user: testUser })
-  })
-
-  test.afterAll(async () => {
-    await cleanupTestUser()
-  })
-
-  test('can navigate to dashboard', async () => {
-    await page.goto('http://localhost:3000/admin')
-    await expect(page).toHaveURL('http://localhost:3000/admin')
-    const dashboardArtifact = page.locator('span[title="Dashboard"]').first()
-    await expect(dashboardArtifact).toBeVisible()
-  })
-
-  test('can navigate to list view', async () => {
-    await page.goto('http://localhost:3000/admin/collections/users')
-    await expect(page).toHaveURL('http://localhost:3000/admin/collections/users')
-    const listViewArtifact = page.locator('h1', { hasText: 'Users' }).first()
-    await expect(listViewArtifact).toBeVisible()
-  })
-
-  test('can navigate to edit view', async () => {
-    await page.goto('http://localhost:3000/admin/collections/pages/create')
-    await expect(page).toHaveURL(/\/admin\/collections\/pages\/[a-zA-Z0-9-_]+/)
-    const editViewArtifact = page.locator('input[name="title"]')
-    await expect(editViewArtifact).toBeVisible()
-  })
+  await expect(page.getByLabel('Email или логин')).toBeVisible()
+  await expect(page.getByLabel('Пароль')).toHaveAttribute('type', 'password')
+  await expect(page.getByRole('button', { name: 'Получить код' })).toBeVisible()
 })

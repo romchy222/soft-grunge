@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import type { PayloadRequest } from 'payload'
 import type { Order } from '@/payload-types'
 import { shopCustomer, shopPayload } from './data'
 import { normalizePhone } from './phone'
@@ -64,11 +65,12 @@ export async function placeOrder(data: RequestData): Promise<OrderResult> {
   try {
     const [payload, user] = await Promise.all([shopPayload(), shopCustomer()])
     const kind = data.preorder ? 'preorder' : 'order'
-    const existing = async () => {
+    const existing = async (req?: PayloadRequest) => {
       const {
         docs: [order],
       } = await payload.find({
         collection: 'orders',
+        req,
         overrideAccess: true,
         depth: 0,
         limit: 1,
@@ -131,6 +133,10 @@ export async function placeOrder(data: RequestData): Promise<OrderResult> {
       payload,
       data.preorder ? [] : [...quantities.keys()],
       async (req) => {
+        // A retry may have committed while this request waited for the stock locks.
+        const duplicate = await existing(req)
+        if (duplicate) return duplicate
+
         if (!data.preorder) {
           const variantIds = [...quantities.keys()]
           const actual = await checkStockRealtime(variantIds, req)

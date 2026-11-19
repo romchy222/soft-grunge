@@ -78,26 +78,37 @@ async function collect<T>(path: string, params?: Record<string, string>) {
 
 async function stockReport(ids?: string[]) {
   const params: Record<string, string> = { stockType: 'freeStock' }
-  const storeId = process.env.MOYSKLAD_STORE_ID
+  const configuredStore = process.env.MOYSKLAD_STORE_ID
+  const storeId = configuredStore ? identifier(configuredStore).toLowerCase() : undefined
   if (ids || storeId)
-    params.filter = [
-      ids && 'assortmentId=' + ids.join(','),
-      storeId && 'storeId=' + identifier(storeId),
-    ]
+    params.filter = [ids && 'assortmentId=' + ids.join(','), storeId && 'storeId=' + storeId]
       .filter(Boolean)
       .join(';')
-  const rows = await request<{ assortmentId: string; freeStock: number }[]>(
-    'report/stock/all/current',
-    params,
-  )
+  if (storeId) params.withRecalculate = 'true'
+  const rows = await request<
+    { assortmentId: string; freeStock: number | null; storeId?: string | null }[]
+  >(storeId ? 'report/stock/bystore/current' : 'report/stock/all/current', params)
   if (
     !Array.isArray(rows) ||
-    rows.some((row) => !uuid.test(row.assortmentId) || !Number.isFinite(row.freeStock))
+    rows.some(
+      (row) =>
+        !row ||
+        !uuid.test(row.assortmentId) ||
+        (storeId &&
+          row.storeId !== null &&
+          (typeof row.storeId !== 'string' || !uuid.test(row.storeId))),
+    )
   )
     throw new Error('Invalid MoySklad stock response')
-  return new Map(
-    rows.map(({ assortmentId, freeStock }) => [assortmentId, Math.max(0, Math.floor(freeStock))]),
-  )
+
+  const stock = new Map<string, number>()
+  for (const row of rows) {
+    if (storeId && row.storeId?.toLowerCase() !== storeId) continue
+    if (row.freeStock === null) throw new Error('MoySklad stock is being recalculated')
+    if (!Number.isFinite(row.freeStock)) throw new Error('Invalid MoySklad stock response')
+    stock.set(row.assortmentId, Math.max(0, Math.floor(row.freeStock)))
+  }
+  return stock
 }
 
 export async function checkStockRealtime(variantIds: string[], req?: PayloadRequest) {

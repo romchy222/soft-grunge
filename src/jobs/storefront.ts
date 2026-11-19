@@ -176,7 +176,6 @@ export const synchronizeOrderTask: TaskConfig<OrderInput> = {
               moyskladOrderId: orderId,
               syncStatus: 'synced',
               syncAttempts,
-              ...(user && !current.user ? { user: user.id } : {}),
             },
           })
           if (user && counterpartyId) {

@@ -1,6 +1,11 @@
-import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, PayloadRequest } from 'payload'
+import type {
+  CollectionAfterChangeHook,
+  CollectionAfterDeleteHook,
+  GlobalAfterChangeHook,
+  PayloadRequest,
+} from 'payload'
 
-type AuditedCollection = 'products' | 'banners' | 'users'
+type AuditedCollection = 'products' | 'banners' | 'users' | 'media' | 'store-content'
 
 async function recordAudit(
   req: PayloadRequest,
@@ -42,4 +47,9 @@ export function auditChanges(collection: AuditedCollection) {
   }
 
   return { afterChange: [afterChange], afterDelete: [afterDelete] }
+}
+
+export const auditStoreContent: GlobalAfterChangeHook = async ({ doc, req }) => {
+  await recordAudit(req, 'store-content', 'update', 'store-content')
+  return doc
 }
