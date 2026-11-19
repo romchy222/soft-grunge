@@ -168,14 +168,14 @@ export default function Home() {
               className="sg-panel sg-home-editorial-card sg-home-cashback"
             >
               <span className="sg-home-editorial-badge">
-                <Percent size={16} /> LOYALTY CLUB
+                <Percent size={16} aria-hidden /> Бонусная программа
               </span>
               <div>
                 <h3>Кэшбэк 5% бонусами</h3>
-                <p>Начисляем 5% за покупки наличными. Оплата Kaspi QR, Red и в рассрочку.</p>
+                <p>Начисляем бонусы на сумму, оплаченную наличными. Их можно потратить при следующей покупке.</p>
               </div>
               <span className="sg-home-editorial-cta">
-                Условия и баланс <ArrowRight size={16} />
+                Условия кэшбэка <ArrowRight size={16} aria-hidden />
               </span>
             </Link>
 

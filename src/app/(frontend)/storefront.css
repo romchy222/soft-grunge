@@ -778,8 +778,7 @@
   display: grid;
   gap: 12px;
 }
-.sg-home-store,
-.sg-home-cashback {
+.sg-home-store {
   position: relative;
   min-height: 135px;
   overflow: hidden;
