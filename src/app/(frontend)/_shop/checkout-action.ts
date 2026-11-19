@@ -3,7 +3,8 @@ import type { PayloadRequest } from 'payload'
 import type { Order } from '@/payload-types'
 import { shopCustomer, shopPayload } from './data'
 import { normalizePhone } from './phone'
-import { checkStockRealtime } from '@/lib/moysklad'
+import { checkStockRealtime, isMoySkladConfigured } from '@/lib/moysklad'
+import { isMockMoySklad } from '@/lib/mock-moysklad'
 import { withOrderStock } from '@/lib/order-stock'
 import { queueNewOrder } from '@/jobs/storefront'
 
@@ -139,7 +140,26 @@ export async function placeOrder(data: RequestData): Promise<OrderResult> {
 
         if (!data.preorder) {
           const variantIds = [...quantities.keys()]
-          const actual = await checkStockRealtime(variantIds, req)
+          const actual = await checkStockRealtime(variantIds, req).catch(async (error: unknown) => {
+            if (!isMoySkladConfigured() || isMockMoySklad()) throw error
+            // Accept a pending request against the last known stock. The worker
+            // checks the warehouse again before creating a remote reservation.
+            const { docs: lastKnown } = await payload.find({
+              collection: 'products',
+              req,
+              depth: 0,
+              limit: ids.length,
+              where: { id: { in: ids } },
+              select: { sizes: true },
+            })
+            return new Map(
+              lastKnown.flatMap((product) =>
+                (product.sizes ?? []).map(
+                  ({ moyskladVariantId, stock }) => [moyskladVariantId, stock] as const,
+                ),
+              ),
+            )
+          })
           const pending = await payload.find({
             collection: 'orders',
             req,

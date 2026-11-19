@@ -45,6 +45,7 @@ export default buildConfig({
   i18n: { fallbackLanguage: 'ru', supportedLanguages: { ru } },
   admin: {
     theme: 'dark',
+    avatar: 'default',
     components: {
       beforeDashboard: ['@/components/admin/DashboardStats'],
       beforeNavLinks: ['@/components/admin/AdminNav#AdminNav'],

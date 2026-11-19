@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowRight, Check, Send } from 'lucide-react'
+import { ArrowRight, Check, Copy, Send } from 'lucide-react'
 import Link from 'next/link'
 import { useRef, useState, type FormEvent } from 'react'
 import type { OrderLine, OrderResult, StockIssue } from './checkout-action'
@@ -40,6 +40,7 @@ export function OrderForm({
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
   const [accepted, setAccepted] = useState('')
+  const [copyStatus, setCopyStatus] = useState('')
   const key = useRef<string | null>(null)
   const submitting = useRef(false)
 
@@ -86,19 +87,34 @@ export function OrderForm({
       <section className="sg-success">
         <Check size={32} />
         <h1>{preorder ? 'ЗАЯВКА ПРИНЯТА!' : 'ЗАКАЗ ПРИНЯТ!'}</h1>
-        <strong>{accepted}</strong>
+        <div className="sg-success-number">
+          <span>Номер заявки</span>
+          <strong>{accepted}</strong>
+          <button
+            className="sg-button sg-outline"
+            type="button"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(accepted)
+                setCopyStatus('Номер скопирован')
+              } catch {
+                setCopyStatus('Выдели номер и скопируй его вручную.')
+              }
+            }}
+          >
+            <Copy size={16} /> Скопировать
+          </button>
+        </div>
+        <span className="sg-success-status" role="status">
+          {copyStatus}
+        </span>
         <p>
           {telegram
             ? 'Для подтверждения отправь номер заявки менеджеру в Telegram.'
             : 'Сохрани номер заявки для связи с магазином.'}
         </p>
         {telegram && (
-          <a
-            className="sg-button"
-            href={telegram}
-            target="_blank"
-            rel="noreferrer"
-          >
+          <a className="sg-button" href={telegram} target="_blank" rel="noreferrer">
             <Send size={18} /> Написать в Telegram
           </a>
         )}

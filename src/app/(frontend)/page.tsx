@@ -78,11 +78,49 @@ async function HomeProductSections() {
   }
 }
 
+function HomeCategories({ mobile = false }: { mobile?: boolean }) {
+  const heading = mobile ? 'sg-home-cat-mobile' : 'sg-home-cat-desktop'
+  return (
+    <section
+      className={
+        'sg-home-section sg-home-categories sg-home-categories-' + (mobile ? 'mobile' : 'desktop')
+      }
+      aria-labelledby={heading}
+    >
+      <div className="sg-home-section-head">
+        <div>
+          <h2 id={heading}>Категории</h2>
+        </div>
+        <Link className="sg-text-link sg-home-more" href="/catalog">
+          Все товары <ArrowRight size={15} />
+        </Link>
+      </div>
+      <div className="sg-home-category-grid" aria-label="Категории товаров">
+        {catalogCategories.map(({ value, label, image }) => (
+          <Link
+            key={value}
+            className="sg-category sg-home-category-card"
+            href={'/catalog?category=' + value}
+          >
+            <Image src={image} alt="" fill sizes={mobile ? '108px' : '230px'} />
+            <span>
+              {label}
+              <ArrowRight size={15} />
+            </span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 export default function Home() {
   return (
     <>
       <HomeHero />
       <div className="sg-shell sg-home">
+        <HomeCategories mobile />
+
         <Suspense
           fallback={
             <section className="sg-home-section" aria-hidden="true">
@@ -102,32 +140,7 @@ export default function Home() {
           <HomeProductSections />
         </Suspense>
 
-        <section className="sg-home-section sg-home-categories" aria-labelledby="sg-home-cat-heading">
-          <div className="sg-home-section-head">
-            <div>
-              <span className="sg-home-eyebrow">CATEGORIES · НАВИГАЦИЯ</span>
-              <h2 id="sg-home-cat-heading">Категории</h2>
-            </div>
-            <Link className="sg-text-link sg-home-more" href="/catalog">
-              Все товары <ArrowRight size={15} />
-            </Link>
-          </div>
-          <div className="sg-home-category-grid" aria-label="Категории товаров">
-            {catalogCategories.map(({ value, label, image }) => (
-              <Link
-                key={value}
-                className="sg-category sg-home-category-card"
-                href={'/catalog?category=' + value}
-              >
-                <Image src={image} alt="" fill sizes="(max-width: 767px) 45vw, 230px" />
-                <span>
-                  {label}
-                  <ArrowRight size={15} />
-                </span>
-              </Link>
-            ))}
-          </div>
-        </section>
+        <HomeCategories />
 
         <section className="sg-home-section" aria-labelledby="sg-home-collections-heading">
           <div className="sg-home-section-head">
@@ -150,7 +163,10 @@ export default function Home() {
               </span>
             </Link>
 
-            <Link href="/profile#cashback" className="sg-panel sg-home-editorial-card sg-home-cashback">
+            <Link
+              href="/profile#cashback"
+              className="sg-panel sg-home-editorial-card sg-home-cashback"
+            >
               <span className="sg-home-editorial-badge">
                 <Percent size={16} /> LOYALTY CLUB
               </span>

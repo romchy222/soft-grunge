@@ -24,13 +24,15 @@ export default async function RatingPage() {
             }).format(new Date())}
           </p>
         )}
-        <div className="sg-panel sg-rating-hero">
-          <Crown aria-hidden /> <Trophy aria-hidden />
-        </div>
         {entries.length ? (
-          <ol className="sg-stack sg-rating">
+          <ol className="sg-stack sg-rating sg-rating-list">
             {entries.map(({ id, name, total }, index) => (
-              <li className="sg-panel" key={id}>
+              <li className={index < 3 ? 'sg-panel sg-rating-podium' : 'sg-panel'} key={id}>
+                {index < 3 && (
+                  <span className="sg-rating-mark" aria-hidden>
+                    {index === 0 ? <Crown /> : <Trophy />}
+                  </span>
+                )}
                 <span className="sg-rank-number">{index + 1}</span>
                 <span>{name}</span>
                 <strong>{money(total)}</strong>

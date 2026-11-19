@@ -50,6 +50,7 @@ test('keeps one guest order on retry and protects the last available unit', asyn
     await page.getByRole('button', { name: 'L, нет в наличии' }).click()
     await expect(page.getByText('Этот размер сейчас недоступен')).toBeVisible()
     await expect(page.getByRole('button', { name: 'Запросить размер' })).toBeVisible()
+    await expect(page.locator('.sg-product-action')).toHaveCSS('position', 'fixed')
     await page.getByRole('button', { name: 'Запросить размер' }).click()
     const preorderDialog = page.getByRole('dialog')
     await page.route('**/api/orders/create', (route) =>
@@ -59,6 +60,10 @@ test('keeps one guest order on retry and protects the last available unit', asyn
     await preorderDialog.getByRole('textbox', { name: 'Телефон' }).fill(order.phone)
     await preorderDialog.getByRole('button', { name: 'Отправить заявку' }).click()
     await expect(preorderDialog.getByText('SG-TEST-PREORDER')).toBeVisible()
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+    await preorderDialog.getByRole('button', { name: 'Скопировать' }).click()
+    await expect(preorderDialog.getByRole('status')).toHaveText('Номер скопирован')
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('SG-TEST-PREORDER')
     const telegram = process.env.NEXT_PUBLIC_SOFT_GRUNGE_TELEGRAM
     const contact = preorderDialog.getByRole('link', { name: 'Написать в Telegram' })
     if (telegram) {

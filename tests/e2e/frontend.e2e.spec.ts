@@ -15,7 +15,7 @@ test('shows the Soft Grunge storefront and opens the catalogue', async ({ page }
 
 test('shows recovery actions for an empty cart and favourites on mobile', async ({ page }) => {
   await page.goto('/cart')
-  await expect(page.getByText(/Корзина пуста/)).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Корзина пуста', exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Перейти в каталог' })).toHaveAttribute(
     'href',
     '/catalog',

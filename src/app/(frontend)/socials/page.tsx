@@ -13,7 +13,11 @@ export default function SocialsPage() {
   ]
 
   return (
-    <Screen title="Соцсети">
+    <Screen title="Соцсети" className="sg-social-screen">
+      <div className="sg-social-intro sg-panel">
+        <p>Подпишитесь на наши соцсети</p>
+        <span>Новинки, поступления, обзоры и акции Soft Grunge.</span>
+      </div>
       <div className="sg-socials">
         {entries.map(([label, href, Icon]) => {
           const body = (
@@ -38,7 +42,7 @@ export default function SocialsPage() {
               {body}
             </a>
           ) : (
-            <div className="sg-panel sg-social" key={label}>
+            <div className="sg-panel sg-social sg-social-inactive" key={label}>
               {body}
             </div>
           )

@@ -7,7 +7,7 @@ import { categories } from './model'
 const emptyStates = {
   cart: [
     ShoppingCart,
-    'Корзина пуста. Добавь товары, которые тебе понравились',
+    'Добавь товары, которые тебе понравились',
     'Перейти в каталог',
     '/catalog',
   ],
@@ -30,6 +30,17 @@ const emptyStates = {
   ],
 } as const
 
+const emptyTitles = {
+  cart: 'Корзина пуста',
+  favorites: 'Избранное пусто',
+  results: 'Ничего не найдено',
+  orders: 'Заказов пока нет',
+  stock: 'Размер недоступен',
+  load: 'Не удалось загрузить',
+  missing: 'Страница не найдена',
+  server: 'Временная ошибка',
+} satisfies Record<keyof typeof emptyStates, string>
+
 export function EmptyState({
   type,
   href,
@@ -44,6 +55,7 @@ export function EmptyState({
   return (
     <div className="sg-panel sg-empty">
       <Icon size={30} aria-hidden />
+      <h2>{emptyTitles[type]}</h2>
       <p>{message}</p>
       {action ||
         (target && (

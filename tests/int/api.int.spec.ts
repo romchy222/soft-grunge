@@ -3,7 +3,11 @@ import { getPayload, Payload } from 'payload'
 import { staffProof, startStaffSession, touchStaffSession } from '@/lib/staff-auth'
 import config from '@/payload.config'
 
-import { describe, it, beforeAll, expect } from 'vitest'
+import { describe, it, beforeAll, expect, vi } from 'vitest'
+
+import { placeOrder } from '@/app/(frontend)/_shop/checkout-action'
+
+vi.mock('next/headers', () => ({ cookies: async () => new Map() }))
 
 let payload: Payload
 
@@ -97,6 +101,54 @@ describe('API', () => {
       ).toBeNull()
     } finally {
       await payload.delete({ collection: 'staff-sessions', where: { id: { equals: expired.id } } })
+    }
+  })
+
+  it('keeps a pending request in PostgreSQL during a warehouse outage', async () => {
+    const variant = randomUUID()
+    const product = await payload.create({
+      collection: 'products',
+      data: {
+        moyskladId: randomUUID(),
+        price: 1000,
+        sizes: [{ sizeName: 'M', stock: 1, moyskladVariantId: variant }],
+      },
+    })
+    const idempotencyKey = randomUUID()
+    vi.stubEnv('MOCK_MOYSKLAD', 'false')
+    vi.stubEnv('MOYSKLAD_TOKEN', 'test')
+    vi.stubGlobal('fetch', async () => new Response(null, { status: 503 }))
+    try {
+      const accepted = await placeOrder({
+        lines: [{ productId: product.id, variant, quantity: 1 }],
+        name: 'Тестовый покупатель',
+        phone: '+77000000001',
+        comment: '',
+        idempotencyKey,
+        preorder: false,
+      })
+      expect(accepted).toMatchObject({ number: expect.stringMatching(/^SG-/) })
+      const { docs } = await payload.find({
+        collection: 'orders',
+        where: { idempotencyKey: { equals: idempotencyKey } },
+      })
+      expect(docs).toHaveLength(1)
+      expect(docs[0]).toMatchObject({ syncStatus: 'pending' })
+    } finally {
+      vi.unstubAllGlobals()
+      vi.unstubAllEnvs()
+      const { docs } = await payload.find({
+        collection: 'orders',
+        where: { idempotencyKey: { equals: idempotencyKey } },
+      })
+      for (const order of docs) {
+        await payload.delete({
+          collection: 'payload-jobs',
+          where: { 'input.orderId': { equals: order.id } },
+        })
+        await payload.delete({ collection: 'orders', id: order.id })
+      }
+      await payload.delete({ collection: 'products', id: product.id })
     }
   })
 })

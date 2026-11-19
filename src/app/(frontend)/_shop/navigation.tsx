@@ -18,7 +18,6 @@ import { useShop } from './state'
 const tabs = [
   { path: '/', label: 'Главная', icon: House },
   { path: '/catalog', label: 'Каталог', icon: Grid2X2 },
-  { path: '/orders', label: 'Заказы', icon: ShoppingBag },
   { path: '/favorites', label: 'Избранное', icon: Heart },
   { path: '/profile', label: 'Профиль', icon: UserRound },
 ]

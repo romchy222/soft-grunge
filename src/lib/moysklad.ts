@@ -433,11 +433,17 @@ export async function createMoySkladOrder(
     filter: 'syncId=' + identifier(code),
     limit: '1',
   })
+  const preorder = order.type === 'preorder'
+  if (!existing.rows[0] && !preorder) {
+    const stock = await checkStockRealtime(order.items.map((item) => item.moyskladVariantId), req)
+    if (order.items.some((item) => (stock.get(item.moyskladVariantId) ?? 0) < item.quantity)) {
+      throw new Error('Insufficient free stock for MoySklad reservation')
+    }
+  }
   const counterparty = await ensureOrderCounterparty(order, user)
   if (existing.rows[0]) {
     return { orderId: identifier(existing.rows[0].id), counterpartyId: counterparty }
   }
-  const preorder = order.type === 'preorder'
   const document = await request<{ id: string }>('entity/customerorder', undefined, {
     name: order.orderNumber,
     externalCode: code,

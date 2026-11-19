@@ -176,7 +176,9 @@ function detectSizeChartKind(product: ShopProduct): 'shoes' | 'clothes' | 'acces
   if (product.category === 'clothes') return 'clothes'
   const hasShoeNumeric = product.sizes.some(({ label }) => /^(3[5-9]|4[0-7])$/.test(label.trim()))
   if (hasShoeNumeric) return 'shoes'
-  const hasClothesAlpha = product.sizes.some(({ label }) => /^(XXS|XS|S|M|L|XL|XXL|2XL)$/i.test(label.trim()))
+  const hasClothesAlpha = product.sizes.some(({ label }) =>
+    /^(XXS|XS|S|M|L|XL|XXL|2XL)$/i.test(label.trim()),
+  )
   return hasClothesAlpha ? 'clothes' : 'accessories'
 }
 
@@ -202,7 +204,8 @@ function SizeChartContent({ product }: { product: ShopProduct }) {
           </tbody>
         </table>
         <p className="sg-size-note">
-          Измерьте стопу от пятки до кончика большого пальца. Если значение между размерами — выбирайте больший.
+          Измерьте стопу от пятки до кончика большого пальца. Если значение между размерами —
+          выбирайте больший.
         </p>
       </div>
     )
@@ -231,7 +234,8 @@ function SizeChartContent({ product }: { product: ShopProduct }) {
           </tbody>
         </table>
         <p className="sg-size-note">
-          Для оверсайз-моделей ориентируйтесь на свой стандартный размер; точные замеры по изделию подскажет менеджер в Telegram.
+          Для оверсайз-моделей ориентируйтесь на свой стандартный размер; точные замеры по изделию
+          подскажет менеджер в Telegram.
         </p>
       </div>
     )
@@ -239,7 +243,8 @@ function SizeChartContent({ product }: { product: ShopProduct }) {
   return (
     <div className="sg-size-guide">
       <p className="sg-size-note">
-        Большинство аксессуаров поставляется в универсальном размере (One Size) или с регулировкой посадки. Точные габариты можно уточнить у менеджера в Telegram перед оформлением заказа.
+        Большинство аксессуаров поставляется в универсальном размере (One Size) или с регулировкой
+        посадки. Точные габариты можно уточнить у менеджера в Telegram перед оформлением заказа.
       </p>
     </div>
   )
@@ -293,56 +298,54 @@ function SizePicker({
           В наличии — {size.stock} шт.
         </p>
       )}
-      {size && size.stock <= 0 ? (
-        <>
-          <EmptyState
-            type="stock"
-            action={
+      {size && size.stock <= 0 && <EmptyState type="stock" />}
+      <div className="sg-product-action">
+        {size && size.stock <= 0 ? (
+          <button
+            className="sg-button sg-wide"
+            type="button"
+            onClick={() => request.current?.showModal()}
+          >
+            Запросить размер
+          </button>
+        ) : inCart ? (
+          <Link className="sg-button sg-wide" href="/cart">
+            <ShoppingCart size={18} /> Перейти в корзину
+          </Link>
+        ) : (
+          <button
+            className="sg-button sg-wide"
+            type="button"
+            disabled={!ready || !size || product.price === null}
+            onClick={() => {
+              if (size) add(product, size.key)
+            }}
+          >
+            <ShoppingCart size={18} /> В корзину
+          </button>
+        )}
+      </div>
+      {size && size.stock <= 0 && (
+        <dialog className="sg-dialog" ref={request} aria-labelledby={requestTitle}>
+          <div className="sg-dialog-inner">
+            <div className="sg-row">
+              <h2 id={requestTitle}>Запросить размер {size.label}</h2>
               <button
-                className="sg-button"
                 type="button"
-                onClick={() => request.current?.showModal()}
+                className="sg-icon"
+                aria-label="Закрыть"
+                onClick={() => request.current?.close()}
               >
-                Запросить размер
+                ×
               </button>
-            }
-          />
-          <dialog className="sg-dialog" ref={request} aria-labelledby={requestTitle}>
-            <div className="sg-dialog-inner">
-              <div className="sg-row">
-                <h2 id={requestTitle}>Запросить размер {size.label}</h2>
-                <button
-                  type="button"
-                  className="sg-icon"
-                  aria-label="Закрыть"
-                  onClick={() => request.current?.close()}
-                >
-                  ×
-                </button>
-              </div>
-              <OrderForm
-                key={size.key}
-                lines={[{ productId: product.id, variant: size.key, quantity: 1 }]}
-                preorder
-              />
             </div>
-          </dialog>
-        </>
-      ) : inCart ? (
-        <Link className="sg-button sg-wide" href="/cart">
-          <ShoppingCart size={18} /> Перейти в корзину
-        </Link>
-      ) : (
-        <button
-          className="sg-button sg-wide"
-          type="button"
-          disabled={!ready || !size || product.price === null}
-          onClick={() => {
-            if (size) add(product, size.key)
-          }}
-        >
-          <ShoppingCart size={18} /> В корзину
-        </button>
+            <OrderForm
+              key={size.key}
+              lines={[{ productId: product.id, variant: size.key, quantity: 1 }]}
+              preorder
+            />
+          </div>
+        </dialog>
       )}
     </div>
   )
@@ -358,7 +361,7 @@ export function ProductDetail({ product }: { product: ShopProduct }) {
     el.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
   }
   return (
-    <section className="sg-shell sg-screen">
+    <section className="sg-shell sg-screen sg-product-screen">
       <Link className="sg-back" href="/catalog">
         <ArrowLeft size={17} /> Каталог
       </Link>
@@ -386,7 +389,9 @@ export function ProductDetail({ product }: { product: ShopProduct }) {
         </div>
         <div className="sg-detail-copy">
           <h1>{product.title}</h1>
-          {product.article?.trim() && <p className="sg-detail-article">Артикул: {product.article}</p>}
+          {product.article?.trim() && (
+            <p className="sg-detail-article">Артикул: {product.article}</p>
+          )}
           <Price product={product} />
           <SizePicker product={product} onOpenSizeGuide={openSizeGuide} />
           <Favorite product={product} full />
