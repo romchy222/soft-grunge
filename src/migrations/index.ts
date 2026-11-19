@@ -1,5 +1,6 @@
 import * as migration_20261119_103417_initial_storefront from './20261119_103417_initial_storefront';
 import * as migration_20261119_103950_audit_media_and_store_content from './20261119_103950_audit_media_and_store_content';
+import * as migration_20261119_112200_staff_session_activity from './20261119_112200_staff_session_activity';
 
 export const migrations = [
   {
@@ -10,6 +11,11 @@ export const migrations = [
   {
     up: migration_20261119_103950_audit_media_and_store_content.up,
     down: migration_20261119_103950_audit_media_and_store_content.down,
-    name: '20261119_103950_audit_media_and_store_content'
+    name: '20261119_103950_audit_media_and_store_content',
+  },
+  {
+    up: migration_20261119_112200_staff_session_activity.up,
+    down: migration_20261119_112200_staff_session_activity.down,
+    name: '20261119_112200_staff_session_activity'
   },
 ];

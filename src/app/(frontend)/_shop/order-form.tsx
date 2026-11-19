@@ -26,7 +26,6 @@ export function OrderForm({
   preorder = false,
   name = '',
   phone: initialPhone = '',
-  telegram = 'https://t.me/SoftGrunge_bot',
   onAccepted,
   onStockIssue,
 }: {
@@ -34,7 +33,6 @@ export function OrderForm({
   preorder?: boolean
   name?: string
   phone?: string
-  telegram?: string
   onAccepted?: () => void
   onStockIssue?: (items: StockIssue[]) => void
 }) {
@@ -82,15 +80,25 @@ export function OrderForm({
     }
   }
 
+  const telegram = process.env.NEXT_PUBLIC_SOFT_GRUNGE_TELEGRAM
   if (accepted)
     return (
       <section className="sg-success">
         <Check size={32} />
         <h1>{preorder ? 'ЗАЯВКА ПРИНЯТА!' : 'ЗАКАЗ ПРИНЯТ!'}</h1>
         <strong>{accepted}</strong>
-        <p>Ожидайте подтверждения менеджером в Telegram.</p>
+        <p>
+          {telegram
+            ? 'Для подтверждения отправь номер заявки менеджеру в Telegram.'
+            : 'Сохрани номер заявки для связи с магазином.'}
+        </p>
         {telegram && (
-          <a className="sg-button" href={telegram} target="_blank" rel="noreferrer">
+          <a
+            className="sg-button"
+            href={telegram}
+            target="_blank"
+            rel="noreferrer"
+          >
             <Send size={18} /> Написать в Telegram
           </a>
         )}

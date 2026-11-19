@@ -50,6 +50,25 @@ test('keeps one guest order on retry and protects the last available unit', asyn
     await page.getByRole('button', { name: 'L, нет в наличии' }).click()
     await expect(page.getByText('Этот размер сейчас недоступен')).toBeVisible()
     await expect(page.getByRole('button', { name: 'Запросить размер' })).toBeVisible()
+    await page.getByRole('button', { name: 'Запросить размер' }).click()
+    const preorderDialog = page.getByRole('dialog')
+    await page.route('**/api/orders/create', (route) =>
+      route.fulfill({ json: { number: 'SG-TEST-PREORDER', orderId: 1 } }),
+    )
+    await preorderDialog.getByRole('textbox', { name: 'Имя и фамилия' }).fill(order.name)
+    await preorderDialog.getByRole('textbox', { name: 'Телефон' }).fill(order.phone)
+    await preorderDialog.getByRole('button', { name: 'Отправить заявку' }).click()
+    await expect(preorderDialog.getByText('SG-TEST-PREORDER')).toBeVisible()
+    const telegram = process.env.NEXT_PUBLIC_SOFT_GRUNGE_TELEGRAM
+    const contact = preorderDialog.getByRole('link', { name: 'Написать в Telegram' })
+    if (telegram) {
+      await expect(contact).toHaveAttribute('href', telegram)
+    } else {
+      await expect(contact).toHaveCount(0)
+      await expect(preorderDialog.getByText(/Сохрани номер заявки/)).toBeVisible()
+    }
+    await page.unroute('**/api/orders/create')
+    await preorderDialog.getByRole('button', { name: 'Закрыть' }).click()
     await page.getByRole('button', { name: 'M', exact: true }).click()
     await expect(page.getByRole('button', { name: 'В корзину', exact: true })).toBeEnabled()
 

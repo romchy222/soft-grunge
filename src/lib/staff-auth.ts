@@ -4,6 +4,7 @@ import {
   JWTAuthentication,
   type AuthStrategyFunction,
   type CollectionBeforeLoginHook,
+  type Payload,
 } from 'payload'
 import { sendTelegramMessage } from './telegram'
 import { demoStaff, isMockMoySklad } from './mock-moysklad'
@@ -21,6 +22,25 @@ function digest(secret: string, namespace: string, value: string) {
 
 export function staffProof(secret: string, id: number | string, sid: string) {
   return digest(secret, 'staff-proof', id + ':' + sid)
+}
+
+// The activity deadline is independent of Payload JWT refreshes.
+export async function startStaffSession(payload: Payload, proof: string) {
+  await payload.db.pool.query('DELETE FROM staff_sessions WHERE expires_at <= now()')
+  await payload.db.pool.query(
+    `INSERT INTO staff_sessions (session_key, expires_at, created_at, updated_at)
+     VALUES ($1, now() + interval '30 minutes', now(), now())`,
+    [digest(payload.secret, 'staff-session-key', proof)],
+  )
+}
+
+export async function touchStaffSession(payload: Payload, proof: string) {
+  const { rowCount } = await payload.db.pool.query(
+    `UPDATE staff_sessions SET expires_at = now() + interval '30 minutes', updated_at = now()
+     WHERE session_key = $1 AND expires_at > now()`,
+    [digest(payload.secret, 'staff-session-key', proof)],
+  )
+  return rowCount === 1
 }
 
 export const requireStaff2FA: CollectionBeforeLoginHook = async ({ req, user }) => {
@@ -92,5 +112,6 @@ export const staffJWT: AuthStrategyFunction = async (args) => {
   ) {
     return { user: null }
   }
+  if (!(await touchStaffSession(args.payload, cookie))) return { user: null }
   return result
 }

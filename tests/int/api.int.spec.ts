@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { getPayload, Payload } from 'payload'
+import { staffProof, startStaffSession, touchStaffSession } from '@/lib/staff-auth'
 import config from '@/payload.config'
 
 import { describe, it, beforeAll, expect } from 'vitest'
@@ -71,6 +72,31 @@ describe('API', () => {
       await payload.delete({ collection: 'users', id: admin.id })
       await payload.delete({ collection: 'users', id: manager.id })
       await payload.delete({ collection: 'products', id: product.id })
+    }
+  })
+
+  it('extends active staff sessions and rejects expired sessions', async () => {
+    const proof = staffProof(payload.secret, 1, randomUUID())
+    expect(await touchStaffSession(payload, proof)).toBe(false)
+    await startStaffSession(payload, proof)
+    expect(await touchStaffSession(payload, proof)).toBe(true)
+
+    const expired = await payload.create({
+      collection: 'staff-sessions',
+      data: { sessionKey: randomUUID(), expiresAt: new Date(0).toISOString() },
+    })
+    try {
+      expect(await payload.findByID({ collection: 'staff-sessions', id: expired.id })).toBeTruthy()
+      await startStaffSession(payload, staffProof(payload.secret, 1, randomUUID()))
+      expect(
+        await payload.findByID({
+          collection: 'staff-sessions',
+          id: expired.id,
+          disableErrors: true,
+        }),
+      ).toBeNull()
+    } finally {
+      await payload.delete({ collection: 'staff-sessions', where: { id: { equals: expired.id } } })
     }
   })
 })

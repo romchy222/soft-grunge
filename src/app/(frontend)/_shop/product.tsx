@@ -323,9 +323,6 @@ function SizePicker({
               <OrderForm
                 key={size.key}
                 lines={[{ productId: product.id, variant: size.key, quantity: 1 }]}
-                telegram={
-                  process.env.NEXT_PUBLIC_SOFT_GRUNGE_TELEGRAM || 'https://t.me/SoftGrunge_bot'
-                }
                 preorder
               />
             </div>

@@ -1,7 +1,7 @@
 import { APIError, createLocalReq, getPayload } from 'payload'
 import { NextResponse } from 'next/server'
 import config from '@payload-config'
-import { staffCookie, staffLoginContext, staffProof } from '@/lib/staff-auth'
+import { staffCookie, staffLoginContext, staffProof, startStaffSession } from '@/lib/staff-auth'
 
 export async function POST(request: Request) {
   if (!request.headers.get('content-type')?.startsWith('application/json'))
@@ -39,6 +39,8 @@ export async function POST(request: Request) {
       sid?: string
     }
     if (!sid || !exp) throw new Error('Payload session is missing')
+    const proof = staffProof(payload.secret, user.id, sid)
+    await startStaffSession(payload, proof)
     const response = NextResponse.json({ ok: true })
     const options = {
       httpOnly: true,
@@ -48,7 +50,7 @@ export async function POST(request: Request) {
       expires: new Date(exp * 1000),
     }
     response.cookies.set(payload.config.cookiePrefix + '-token', token, options)
-    response.cookies.set(staffCookie, staffProof(payload.secret, user.id, sid), {
+    response.cookies.set(staffCookie, proof, {
       ...options,
       expires: undefined,
       maxAge: payload.collections.users.config.auth.tokenExpiration * 4,

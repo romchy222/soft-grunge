@@ -79,6 +79,7 @@ export interface Config {
     'audit-logs': AuditLog;
     outfits: Outfit;
     'phone-challenges': PhoneChallenge;
+    'staff-sessions': StaffSession;
     redirects: Redirect;
     forms: Form;
     'form-submissions': FormSubmission;
@@ -108,6 +109,7 @@ export interface Config {
     'audit-logs': AuditLogsSelect<false> | AuditLogsSelect<true>;
     outfits: OutfitsSelect<false> | OutfitsSelect<true>;
     'phone-challenges': PhoneChallengesSelect<false> | PhoneChallengesSelect<true>;
+    'staff-sessions': StaffSessionsSelect<false> | StaffSessionsSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
@@ -998,6 +1000,17 @@ export interface PhoneChallenge {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "staff-sessions".
+ */
+export interface StaffSession {
+  id: number;
+  sessionKey: string;
+  expiresAt: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
  */
 export interface Redirect {
@@ -1263,6 +1276,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'phone-challenges';
         value: number | PhoneChallenge;
+      } | null)
+    | ({
+        relationTo: 'staff-sessions';
+        value: number | StaffSession;
       } | null)
     | ({
         relationTo: 'redirects';
@@ -1818,6 +1835,16 @@ export interface PhoneChallengesSelect<T extends boolean = true> {
   digest?: T;
   expiresAt?: T;
   attempts?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "staff-sessions_select".
+ */
+export interface StaffSessionsSelect<T extends boolean = true> {
+  sessionKey?: T;
+  expiresAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }

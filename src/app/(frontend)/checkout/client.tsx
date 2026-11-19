@@ -7,15 +7,7 @@ import { useShop } from '../_shop/state'
 import { EmptyState } from '../_shop/ui'
 import { OrderForm } from '../_shop/order-form'
 
-export function Checkout({
-  name,
-  phone,
-  telegram,
-}: {
-  name: string
-  phone: string
-  telegram?: string
-}) {
+export function Checkout({ name, phone }: { name: string; phone: string }) {
   const { ready, state, clear, markStock } = useShop()
   const [done, setDone] = useState(false)
   return (
@@ -50,7 +42,6 @@ export function Checkout({
           }))}
           name={name}
           phone={phone}
-          telegram={telegram}
           onStockIssue={markStock}
           onAccepted={() => {
             setDone(true)

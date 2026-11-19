@@ -12,6 +12,7 @@ import { Categories } from './collections/Categories'
 import { Media } from './collections/Media'
 import { Orders } from './collections/Orders'
 import { Outfits } from './collections/Outfits'
+import { StaffSessions } from './collections/StaffSessions'
 import { PhoneChallenges } from './collections/PhoneChallenges'
 import { Pages } from './collections/Pages'
 import { Posts } from './collections/Posts'
@@ -104,6 +105,7 @@ export default buildConfig({
     AuditLogs,
     Outfits,
     PhoneChallenges,
+    StaffSessions,
   ],
   cors: [getServerSideURL()].filter(Boolean),
   folders: {

@@ -28,3 +28,8 @@ test('shows recovery actions for an empty cart and favourites on mobile', async 
     '/catalog',
   )
 })
+
+test('the removed resale page cannot be opened directly', async ({ page }) => {
+  await page.goto('/resale')
+  await expect(page.getByText('Такой страницы больше нет или ссылка неверная')).toBeVisible()
+})
