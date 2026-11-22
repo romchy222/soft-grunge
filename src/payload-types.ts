@@ -874,6 +874,9 @@ export interface Product {
   subCategory?: ('top' | 'bottom' | 'shoes' | 'accessories') | null;
   searchSynonyms?: string | null;
   isNew?: boolean | null;
+  /**
+   * Загрузите вырезанное фото вещи с прозрачным фоном и её реальными цветами. Оно станет обложкой в каталоге на светло-сером бетоне.
+   */
   transparentImage?: (number | null) | Media;
   moyskladGroup?: string | null;
   originalName?: string | null;

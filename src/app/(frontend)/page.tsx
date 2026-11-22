@@ -78,15 +78,10 @@ async function HomeProductSections() {
   }
 }
 
-function HomeCategories({ mobile = false }: { mobile?: boolean }) {
-  const heading = mobile ? 'sg-home-cat-mobile' : 'sg-home-cat-desktop'
+function HomeCategories() {
+  const heading = 'sg-home-cat-heading'
   return (
-    <section
-      className={
-        'sg-home-section sg-home-categories sg-home-categories-' + (mobile ? 'mobile' : 'desktop')
-      }
-      aria-labelledby={heading}
-    >
+    <section className="sg-home-section sg-home-categories" aria-labelledby={heading}>
       <div className="sg-home-section-head">
         <div>
           <h2 id={heading}>Категории</h2>
@@ -102,7 +97,7 @@ function HomeCategories({ mobile = false }: { mobile?: boolean }) {
             className="sg-category sg-home-category-card"
             href={'/catalog?category=' + value}
           >
-            <Image src={image} alt="" fill sizes={mobile ? '45vw' : '230px'} />
+            <Image src={image} alt="" fill sizes="(max-width: 767px) 45vw, 230px" />
             <span>
               {label}
               <ArrowRight size={15} />
@@ -119,7 +114,7 @@ export default function Home() {
     <>
       <HomeHero />
       <div className="sg-shell sg-home">
-        <HomeCategories mobile />
+        <HomeCategories />
 
         <Suspense
           fallback={
@@ -139,8 +134,6 @@ export default function Home() {
         >
           <HomeProductSections />
         </Suspense>
-
-        <HomeCategories />
 
         <section className="sg-home-section" aria-labelledby="sg-home-collections-heading">
           <div className="sg-home-section-head">

@@ -75,9 +75,11 @@ export function ProductCard({
           : null
   return (
     <article className="sg-product-card">
-      <div className="sg-photo sg-card-photo">
+      <div
+        className={'sg-photo sg-card-photo' + (product.catalogCover ? ' sg-card-photo-cutout' : '')}
+      >
         <Link href={productURL(product.id)} aria-label={product.title}>
-          <Photo photo={product.photos[0]} />
+          <Photo photo={product.catalogCover ?? product.photos[0]} />
         </Link>
         {badge && !catalogSizes && <span className="sg-badge">{badge}</span>}
         <Favorite product={product} />

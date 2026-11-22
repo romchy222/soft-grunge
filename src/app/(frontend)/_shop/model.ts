@@ -16,6 +16,7 @@ export type ShopProduct = {
   stock: number
   isNew: boolean
   photos: { src: string; thumb: string; alt: string }[]
+  catalogCover?: ShopProduct['photos'][number]
   sizes: { key: string; label: string; stock: number }[]
 }
 

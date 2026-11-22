@@ -103,7 +103,11 @@ export const Products: CollectionConfig = {
         { name: 'isNew', label: 'Отметить как новинку', type: 'checkbox', defaultValue: false },
         {
           name: 'transparentImage',
-          label: 'Фото без фона для конструктора',
+          label: 'Фото без фона для каталога и конструктора',
+          admin: {
+            description:
+              'Загрузите вырезанное фото вещи с прозрачным фоном и её реальными цветами. Оно станет обложкой в каталоге на светло-сером бетоне.',
+          },
           type: 'upload',
           relationTo: 'media',
         },

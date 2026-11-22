@@ -37,8 +37,18 @@ export function shopProduct(product: Product, mode: 'detail' | 'catalog' = 'deta
         ]
       : [],
   )
+  const cutout = product.transparentImage
+  const catalogCover =
+    typeof cutout === 'object' && cutout?.url
+      ? {
+          src: cutout.sizes?.card?.url || cutout.url,
+          thumb: cutout.sizes?.thumbnail?.url || cutout.url,
+          alt: cutout.alt || title,
+        }
+      : undefined
   return {
     id: product.id,
+    catalogCover,
     title,
     article: mode === 'detail' ? product.article : undefined,
     category: product.category,
