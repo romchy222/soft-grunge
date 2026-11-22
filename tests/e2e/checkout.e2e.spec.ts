@@ -45,8 +45,9 @@ test('keeps one guest order on retry and protects the last available unit', asyn
   }
 
   try {
-    await page.setViewportSize({ width: 390, height: 844 })
+    await page.setViewportSize({ width: 412, height: 844 })
     await page.goto('/catalog/' + product.id)
+    await expect(page.getByRole('button', { name: 'Выберите размер' })).toBeDisabled()
     await page.getByRole('button', { name: 'L, нет в наличии' }).click()
     await expect(page.getByText('Этот размер сейчас недоступен')).toBeVisible()
     await expect(page.getByRole('button', { name: 'Запросить размер' })).toBeVisible()
@@ -110,6 +111,20 @@ test('keeps one guest order on retry and protects the last available unit', asyn
     const afterSync = await request.post('/api/orders/create', { data: order })
     expect(afterSync.status()).toBe(200)
     expect(await afterSync.json()).toEqual(accepted)
+
+    await payload.update({
+      collection: 'products',
+      id: product.id,
+      data: { sizes: [{ sizeName: '140', stock: 1, moyskladVariantId: variant }] },
+    })
+    await page.reload()
+    const size = page.getByRole('button', { name: '140', exact: true })
+    const action = page.locator('.sg-product-action')
+    await expect(size).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByRole('button', { name: 'В корзину', exact: true })).toBeEnabled()
+    const sizeBox = await size.boundingBox()
+    const actionBox = await action.boundingBox()
+    expect(sizeBox!.y + sizeBox!.height).toBeLessThanOrEqual(actionBox!.y)
   } finally {
     const orders = await payload.find({
       collection: 'orders',

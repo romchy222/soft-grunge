@@ -77,7 +77,7 @@ export function ProductCard({
     <article className="sg-product-card">
       <div className="sg-photo sg-card-photo">
         <Link href={productURL(product.id)} aria-label={product.title}>
-          <Photo photo={product.photos[0]} thumbnail />
+          <Photo photo={product.photos[0]} />
         </Link>
         {badge && !catalogSizes && <span className="sg-badge">{badge}</span>}
         <Favorite product={product} />
@@ -261,7 +261,10 @@ function SizePicker({
   const request = useRef<HTMLDialogElement>(null)
   const requestTitle = useId()
   const { add, ready, state } = useShop()
-  const size = product.sizes.find(({ key }) => key === selected)
+  const onlySize =
+    product.sizes.length === 1 && product.sizes[0].stock > 0 ? product.sizes[0].key : undefined
+  const selectedKey = selected ?? onlySize
+  const size = product.sizes.find(({ key }) => key === selectedKey)
   const inCart = state.cart.some(
     (line) => line.productId === product.id && line.variant === size?.key,
   )
@@ -282,7 +285,7 @@ function SizePicker({
               <button
                 className={'sg-size' + (stock <= 0 ? ' sg-size-out' : '')}
                 type="button"
-                aria-pressed={key === selected}
+                aria-pressed={key === selectedKey}
                 aria-label={stock <= 0 ? label + ', нет в наличии' : label}
                 key={key}
                 onClick={() => setSelected(key)}
@@ -321,7 +324,8 @@ function SizePicker({
               if (size) add(product, size.key)
             }}
           >
-            <ShoppingCart size={18} /> В корзину
+            <ShoppingCart size={18} aria-hidden />{' '}
+            {size ? 'В корзину' : product.sizes.length ? 'Выберите размер' : 'Размеры недоступны'}
           </button>
         )}
       </div>

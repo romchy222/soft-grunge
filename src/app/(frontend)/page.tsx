@@ -30,30 +30,30 @@ async function HomeProductSections() {
 
     if (!docs.length) return null
 
-    const markedNew = docs.filter((item) => item.isNew)
-    const rest = docs.filter((item) => !item.isNew)
-    const newArrivals = [...markedNew, ...rest].slice(0, 6)
+    const newArrivals = docs.filter((item) => item.isNew).slice(0, 6)
     const newIds = new Set(newArrivals.map((item) => item.id))
     const popularPool = docs.filter((item) => !newIds.has(item.id))
     const popular = (popularPool.length >= 6 ? popularPool : docs).slice(0, 6)
 
     return (
       <>
-        <section className="sg-home-section" aria-labelledby="sg-home-new-heading">
-          <div className="sg-home-section-head">
-            <div>
-              <h2 id="sg-home-new-heading">Новинки</h2>
+        {newArrivals.length > 0 && (
+          <section className="sg-home-section" aria-labelledby="sg-home-new-heading">
+            <div className="sg-home-section-head">
+              <div>
+                <h2 id="sg-home-new-heading">Новинки</h2>
+              </div>
+              <Link className="sg-text-link sg-home-more" href="/catalog?new=1">
+                Смотреть все <ArrowRight size={15} />
+              </Link>
             </div>
-            <Link className="sg-text-link sg-home-more" href="/catalog?new=1">
-              Смотреть все <ArrowRight size={15} />
-            </Link>
-          </div>
-          <div className="sg-product-grid">
-            {newArrivals.map((item) => (
-              <ProductCard key={item.id} product={shopProduct(item, 'catalog')} />
-            ))}
-          </div>
-        </section>
+            <div className="sg-product-grid">
+              {newArrivals.map((item) => (
+                <ProductCard key={item.id} product={shopProduct(item, 'catalog')} />
+              ))}
+            </div>
+          </section>
+        )}
 
         <section className="sg-home-section" aria-labelledby="sg-home-popular-heading">
           <div className="sg-home-section-head">
@@ -102,7 +102,7 @@ function HomeCategories({ mobile = false }: { mobile?: boolean }) {
             className="sg-category sg-home-category-card"
             href={'/catalog?category=' + value}
           >
-            <Image src={image} alt="" fill sizes={mobile ? '108px' : '230px'} />
+            <Image src={image} alt="" fill sizes={mobile ? '45vw' : '230px'} />
             <span>
               {label}
               <ArrowRight size={15} />
@@ -172,7 +172,10 @@ export default function Home() {
               </span>
               <div>
                 <h3>Кэшбэк 5% бонусами</h3>
-                <p>Начисляем бонусы на сумму, оплаченную наличными. Их можно потратить при следующей покупке.</p>
+                <p>
+                  Начисляем бонусы на сумму, оплаченную наличными. Их можно потратить при следующей
+                  покупке.
+                </p>
               </div>
               <span className="sg-home-editorial-cta">
                 Условия кэшбэка <ArrowRight size={16} aria-hidden />

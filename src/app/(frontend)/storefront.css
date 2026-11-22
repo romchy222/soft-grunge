@@ -526,7 +526,7 @@
 .sg-hero-dots {
   position: absolute;
   left: 50%;
-  bottom: 18px;
+  bottom: 0;
   transform: translateX(-50%);
   z-index: 2;
   display: flex;
@@ -534,6 +534,14 @@
   gap: 10px;
 }
 .sg-hero-dot {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+}
+.sg-hero-dot::before {
+  content: '';
   width: 26px;
   height: 3px;
   border-radius: 99px;
@@ -541,7 +549,7 @@
   cursor: pointer;
   transition: background-color 160ms ease;
 }
-.sg-hero-dot[aria-selected='true'] {
+.sg-hero-dot[aria-selected='true']::before {
   background: #f2f2f0;
 }
 .sg-home-section {
@@ -970,7 +978,11 @@
   mix-blend-mode: multiply;
 }
 .sg-card-photo {
-  aspect-ratio: 0.85;
+  aspect-ratio: 1;
+}
+.sg-card-photo img {
+  object-fit: cover;
+  object-position: center;
 }
 .sg-card-photo > a {
   place-self: stretch;
@@ -1902,8 +1914,19 @@
   margin-top: -14px;
 }
 @media (max-width: 767px) {
-  .sg-fit .sg-product-screen {
-    padding-bottom: 94px;
+  .sg-body .sg-fit:has(.sg-product-screen) #main {
+    margin-bottom: 65px;
+  }
+  .sg-product-screen .sg-main-photo {
+    max-height: clamp(190px, 34dvh, 300px);
+  }
+  .sg-hero-media img {
+    filter: none;
+  }
+  .sg-hero-editorial-shade {
+    background:
+      linear-gradient(90deg, rgb(18 19 21 / 88%), rgb(18 19 21 / 60%) 36%, transparent 74%),
+      linear-gradient(180deg, transparent 55%, rgb(18 19 21 / 54%));
   }
   .sg-product-action {
     position: fixed;
@@ -1988,18 +2011,17 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .sg-home-category-grid {
-    grid-auto-flow: column;
-    grid-template-columns: none;
-    grid-auto-columns: clamp(86px, 24vw, 108px);
-    overflow-x: auto;
-    padding-bottom: 3px;
-    scroll-snap-type: x proximity;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
   }
   .sg-home-category-grid .sg-home-category-card,
   .sg-home-category-grid > :last-child:nth-child(odd) {
-    grid-column: auto;
-    aspect-ratio: 0.88;
-    scroll-snap-align: start;
+    grid-column: span 2;
+    aspect-ratio: auto;
+    height: clamp(76px, 22vw, 94px);
+  }
+  .sg-home-category-grid > .sg-home-category-card:nth-child(n + 4) {
+    grid-column: span 3;
   }
   .sg-home-category-grid > :last-child:nth-child(odd) img {
     object-position: center 16%;

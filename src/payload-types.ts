@@ -866,6 +866,9 @@ export interface Product {
   article?: string | null;
   description?: string | null;
   materials?: string | null;
+  /**
+   * Первым поставьте квадратное фото, на котором вещь целиком видна и расположена по центру. Сохраняйте сопоставимый масштаб и оставляйте небольшой запас по краям. Упаковку, детали и другие ракурсы добавляйте следующими.
+   */
   images?: (number | Media)[] | null;
   category?: ('shoes' | 'clothes' | 'accessories') | null;
   subCategory?: ('top' | 'bottom' | 'shoes' | 'accessories') | null;

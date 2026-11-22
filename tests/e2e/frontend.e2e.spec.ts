@@ -1,11 +1,23 @@
 import { expect, test } from '@playwright/test'
 
-test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+test.use({ viewport: { width: 412, height: 844 }, isMobile: true, hasTouch: true })
 
 test('shows the Soft Grunge storefront and opens the catalogue', async ({ page }) => {
   await page.goto('/')
   await expect(page).toHaveTitle(/Soft Grunge.*Семее/)
   await expect(page.getByRole('heading', { name: 'Категории', exact: true })).toBeVisible()
+
+  const categories = page.getByRole('region', { name: 'Категории' })
+  const accessories = categories.getByRole('link', { name: 'Аксессуары' })
+  await expect(accessories).toBeVisible()
+  const box = await accessories.boundingBox()
+  expect(box!.x + box!.width).toBeLessThanOrEqual(412)
+  const slide = page.getByRole('tab', { name: 'Слайд 2' })
+  const touchTarget = await slide.boundingBox()
+  expect(touchTarget!.width).toBeGreaterThanOrEqual(44)
+  expect(touchTarget!.height).toBeGreaterThanOrEqual(44)
+  await slide.click()
+  await expect(slide).toHaveAttribute('aria-selected', 'true')
 
   const catalogue = page.getByRole('link', { name: 'Все товары', exact: true })
   await expect(catalogue).toHaveAttribute('href', '/catalog')

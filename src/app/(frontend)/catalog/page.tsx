@@ -241,7 +241,20 @@ export default async function Catalog({
           ))}
         </div>
       ) : (
-        <EmptyState type="results" />
+        <EmptyState
+          type={
+            onlyNew &&
+            !query.q &&
+            !query.category &&
+            !query.size &&
+            !query.min &&
+            !query.max &&
+            query.stock !== 'out' &&
+            page === 1
+              ? 'newArrivals'
+              : 'results'
+          }
+        />
       )}
       {(collection.hasPrevPage || collection.hasNextPage) && (
         <nav className="sg-pagination" aria-label="Страницы каталога">
