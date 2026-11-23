@@ -20,8 +20,8 @@ export function ShopPages({ children, footer }: { children: ReactNode; footer: R
     >
       <main id="main" tabIndex={-1}>
         <div className="sg-page-content">{children}</div>
+        {footer}
       </main>
-      {scrollable && footer}
     </div>
   )
 }

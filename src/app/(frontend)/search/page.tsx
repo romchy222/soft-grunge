@@ -4,8 +4,9 @@ import { CollectionArchive } from '@/components/CollectionArchive'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import React from 'react'
-import { Search } from '@/search/Component'
-import PageClient from './page.client'
+import { Search } from 'lucide-react'
+import Link from 'next/link'
+import { Screen } from '../_shop/ui'
 import { CardPostData } from '@/components/Card'
 
 type Args = {
@@ -14,7 +15,8 @@ type Args = {
   }>
 }
 export default async function Page({ searchParams: searchParamsPromise }: Args) {
-  const { q: query } = await searchParamsPromise
+  const { q } = await searchParamsPromise
+  const query = typeof q === 'string' ? q.trim().slice(0, 100) : ''
   const payload = await getPayload({ config: configPromise })
 
   const posts = await payload.find({
@@ -60,29 +62,43 @@ export default async function Page({ searchParams: searchParamsPromise }: Args) 
   })
 
   return (
-    <div className="pt-24 pb-24">
-      <PageClient />
-      <div className="container mb-16">
-        <div className="prose dark:prose-invert max-w-none text-center">
-          <h1 className="mb-8 lg:mb-16">Search</h1>
-
-          <div className="max-w-[50rem] mx-auto">
-            <Search />
-          </div>
-        </div>
+    <Screen title="Поиск по публикациям">
+      <div className="sg-panel sg-search-page">
+        <form
+          action="/search"
+          className="sg-search"
+          role="search"
+          aria-label="Поиск по публикациям"
+        >
+          <input
+            name="q"
+            type="search"
+            defaultValue={query}
+            maxLength={100}
+            aria-label="Запрос"
+            placeholder="Найти публикацию"
+          />
+          <button type="submit" className="sg-icon" aria-label="Найти">
+            <Search size={18} aria-hidden />
+          </button>
+        </form>
+        <Link
+          className="sg-text-link"
+          href={{ pathname: '/catalog', query: { q: query || undefined, search: '1' } }}
+        >
+          Искать товары в каталоге
+        </Link>
       </div>
-
       {posts.totalDocs > 0 ? (
         <CollectionArchive posts={posts.docs as CardPostData[]} />
       ) : (
-        <div className="container">No results found.</div>
+        <div className="sg-panel sg-empty">
+          <h2>Публикации не найдены</h2>
+          <p>Измени запрос или перейди в каталог за товарами.</p>
+        </div>
       )}
-    </div>
+    </Screen>
   )
 }
 
-export function generateMetadata(): Metadata {
-  return {
-    title: `Payload Website Template Search`,
-  }
-}
+export const metadata: Metadata = { title: 'Поиск по публикациям' }

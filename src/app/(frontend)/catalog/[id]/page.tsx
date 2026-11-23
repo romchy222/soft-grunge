@@ -1,6 +1,10 @@
+import Link from 'next/link'
+import { ArrowRight } from 'lucide-react'
 import { notFound } from 'next/navigation'
 import { shopPayload, shopProduct } from '../../_shop/data'
-import { ProductDetail } from '../../_shop/product'
+import { ProductCard, ProductDetail } from '../../_shop/product'
+import { publishedLooks } from '../../compose/data'
+import { LookCard } from '../../compose/look-card'
 
 export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -13,6 +17,55 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
     depth: 1,
     limit: 1,
   })
-  if (!docs[0]) notFound()
-  return <ProductDetail product={shopProduct(docs[0])} />
+  const product = docs[0]
+  if (!product) notFound()
+  const { docs: related } = product.category
+    ? await payload.find({
+        collection: 'products',
+        overrideAccess: false,
+        depth: 1,
+        limit: 4,
+        sort: ['-isNew', '-createdAt', '-id'],
+        where: {
+          id: { not_equals: product.id },
+          category: { equals: product.category },
+          totalStock: { greater_than: 0 },
+        },
+      })
+    : { docs: [] }
+
+  const matches = await publishedLooks(payload, 6, { 'pieces.product': { equals: product.id } })
+
+  return (
+    <>
+      <ProductDetail product={shopProduct(product)} />
+      {matches.length > 0 && (
+        <section className="sg-shell sg-related" aria-labelledby="sg-complete-look">
+          <div className="sg-home-section-head">
+            <h2 id="sg-complete-look">Дополни образ</h2>
+          </div>
+          <div className="sg-editorial-look-grid">
+            {matches.slice(0, 3).map((look) => (
+              <LookCard key={look.id} look={look} />
+            ))}
+          </div>
+        </section>
+      )}
+      {related.length > 0 && (
+        <section className="sg-shell sg-related" aria-labelledby="sg-related-heading">
+          <div className="sg-home-section-head">
+            <h2 id="sg-related-heading">Похожие товары</h2>
+            <Link className="sg-text-link" href={'/catalog?category=' + product.category}>
+              Вся категория <ArrowRight size={15} aria-hidden />
+            </Link>
+          </div>
+          <div className="sg-product-grid">
+            {related.map((item) => (
+              <ProductCard key={item.id} product={shopProduct(item, 'catalog')} />
+            ))}
+          </div>
+        </section>
+      )}
+    </>
+  )
 }

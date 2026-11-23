@@ -1,9 +1,22 @@
+import type { Payload, Where } from 'payload'
 import type { Outfit, Product } from '@/payload-types'
 import { shopProduct } from '../_shop/data'
 import type { OutfitLook, OutfitProduct, Slot } from './model'
 
 export const slotKeywords: Record<Slot, readonly string[]> = {
-  shoes: ['кросс', 'кед', 'обув', 'ботин', 'сапог', 'тапк', 'лофер', 'сандал', 'sneaker', 'shoe', 'boot'],
+  shoes: [
+    'кросс',
+    'кед',
+    'обув',
+    'ботин',
+    'сапог',
+    'тапк',
+    'лофер',
+    'сандал',
+    'sneaker',
+    'shoe',
+    'boot',
+  ],
   accessories: [
     'шапк',
     'кепк',
@@ -37,7 +50,22 @@ export const slotKeywords: Record<Slot, readonly string[]> = {
     'belt',
     'chain',
   ],
-  bottom: ['джинс', 'брюк', 'штан', 'шорт', 'трико', 'джоггер', 'джогер', 'карго', 'юбк', 'лосин', 'jeans', 'pants', 'cargo', 'shorts'],
+  bottom: [
+    'джинс',
+    'брюк',
+    'штан',
+    'шорт',
+    'трико',
+    'джоггер',
+    'джогер',
+    'карго',
+    'юбк',
+    'лосин',
+    'jeans',
+    'pants',
+    'cargo',
+    'shorts',
+  ],
   top: [
     'худи',
     'свитшот',
@@ -71,7 +99,10 @@ export const slotKeywords: Record<Slot, readonly string[]> = {
 }
 
 export function inferProductSlot(
-  product: Pick<Product, 'subCategory' | 'category' | 'moyskladGroup' | 'originalName' | 'displayName'>,
+  product: Pick<
+    Product,
+    'subCategory' | 'category' | 'moyskladGroup' | 'originalName' | 'displayName'
+  >,
 ): Slot | undefined {
   if (product.subCategory) return product.subCategory
   const text = [product.moyskladGroup, product.displayName, product.originalName]
@@ -113,4 +144,25 @@ export function outfitLook(outfit: Pick<Outfit, 'id' | 'title' | 'pieces'>): Out
         : [],
     ),
   }
+}
+
+export async function publishedLooks(payload: Payload, limit: number, filter?: Where) {
+  const { docs } = await payload.find({
+    collection: 'outfits',
+    overrideAccess: false,
+    where: { and: [{ published: { equals: true } }, ...(filter ? [filter] : [])] },
+    depth: 2,
+    limit,
+    sort: '-updatedAt',
+  })
+  return docs.flatMap((outfit) => {
+    const look = outfitLook(outfit)
+    return look.pieces.length >= 2 &&
+      look.pieces.length === outfit.pieces.length &&
+      look.pieces.every(
+        ({ product }) => product.price !== null && product.sizes.some(({ stock }) => stock > 0),
+      )
+      ? [look]
+      : []
+  })
 }

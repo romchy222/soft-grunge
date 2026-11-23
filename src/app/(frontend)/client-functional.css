@@ -291,7 +291,7 @@
 .sg-fit .sg-compose-screen {
   padding-block: 10px 12px;
 }
-.sg-fit .sg-compose-screen > h1 {
+.sg-fit .sg-compose-screen .sg-screen-heading h1 {
   font-size: clamp(1.45rem, 3.4vw, 2rem);
   margin-bottom: 8px;
 }
@@ -299,11 +299,8 @@
   margin-bottom: 7px;
 }
 .sg-fit .sg-compose-canvas {
-  width: min(100%, clamp(148px, calc(100dvh - 390px), 476px));
+  width: min(100%, clamp(250px, 52dvh, 476px));
   margin-inline: auto;
-}
-.sg-fit .sg-compose:has(.sg-compose-item-actions) .sg-compose-canvas {
-  width: min(100%, clamp(135px, calc(100dvh - 460px), 420px));
 }
 .sg-fit .sg-compose-controls {
   position: static;
@@ -329,4 +326,123 @@
 }
 .sg-compose-dialog .sg-look {
   gap: 4px;
+}
+
+.sg-compose-workspace {
+  display: grid;
+  gap: 12px;
+  align-items: start;
+}
+.sg-compose-controls h2 {
+  margin: 4px 0 2px;
+  font-size: 1.1rem;
+  font-weight: 750;
+}
+.sg-compose-slots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin: 0 0 6px;
+}
+.sg-compose-slot {
+  display: grid;
+  grid-template-columns: 39px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 51px;
+  padding: 5px;
+  border: 1px solid #4c4c4c;
+  border-radius: 8px;
+  text-align: left;
+}
+.sg-compose-slot:hover,
+.sg-compose-slot:focus-visible,
+.sg-compose-slot[aria-pressed='true'] {
+  border-color: #c4c4c4;
+  background: #333;
+}
+.sg-compose-slot-photo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 39px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #a5a5a5;
+  color: #202020;
+}
+.sg-compose-slot-photo img {
+  object-fit: contain;
+}
+.sg-compose-slot-copy {
+  min-width: 0;
+}
+.sg-compose-slot-copy small,
+.sg-compose-slot-copy strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sg-compose-slot-copy small {
+  color: #b7b7b7;
+}
+.sg-compose-slot-copy strong {
+  font-size: 0.83rem;
+}
+@media (min-width: 900px) {
+  .sg-compose {
+    max-width: 1020px;
+  }
+  .sg-compose-workspace {
+    grid-template-columns: minmax(0, 1.15fr) minmax(325px, 0.85fr);
+    gap: 18px;
+  }
+  .sg-fit .sg-compose-workspace .sg-compose-canvas {
+    width: 100%;
+    max-width: 520px;
+  }
+  .sg-fit .sg-compose-workspace .sg-compose-controls {
+    margin-top: 0;
+    padding: 16px;
+  }
+}
+
+.sg-share-look {
+  display: grid;
+  gap: 12px;
+  max-width: 1020px;
+  margin: 0 auto 14px;
+  padding: 14px;
+}
+.sg-share-look h2 {
+  font-weight: 750;
+}
+.sg-share-look p,
+.sg-share-look-feedback {
+  color: var(--sg-muted);
+  font-size: 0.86rem;
+}
+.sg-share-look-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sg-share-look-actions .sg-button {
+  padding-inline: 12px;
+}
+.sg-share-look-feedback {
+  grid-column: 1 / -1;
+}
+.sg-share-look-feedback input {
+  width: 100%;
+  min-height: 44px;
+}
+@media (min-width: 768px) {
+  .sg-share-look {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
 }

@@ -3,6 +3,7 @@ import {
   Box,
   House,
   Image,
+  Layers,
   Percent,
   Settings,
   ShoppingBag,
@@ -22,6 +23,7 @@ export function AdminNav({ user }: { user: User }) {
     ['/admin/collections/products', 'Товары', Box],
     ...(admin
       ? ([
+          ['/admin/collections/outfits', 'Готовые образы', Layers],
           ['/admin/collections/orders', 'Заказы', ShoppingBag],
           ['/admin/collections/users', 'Пользователи', UsersRound],
         ] as const)

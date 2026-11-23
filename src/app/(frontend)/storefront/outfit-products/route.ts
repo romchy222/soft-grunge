@@ -4,10 +4,9 @@ import { slots, type Slot } from '../../compose/model'
 import { outfitProduct, slotKeywords } from '../../compose/data'
 
 function slotFilter(slot: Slot): Where {
+  const fields = ['moyskladGroup', 'originalName', 'displayName'] as const
   const likes: Where[] = slotKeywords[slot].flatMap((term) =>
-    (['moyskladGroup', 'originalName', 'displayName'] as const).map(
-      (field): Where => ({ [field]: { like: term } }),
-    ),
+    fields.map((field): Where => ({ [field]: { like: term } })),
   )
   const unset: Where = { subCategory: { exists: false } }
   if (slot === 'shoes' || slot === 'accessories') {
@@ -19,10 +18,16 @@ function slotFilter(slot: Slot): Where {
     }
   }
   if (slot === 'top') {
+    const notBottom: Where[] = fields.map((field) => ({
+      or: [
+        { [field]: { exists: false } },
+        { and: slotKeywords.bottom.map((term) => ({ [field]: { not_like: '%' + term + '%' } })) },
+      ],
+    }))
     return {
       or: [
         { subCategory: { equals: 'top' } },
-        { and: [unset, { or: [{ category: { equals: 'clothes' } }, ...likes] }] },
+        { and: [unset, ...notBottom, { or: [{ category: { equals: 'clothes' } }, ...likes] }] },
       ],
     }
   }
@@ -51,7 +56,7 @@ export async function GET(request: Request) {
         : '-createdAt'
   const filters: Where[] = []
   if (ids?.length) filters.push({ id: { in: ids } })
-  else if (slot) filters.push(slotFilter(slot))
+  else if (slot) filters.push(slotFilter(slot), { totalStock: { greater_than: 0 } })
   else return Response.json({ docs: [], hasNextPage: false })
   if (query)
     filters.push({

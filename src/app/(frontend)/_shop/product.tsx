@@ -1,6 +1,14 @@
 'use client'
 
-import { ArrowLeft, Heart, ImageOff, Ruler, ShoppingCart } from 'lucide-react'
+import {
+  ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
+  Heart,
+  ImageOff,
+  Ruler,
+  ShoppingCart,
+} from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useId, useRef, useState } from 'react'
@@ -359,6 +367,9 @@ function SizePicker({
 
 export function ProductDetail({ product }: { product: ShopProduct }) {
   const [index, setIndex] = useState(0)
+  const photoCount = product.photos.length
+  const changePhoto = (step: number) =>
+    setIndex((current) => (current + step + photoCount) % photoCount)
   const sizeGuideRef = useRef<HTMLDetailsElement>(null)
   const openSizeGuide = () => {
     const el = sizeGuideRef.current
@@ -374,7 +385,30 @@ export function ProductDetail({ product }: { product: ShopProduct }) {
       <div className="sg-detail">
         <div className="sg-gallery">
           <div className="sg-photo sg-main-photo">
-            <Photo photo={product.photos[index]} eager />
+            <Photo photo={product.photos[index] ?? product.catalogCover} eager />
+            {photoCount > 1 && (
+              <div className="sg-gallery-controls">
+                <button
+                  type="button"
+                  className="sg-icon"
+                  aria-label="Предыдущее фото"
+                  onClick={() => changePhoto(-1)}
+                >
+                  <ChevronLeft aria-hidden />
+                </button>
+                <span role="status" aria-label="Номер фотографии">
+                  {index + 1} / {photoCount}
+                </span>
+                <button
+                  type="button"
+                  className="sg-icon"
+                  aria-label="Следующее фото"
+                  onClick={() => changePhoto(1)}
+                >
+                  <ChevronRight aria-hidden />
+                </button>
+              </div>
+            )}
           </div>
           {product.photos.length > 1 && (
             <div className="sg-thumbnails">

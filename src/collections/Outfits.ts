@@ -9,7 +9,8 @@ const published: Where = { published: { equals: true } }
 
 export const Outfits: CollectionConfig = {
   slug: 'outfits',
-  admin: { useAsTitle: 'title' },
+  labels: { singular: 'Образ', plural: 'Образы' },
+  admin: { useAsTitle: 'title', defaultColumns: ['title', 'published', 'updatedAt'] },
   access: {
     create: isAdmin,
     read: ({ req: { user } }) =>
@@ -22,7 +23,7 @@ export const Outfits: CollectionConfig = {
     delete: ownOutfits,
   },
   fields: [
-    { name: 'title', type: 'text', required: true, maxLength: 80 },
+    { name: 'title', label: 'Название образа', type: 'text', required: true, maxLength: 80 },
     {
       name: 'owner',
       type: 'relationship',
@@ -30,9 +31,16 @@ export const Outfits: CollectionConfig = {
       index: true,
       access: { read: adminField, update: adminField },
     },
-    { name: 'published', type: 'checkbox', defaultValue: false, access: { update: adminField } },
+    {
+      name: 'published',
+      label: 'Показывать на витрине',
+      type: 'checkbox',
+      defaultValue: false,
+      access: { update: adminField },
+    },
     {
       name: 'pieces',
+      label: 'Вещи в образе',
       type: 'array',
       required: true,
       minRows: 1,

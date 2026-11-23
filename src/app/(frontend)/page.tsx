@@ -1,4 +1,4 @@
-import { ArrowRight, Percent, Sparkles } from 'lucide-react'
+import { ArrowRight, Percent } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Suspense } from 'react'
@@ -7,6 +7,8 @@ import { shopPayload, shopProduct } from './_shop/data'
 import { HomeBanners } from './_shop/home-banners'
 import { HomeHero } from './_shop/home-hero'
 import { ProductCard } from './_shop/product'
+import { publishedLooks } from './compose/data'
+import { LookCard } from './compose/look-card'
 
 export const revalidate = 60
 
@@ -32,8 +34,7 @@ async function HomeProductSections() {
 
     const newArrivals = docs.filter((item) => item.isNew).slice(0, 6)
     const newIds = new Set(newArrivals.map((item) => item.id))
-    const popularPool = docs.filter((item) => !newIds.has(item.id))
-    const popular = (popularPool.length >= 6 ? popularPool : docs).slice(0, 6)
+    const available = docs.filter((item) => !newIds.has(item.id)).slice(0, 6)
 
     return (
       <>
@@ -55,27 +56,49 @@ async function HomeProductSections() {
           </section>
         )}
 
-        <section className="sg-home-section" aria-labelledby="sg-home-popular-heading">
-          <div className="sg-home-section-head">
-            <div>
-              <span className="sg-home-eyebrow">CURATED SELECTION · В НАЛИЧИИ</span>
-              <h2 id="sg-home-popular-heading">Популярные товары</h2>
+        {available.length > 0 && (
+          <section className="sg-home-section" aria-labelledby="sg-home-available-heading">
+            <div className="sg-home-section-head">
+              <div>
+                <h2 id="sg-home-available-heading">В наличии</h2>
+              </div>
+              <Link className="sg-text-link sg-home-more" href="/catalog">
+                Весь каталог <ArrowRight size={15} />
+              </Link>
             </div>
-            <Link className="sg-text-link sg-home-more" href="/catalog">
-              Весь каталог <ArrowRight size={15} />
-            </Link>
-          </div>
-          <div className="sg-product-grid">
-            {popular.map((item) => (
-              <ProductCard key={item.id} product={shopProduct(item, 'catalog')} />
-            ))}
-          </div>
-        </section>
+            <div className="sg-product-grid">
+              {available.map((item) => (
+                <ProductCard key={item.id} product={shopProduct(item, 'catalog')} />
+              ))}
+            </div>
+          </section>
+        )}
       </>
     )
   } catch {
     return null
   }
+}
+
+async function HomeLooks() {
+  const looks = await publishedLooks(await shopPayload(), 12)
+  return (
+    looks.length > 0 && (
+      <section className="sg-home-section" aria-labelledby="sg-ready-looks">
+        <div className="sg-home-section-head">
+          <h2 id="sg-ready-looks">Готовые образы</h2>
+          <Link href="/compose" className="sg-text-link">
+            Конструктор <ArrowRight size={16} aria-hidden />
+          </Link>
+        </div>
+        <div className="sg-editorial-look-grid">
+          {looks.slice(0, 3).map((look) => (
+            <LookCard key={look.id} look={look} />
+          ))}
+        </div>
+      </section>
+    )
+  )
 }
 
 function HomeCategories() {
@@ -135,25 +158,40 @@ export default function Home() {
           <HomeProductSections />
         </Suspense>
 
+        <Suspense fallback={null}>
+          <HomeLooks />
+        </Suspense>
+
         <section className="sg-home-section" aria-labelledby="sg-home-collections-heading">
           <div className="sg-home-section-head">
             <div>
-              <span className="sg-home-eyebrow">EDITORIAL · СЕРВИСЫ И ПОДБОРКИ</span>
               <h2 id="sg-home-collections-heading">Коллекции и возможности</h2>
             </div>
           </div>
           <div className="sg-home-editorial-grid">
-            <Link href="/compose" className="sg-panel sg-home-editorial-card">
-              <span className="sg-home-editorial-badge">
-                <Sparkles size={16} /> FLAT-LAY STUDIO
-              </span>
-              <div>
-                <h3>Конструктор сетов 2.0</h3>
-                <p>Собирай образы из верха, низа, обуви и аксессуаров на бетонном холсте.</p>
+            <Link href="/compose" className="sg-panel sg-home-studio">
+              <div className="sg-home-studio-copy">
+                <h3>Собери свой образ</h3>
+                <p>
+                  Соедини верх, низ, обувь и аксессуары. Сохрани сет или добавь выбранные вещи в
+                  корзину.
+                </p>
+                <span className="sg-home-editorial-cta">
+                  Открыть конструктор <ArrowRight size={16} aria-hidden />
+                </span>
               </div>
-              <span className="sg-home-editorial-cta">
-                Собрать образ <ArrowRight size={16} />
-              </span>
+              <div className="sg-home-studio-photos" aria-hidden>
+                {['catalog-outerwear', 'catalog-pants', 'catalog-footwear'].map((asset) => (
+                  <div key={asset}>
+                    <Image
+                      src={'/soft-grunge/' + asset + '.webp'}
+                      alt=""
+                      fill
+                      sizes="(max-width: 767px) 29vw, 220px"
+                    />
+                  </div>
+                ))}
+              </div>
             </Link>
 
             <Link
@@ -184,7 +222,7 @@ export default function Home() {
               />
               <div>
                 <div>
-                  <span className="sg-home-editorial-badge">OFFLINE STORE · СЕМЕЙ</span>
+                  <span className="sg-home-editorial-badge">Магазин в Семее</span>
                   <h3>О магазине Soft Grunge</h3>
                 </div>
                 <ArrowRight />

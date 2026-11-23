@@ -1,6 +1,6 @@
 'use client'
 
-import { ImageOff, Minus, Plus, Search, Shuffle, X } from 'lucide-react'
+import { ImageOff, Minus, Plus, RotateCcw, Search, Shuffle, X } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
@@ -139,6 +139,19 @@ function Canvas({
             transform: 'translate(-50%, -50%) scale(' + piece.scale + ')',
           }}
           onClick={() => select(piece.slot)}
+          onKeyDown={(event) => {
+            const directions: Record<string, [number, number]> = {
+              ArrowLeft: [-2, 0],
+              ArrowRight: [2, 0],
+              ArrowUp: [0, -2],
+              ArrowDown: [0, 2],
+            }
+            const direction = directions[event.key]
+            if (!direction) return
+            event.preventDefault()
+            select(piece.slot)
+            change(piece.slot, { x: piece.x + direction[0], y: piece.y + direction[1] })
+          }}
           onPointerDown={(event) => start(event, piece)}
           onPointerMove={(event) => move(event, piece)}
           onPointerUp={stop}
@@ -160,15 +173,17 @@ function Canvas({
 
 export function Composer({
   signedIn,
+  initialLook,
   readyLooks,
   myLooks,
 }: {
   signedIn: boolean
+  initialLook?: OutfitLook
   readyLooks: OutfitLook[]
   myLooks: OutfitLook[]
 }) {
   const [tab, setTab] = useState(0)
-  const [pieces, setPieces] = useState<OutfitPiece[]>([])
+  const [pieces, setPieces] = useState<OutfitPiece[]>(initialLook?.pieces ?? [])
   const [looks, setLooks] = useState(myLooks)
   const [selected, setSelected] = useState<Slot>()
   const [slot, setSlot] = useState<Slot>('top')
@@ -179,6 +194,7 @@ export function Composer({
   const [page, setPage] = useState(1)
   const [products, setProducts] = useState<Products>()
   const [loadError, setLoadError] = useState(false)
+  const [retry, setRetry] = useState(0)
   const [message, setMessage] = useState('')
   const [saving, setSaving] = useState(false)
   const [randomizing, setRandomizing] = useState(false)
@@ -215,7 +231,7 @@ export function Composer({
       clearTimeout(timer)
       controller.abort()
     }
-  }, [sheetOpen, slot, query, sort, page])
+  }, [sheetOpen, slot, query, sort, page, retry])
 
   function changePiece(target: Slot, patch: Partial<OutfitPiece>) {
     setPieces((current) =>
@@ -305,6 +321,14 @@ export function Composer({
       )
       const current = pieces.flatMap(({ product }) => docs.filter(({ id }) => id === product.id))
       setPurchase(current)
+      setChosenSizes(
+        Object.fromEntries(
+          current.flatMap(({ id, price, sizes }) => {
+            const available = sizes.filter(({ stock }) => stock > 0)
+            return price !== null && available.length === 1 ? [[id, available[0].key]] : []
+          }),
+        ),
+      )
       if (current.length !== pieces.length)
         setBuyError('Одна из вещей недоступна. Замени её на холсте.')
       setPieces((existing) =>
@@ -344,8 +368,12 @@ export function Composer({
       )
       const nextPieces: OutfitPiece[] = []
       for (const { slotInfo, docs } of results) {
-        const inStock = docs.filter((item) => item.stock > 0)
-        const pool = inStock.length ? inStock : docs
+        const pool = docs.filter(
+          (item) =>
+            item.price !== null &&
+            item.sizes.some(({ stock }) => stock > 0) &&
+            !nextPieces.some(({ product }) => product.id === item.id),
+        )
         if (!pool.length) continue
         const chosen = pool[Math.floor(Math.random() * pool.length)]
         nextPieces.push({
@@ -392,7 +420,7 @@ export function Composer({
         ))}
       </nav>
       {tab === 0 ? (
-        <>
+        <div className="sg-compose-workspace">
           <Canvas
             pieces={pieces}
             selected={selected}
@@ -401,12 +429,37 @@ export function Composer({
             openSlot={(target) => openProducts(target)}
           />
           <div className="sg-panel sg-compose-controls">
+            <h2>Состав сета</h2>
+            <ul className="sg-compose-slots">
+              {slots.map(({ id, label }) => {
+                const item = pieces.find((piece) => piece.slot === id)
+                return (
+                  <li key={id}>
+                    <button
+                      type="button"
+                      className="sg-compose-slot"
+                      aria-label={item ? 'Редактировать: ' + label : 'Выбрать: ' + label}
+                      aria-pressed={item ? selected === id : undefined}
+                      onClick={() => (item ? setSelected(id) : openProducts(id))}
+                    >
+                      <span className="sg-compose-slot-photo">
+                        {item ? (
+                          <ItemPhoto product={item.product} />
+                        ) : (
+                          <Plus size={17} aria-hidden />
+                        )}
+                      </span>
+                      <span className="sg-compose-slot-copy">
+                        <small>{label}</small>
+                        <strong>{item ? item.product.title : 'Выбрать'}</strong>
+                      </span>
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
             <div className="sg-compose-top-actions">
-              <button
-                type="button"
-                className="sg-button sg-outline"
-                onClick={() => openProducts()}
-              >
+              <button type="button" className="sg-button sg-outline" onClick={() => openProducts()}>
                 <Plus size={17} /> Добавить вещь
               </button>
               <button
@@ -421,6 +474,17 @@ export function Composer({
             {active && (
               <div className="sg-compose-item-actions">
                 <span>{active.product.title}</span>
+                <button
+                  type="button"
+                  className="sg-icon"
+                  aria-label="Вернуть вещь на место"
+                  onClick={() => {
+                    const layout = slots.find(({ id }) => active.slot === id)!
+                    changePiece(active.slot, { x: layout.x, y: layout.y, scale: 1 })
+                  }}
+                >
+                  <RotateCcw aria-hidden />
+                </button>
                 <button
                   type="button"
                   className="sg-icon"
@@ -493,7 +557,7 @@ export function Composer({
               </button>
             </div>
           </div>
-        </>
+        </div>
       ) : displayedLooks.length ? (
         <div className="sg-look-grid">
           {displayedLooks.map((look) => (
@@ -593,7 +657,19 @@ export function Composer({
             </select>
           </label>
           {loadError ? (
-            <p role="alert">Не удалось загрузить вещи.</p>
+            <div className="sg-panel sg-empty">
+              <p role="alert">Не удалось загрузить вещи.</p>
+              <button
+                className="sg-button"
+                type="button"
+                onClick={() => {
+                  setLoadError(false)
+                  setRetry((count) => count + 1)
+                }}
+              >
+                Повторить
+              </button>
+            </div>
           ) : !products ? (
             <p role="status">Загрузка…</p>
           ) : !products.docs.length ? (
@@ -605,6 +681,9 @@ export function Composer({
                   type="button"
                   className="sg-panel sg-look"
                   key={product.id}
+                  disabled={pieces.some(
+                    (piece) => piece.slot !== slot && piece.product.id === product.id,
+                  )}
                   onClick={() => chooseProduct(product)}
                 >
                   <span className="sg-photo">

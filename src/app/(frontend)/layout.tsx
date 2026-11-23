@@ -21,12 +21,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const { isEnabled } = await draftMode()
 
   return (
-    <html
-      className={GeistSans.variable}
-      lang="ru"
-      data-theme="dark"
-      suppressHydrationWarning
-    >
+    <html className={GeistSans.variable} lang="ru" data-theme="dark" suppressHydrationWarning>
       <head>
         <link href="/favicon.ico" rel="icon" sizes="32x32" />
         <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
@@ -42,20 +37,33 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <ShopNavigation />
             <ShopPages
               footer={
-                <footer className="sg-footer sg-shell">
-                  <div>
-                    <Link className="sg-brand" href="/" aria-label="Soft Grunge — главная">
-                      <span />
-                    </Link>
-                    <small>Семей, Казахстан</small>
+                <footer className="sg-footer">
+                  <div className="sg-shell sg-footer-content">
+                    <div className="sg-footer-brand">
+                      <Link className="sg-brand" href="/" aria-label="Soft Grunge — главная">
+                        <span />
+                      </Link>
+                      <small>Одежда, обувь и аксессуары · Семей</small>
+                    </div>
+                    <nav aria-label="Покупки">
+                      <h2>Покупки</h2>
+                      <Link href="/catalog">Каталог товаров</Link>
+                      <Link href="/compose">Конструктор сетов</Link>
+                      <Link href="/orders">Мои заказы</Link>
+                    </nav>
+                    <nav aria-label="Помощь">
+                      <h2>Помощь</h2>
+                      <Link href="/info/delivery-payment">Доставка и оплата</Link>
+                      <Link href="/info/returns">Возврат и обмен</Link>
+                      <Link href="/info/faq">Частые вопросы</Link>
+                    </nav>
+                    <nav aria-label="Информация о магазине">
+                      <h2>Soft Grunge</h2>
+                      <Link href="/info">О магазине</Link>
+                      <Link href="/socials">Соцсети</Link>
+                      <Link href="/info/privacy">Конфиденциальность</Link>
+                    </nav>
                   </div>
-                  <nav aria-label="Информация">
-                    <Link href="/info">О магазине</Link>
-                    <Link href="/compose">Конструктор сетов</Link>
-                    <Link href="/info/faq">FAQ</Link>
-                    <Link href="/info/privacy">Конфиденциальность</Link>
-                    <Link href="/socials">Соцсети</Link>
-                  </nav>
                 </footer>
               }
             >

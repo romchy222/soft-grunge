@@ -5,12 +5,7 @@ import type { ReactNode } from 'react'
 import { categories } from './model'
 
 const emptyStates = {
-  cart: [
-    ShoppingCart,
-    'Добавь товары, которые тебе понравились',
-    'Перейти в каталог',
-    '/catalog',
-  ],
+  cart: [ShoppingCart, 'Добавь товары, которые тебе понравились', 'Перейти в каталог', '/catalog'],
   favorites: [
     Heart,
     'Здесь пока ничего нет. Сохраняй понравившиеся вещи',
@@ -84,9 +79,11 @@ export function Screen({
 }) {
   return (
     <section className={className ? 'sg-shell sg-screen ' + className : 'sg-shell sg-screen'}>
-      {breadcrumbs}
-      <h1>{title}</h1>
-      {subtitle && <p className="sg-subtitle">{subtitle}</p>}
+      <header className="sg-screen-heading">
+        {breadcrumbs}
+        <h1>{title}</h1>
+        {subtitle && <p className="sg-subtitle">{subtitle}</p>}
+      </header>
       {children}
     </section>
   )
