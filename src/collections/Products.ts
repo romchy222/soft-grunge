@@ -16,7 +16,7 @@ export const Products: CollectionConfig = {
   admin: {
     useAsTitle: 'originalName',
     listSearchableFields: ['article', 'originalName', 'displayName'],
-    defaultColumns: ['displayName', 'originalName', 'article', 'price', 'totalStock'],
+    defaultColumns: ['displayName', 'originalName', 'article', 'transparentImage', 'price', 'totalStock'],
   },
   hooks: {
     ...auditChanges('products'),

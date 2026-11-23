@@ -1,7 +1,7 @@
 import type { Payload, Where } from 'payload'
 import type { Outfit, Product } from '@/payload-types'
 import { shopProduct } from '../_shop/data'
-import type { OutfitLook, OutfitProduct, Slot } from './model'
+import { slots, type OutfitLook, type OutfitPiece, type OutfitProduct, type Slot } from './model'
 
 export const slotKeywords: Record<Slot, readonly string[]> = {
   shoes: [
@@ -165,4 +165,40 @@ export async function publishedLooks(payload: Payload, limit: number, filter?: W
       ? [look]
       : []
   })
+}
+
+export function buildAutoReadyLooks(products: Product[]): OutfitLook[] {
+  const bySlot: Record<Slot, Product[]> = { top: [], bottom: [], shoes: [], accessories: [] }
+  for (const product of products) {
+    const slot = inferProductSlot(product)
+    if (slot) bySlot[slot].push(product)
+  }
+  const primary = bySlot.top.length ? bySlot.top : bySlot.bottom
+  if (!primary.length) return []
+  const count = Math.min(3, primary.length)
+  const looks: OutfitLook[] = []
+  for (let index = 0; index < count; index++) {
+    const pieces: OutfitPiece[] = []
+    for (const slotMeta of slots) {
+      const pool = bySlot[slotMeta.id]
+      if (!pool.length) continue
+      const item = pool[index % pool.length]
+      if (pieces.some((existing) => existing.product.id === item.id)) continue
+      pieces.push({
+        product: outfitProduct(item),
+        slot: slotMeta.id,
+        x: slotMeta.x,
+        y: slotMeta.y,
+        scale: 1,
+      })
+    }
+    if (pieces.length) {
+      looks.push({
+        id: 'auto-look-' + (index + 1),
+        title: 'Образ Soft Grunge #' + (index + 1),
+        pieces,
+      })
+    }
+  }
+  return looks
 }

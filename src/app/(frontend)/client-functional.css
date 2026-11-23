@@ -425,6 +425,11 @@
   color: var(--sg-muted);
   font-size: 0.86rem;
 }
+.sg-share-look .sg-share-look-title {
+  color: #f2f2f0;
+  margin-block: 4px;
+  font-weight: 650;
+}
 .sg-share-look-actions {
   display: flex;
   flex-wrap: wrap;

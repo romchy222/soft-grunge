@@ -2,8 +2,19 @@
 
 import { Copy, Send } from 'lucide-react'
 import { useState } from 'react'
+import { money } from '../_shop/model'
 
-export function ShareLook({ title, url }: { title: string; url: string }) {
+export function ShareLook({
+  title,
+  url,
+  count,
+  total,
+}: {
+  title: string
+  url: string
+  count: number
+  total: number
+}) {
   const [status, setStatus] = useState('')
   const telegram = new URL('https://t.me/share/url')
   telegram.search = new URLSearchParams({ url, text: title }).toString()
@@ -12,7 +23,10 @@ export function ShareLook({ title, url }: { title: string; url: string }) {
     <aside className="sg-panel sg-share-look" aria-labelledby="sg-share-look-heading">
       <div>
         <h2 id="sg-share-look-heading">Поделиться образом</h2>
-        <p>{title}</p>
+        <p className="sg-share-look-title">{title}</p>
+        <p>
+          Вещей: {count} · {money(total)}
+        </p>
       </div>
       <div className="sg-share-look-actions">
         <a className="sg-button sg-outline" href={telegram.href} target="_blank" rel="noreferrer">

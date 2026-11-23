@@ -78,7 +78,11 @@ test('builds, restores and adds a set to the cart on mobile', async ({ page }) =
     lookId = look.id
     await page.goto('/')
     const featured = page.getByRole('region', { name: 'Готовые образы' })
-    await expect(featured.getByRole('link', { name: /Тестовый образ магазина/ })).toBeVisible()
+    const card = featured.getByRole('link', { name: /Тестовый образ магазина/ })
+    await expect(card).toBeVisible()
+    await expect(card.getByText('Тестовый худи', { exact: true })).toBeVisible()
+    await expect(card.getByText('Тестовые брюки', { exact: true })).toBeVisible()
+    await expect(card.getByText(/3\s000 ₸/)).toBeVisible()
     await page.goto('/catalog/' + testProducts[0])
     const complete = page.getByRole('region', { name: 'Дополни образ' })
     await complete.getByRole('link', { name: /Тестовый образ магазина/ }).click()
@@ -86,6 +90,7 @@ test('builds, restores and adds a set to the cart on mobile', async ({ page }) =
     await expect(canvas.getByRole('button', { name: 'Тестовый худи' })).toBeVisible()
     await expect(canvas.getByRole('button', { name: 'Тестовые брюки' })).toBeVisible()
     const share = page.getByRole('complementary', { name: 'Поделиться образом' })
+    await expect(share.getByText(/Вещей: 2/)).toBeVisible()
     const telegramHref = await share.getByRole('link', { name: 'В Telegram' }).getAttribute('href')
     const shareURL = new URL(telegramHref!).searchParams.get('url')!
     expect(new URL(shareURL).searchParams.get('look')).toBe(String(look.id))
