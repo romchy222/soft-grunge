@@ -339,9 +339,19 @@
 .sg-info-topic:hover {
   scrollbar-color: #909090 transparent;
 }
-@supports not (scrollbar-width: thin) {
+@supports selector(::-webkit-scrollbar) {
+  .sg-info-topic,
+  .sg-info-topic:hover {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
   .sg-info-topic::-webkit-scrollbar {
-    width: 7px;
+    width: 9px;
+  }
+  .sg-info-topic::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
   }
   .sg-info-topic::-webkit-scrollbar-thumb {
     border: 1px solid #1a1a1a;
