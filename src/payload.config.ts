@@ -23,7 +23,6 @@ import { StoreContent } from './collections/StoreContent'
 import { Footer } from './Footer/config'
 import { Header } from './Header/config'
 import { plugins } from './plugins'
-import * as vercelBlobMediaMigration from './migrations/20261124_150000_vercel_blob_object_key'
 import { defaultLexical } from '@/fields/defaultLexical'
 import { getServerSideURL } from './utilities/getURL'
 import { staffJWT } from './lib/staff-auth'
@@ -105,14 +104,7 @@ export default buildConfig({
   editor: defaultLexical,
   db: postgresAdapter({
     migrationDir: path.resolve(dirname, 'migrations'),
-    // Run only this additive compatibility migration before Payload serves production requests.
-    prodMigrations: [
-      {
-        name: '20261124_150000_vercel_blob_object_key',
-        up: vercelBlobMediaMigration.up,
-        down: vercelBlobMediaMigration.down,
-      },
-    ],
+    push: false,
     pool: {
       connectionString: databaseConnectionString(),
     },
