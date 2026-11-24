@@ -84,7 +84,8 @@ export const requireStaff2FA: CollectionBeforeLoginHook = async ({ req, user }) 
         user.telegramId,
         'Soft Grunge · код для входа в админку: ' + code + '. Действует 5 минут.',
       )
-  } catch {
+  } catch (error) {
+    payload.logger.error({ err: error }, 'Staff 2FA Telegram delivery failed')
     await payload.db.pool.query('DELETE FROM phone_challenges WHERE phone_key=$1 AND digest=$2', [
       key,
       codeDigest,
