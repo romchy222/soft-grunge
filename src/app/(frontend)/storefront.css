@@ -2380,11 +2380,11 @@
 .sg-body button[aria-pressed='true'] > .lucide-heart {
   color: var(--sg-favorite-accent);
   fill: var(--sg-favorite-accent);
-  stroke: #ffe2e3;
+  stroke: currentColor;
   animation: sg-heart-highlight 400ms ease-out;
 }
 .sg-body .lucide-heart {
-  stroke-width: 2.65;
+  stroke-width: 1.65;
   transition:
     color 200ms ease,
     fill 200ms ease;
@@ -2448,14 +2448,14 @@
     a.sg-social,
     .sg-profile-screen .sg-panel
   ) {
-    --sg-hover-scale: 1.035;
+    --sg-hover-scale: 1.025;
     transition:
-      transform 240ms ease,
+      transform 300ms cubic-bezier(0.2, 0.7, 0.25, 1),
       box-shadow 220ms ease,
       border-color 180ms ease;
   }
   :is(.sg-category, .sg-home .sg-product-card) {
-    --sg-hover-scale: 1.05;
+    --sg-hover-scale: 1.035;
   }
   :is(
     .sg-product-card,
