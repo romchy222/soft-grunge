@@ -8,14 +8,17 @@
   overflow: hidden;
   border-radius: 1rem;
   border: 1px solid #666;
+  color: #292929;
+  isolation: isolate;
+}
+.sg-compose-canvas,
+.sg-look-photos {
   background:
     linear-gradient(rgb(255 255 255 / 10%) 1px, transparent 1px) center / 8% 8%,
     linear-gradient(90deg, rgb(255 255 255 / 10%) 1px, transparent 1px) center / 8% 8%,
     radial-gradient(ellipse at 48% 42%, #c2c2c2 0%, #a3a3a3 58%, #5c5c5c 100%),
     url('/soft-grunge/concrete.webp') center / cover;
   background-blend-mode: normal, normal, multiply, normal;
-  color: #292929;
-  isolation: isolate;
 }
 .sg-compose-canvas::before {
   content: '';
@@ -29,8 +32,8 @@
 .sg-canvas-placeholder {
   position: absolute;
   transform: translate(-50%, -50%);
-  width: 38%;
-  height: 27%;
+  width: 34%;
+  height: 23%;
   border: 1px dashed rgb(255 255 255 / 49%);
   border-radius: 12px;
   background: rgb(14 14 14 / 78%);
@@ -53,20 +56,6 @@
 .sg-canvas-placeholder:focus-visible {
   background: #242424;
   border-color: #f1f1f1;
-}
-.sg-canvas-placeholder[data-slot='bottom'] {
-  width: 36%;
-  height: 29%;
-}
-.sg-canvas-placeholder[data-slot='shoes'] {
-  width: 35%;
-  height: 20%;
-}
-.sg-canvas-placeholder[data-slot='accessories'] {
-  width: 31%;
-  height: 21%;
-  padding-inline: 6px;
-  text-align: center;
 }
 .sg-canvas-item {
   display: grid;
@@ -208,7 +197,7 @@
   border-radius: 10px;
   padding: 6px;
   gap: 4px;
-  background: url('/soft-grunge/concrete.webp'), #a6a6a6;
+  border: 1px solid #666;
 }
 .sg-look-photos > span {
   position: relative;
@@ -275,45 +264,78 @@
 .sg-bonus-history small {
   display: block;
 }
-.sg-info-banner {
-  display: grid;
-  align-items: center;
-  min-height: clamp(235px, 29vw, 340px);
-  margin-block: 16px;
-  padding: clamp(20px, 5vw, 64px);
-  overflow: hidden;
-  isolation: isolate;
-  position: relative;
-  border: 1px solid var(--sg-line);
-  border-radius: 16px;
-  background: #171717;
+.sg-info-grid {
+  --sg-info-gap: 14px;
+  gap: var(--sg-info-gap);
 }
-.sg-info-banner::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
+.sg-info-grid .sg-store-photo {
+  height: auto;
+  aspect-ratio: 16 / 10;
+  max-height: 335px;
+}
+.sg-info-grid .sg-info-copy {
+  align-self: stretch;
+  padding: clamp(18px, 4vw, 44px);
   background:
-    linear-gradient(90deg, #101010 8%, #101010e8 41%, #10101030 100%),
-    url('/soft-grunge/bg-industrial-desktop.webp') center / cover;
+    linear-gradient(115deg, #151515 15%, #151515b8),
+    url('/soft-grunge/bg-microcement.webp') center / cover;
 }
-.sg-info-banner h2 {
-  margin-block: 9px;
-  font-size: clamp(1.65rem, 4vw, 3rem);
-  line-height: 1.05;
-  text-transform: uppercase;
-}
-.sg-info-banner p:not(.sg-location) {
-  max-width: 36ch;
-  margin-bottom: 16px;
+.sg-info-grid .sg-info-copy p:not(.sg-location) {
+  max-width: 40ch;
   color: #d0d0d0;
-}
-.sg-info-banner .sg-button {
-  width: fit-content;
 }
 .sg-info-topics {
   display: grid;
-  gap: 8px;
+  gap: 10px 14px;
+  margin-top: 14px;
+  align-items: start;
+}
+.sg-info-topics > details[open] {
+  border-color: #666;
+}
+.sg-info-topics summary::after {
+  transition: transform 180ms ease;
+}
+@media (min-width: 768px) {
+  .sg-info-topics {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sg-info-topics details[open] .sg-info-answer {
+    animation: sg-info-reveal 220ms ease-out;
+  }
+  @keyframes sg-info-reveal {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+@supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+  @media (prefers-reduced-motion: no-preference) {
+    .sg-info-topics details::details-content {
+      interpolate-size: allow-keywords;
+      block-size: 0;
+      opacity: 0;
+      overflow: clip;
+      transition:
+        block-size 240ms ease,
+        opacity 200ms ease,
+        content-visibility 240ms allow-discrete;
+    }
+    .sg-info-topics details[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+    .sg-info-topics details[open] .sg-info-answer {
+      animation: none;
+    }
+  }
 }
 .sg-info-answer {
   display: grid;

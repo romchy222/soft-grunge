@@ -17,6 +17,7 @@ import {
   catalogHref,
   catalogSizes,
   catalogSorts,
+  toggleCatalogOption,
   type CatalogQuery,
 } from './catalog-model'
 import { money } from './model'
@@ -58,8 +59,8 @@ export function CatalogFilters({
     if (autoFocus) searchInput.current?.focus()
   }, [autoFocus])
   const activeCount = [
-    query.category,
-    query.size,
+    query.category.length,
+    query.size.length,
     query.stock !== 'in',
     query.min || query.max,
   ].filter(Boolean).length
@@ -103,8 +104,8 @@ export function CatalogFilters({
             onClick={() =>
               update({
                 ...query,
-                category: '',
-                size: '',
+                category: [],
+                size: [],
                 min: '',
                 max: '',
                 stock: 'in',
@@ -129,14 +130,16 @@ export function CatalogFilters({
             <label className="sg-filter-option" key={value}>
               <input
                 type="checkbox"
-                checked={draft.category === value}
-                onChange={(event) =>
+                checked={draft.category.includes(value)}
+                onChange={() => {
+                  const category = toggleCatalogOption(draft.category, value)
+                  const nextSizes = catalogSizes(category)
                   update({
                     ...draft,
-                    category: event.target.checked ? value : '',
-                    size: '',
+                    category,
+                    size: draft.size.filter((size) => nextSizes.includes(size)),
                   })
-                }
+                }}
               />
               {label}
             </label>
@@ -150,15 +153,15 @@ export function CatalogFilters({
                   type="button"
                   key={size}
                   className="sg-size"
-                  aria-pressed={draft.size === size}
-                  onClick={() => update({ ...draft, size: draft.size === size ? '' : size })}
+                  aria-pressed={draft.size.includes(size)}
+                  onClick={() => update({ ...draft, size: toggleCatalogOption(draft.size, size) })}
                 >
                   {size}
                 </button>
               ))}
             </div>
           ) : (
-            <small>Выберите категорию одежды или обуви</small>
+            <small>Для выбранных категорий нет фильтра по размеру</small>
           )}
         </FilterSection>
         <FilterSection title="Цена">
@@ -229,31 +232,31 @@ export function CatalogFilters({
 
   return (
     <div className="sg-catalog-tools">
-      <form
-        className="sg-search"
-        role="search"
-        onSubmit={(event) => {
-          const value = new FormData(event.currentTarget).get('q')
-          navigate({ ...query, q: String(value ?? '').trim() }, event)
-        }}
-      >
-        <button className="sg-icon" aria-label="Найти товары">
-          <Search size={18} />
-        </button>
-        <input
-          key={query.q}
-          ref={searchInput}
-          id="sg-catalog-search"
-          name="q"
-          type="search"
-          aria-label="Поиск товаров"
-          placeholder="Поиск товаров…"
-          defaultValue={query.q}
-          maxLength={100}
-        />
-      </form>
       <p className="sg-catalog-total">Найдено товаров: {total}</p>
       <div className="sg-catalog-toolbar">
+        <form
+          className="sg-search"
+          role="search"
+          onSubmit={(event) => {
+            const value = new FormData(event.currentTarget).get('q')
+            navigate({ ...query, q: String(value ?? '').trim() }, event)
+          }}
+        >
+          <button className="sg-icon" aria-label="Найти товары">
+            <Search size={18} />
+          </button>
+          <input
+            key={query.q}
+            ref={searchInput}
+            id="sg-catalog-search"
+            name="q"
+            type="search"
+            aria-label="Поиск товаров"
+            placeholder="Поиск товаров…"
+            defaultValue={query.q}
+            maxLength={100}
+          />
+        </form>
         <button
           className="sg-button sg-outline sg-filter-trigger"
           type="button"

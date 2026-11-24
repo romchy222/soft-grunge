@@ -26,8 +26,8 @@ export const catalogSorts = [
 
 export type CatalogQuery = {
   new?: '1'
-  category: string
-  size: string
+  category: string[]
+  size: string[]
   stock: (typeof catalogAvailability)[number]['value']
   sort: (typeof catalogSorts)[number]['value']
   view: 'grid' | 'list'
@@ -36,7 +36,18 @@ export type CatalogQuery = {
   q: string
 }
 
-export function catalogSizes(category: string) {
+export function catalogSizes(categories: string[]) {
+  if (!categories.length) return [...clothingSizes, ...shoeSizes]
+  return [...new Set(categories.flatMap(sizesForCategory))]
+}
+
+export function toggleCatalogOption(selected: string[], value: string) {
+  return selected.includes(value)
+    ? selected.filter((option) => option !== value)
+    : [...selected, value]
+}
+
+function sizesForCategory(category: string) {
   const group = category.startsWith(catalogGroupPrefix)
     ? category.slice(catalogGroupPrefix.length)
     : ''
@@ -75,7 +86,9 @@ export function catalogGroupMatches(group: string, category: string) {
 export function catalogHref(query: CatalogQuery & { page?: number }) {
   const params = new URLSearchParams()
   for (const [key, value] of Object.entries(query)) {
-    if (value && !['stock:in', 'sort:latest', 'view:grid'].includes(key + ':' + value)) {
+    if (Array.isArray(value)) {
+      for (const option of value) params.append(key, option)
+    } else if (value && !['stock:in', 'sort:latest', 'view:grid'].includes(key + ':' + value)) {
       params.set(key, String(value))
     }
   }

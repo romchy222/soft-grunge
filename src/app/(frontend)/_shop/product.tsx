@@ -264,9 +264,11 @@ function SizeChartContent({ product }: { product: ShopProduct }) {
 function SizePicker({
   product,
   onOpenSizeGuide,
+  sizeGuideOpen = false,
 }: {
   product: ShopProduct
   onOpenSizeGuide?: () => void
+  sizeGuideOpen?: boolean
 }) {
   const [selected, setSelected] = useState<string>()
   const request = useRef<HTMLDialogElement>(null)
@@ -286,7 +288,13 @@ function SizePicker({
           <div className="sg-picker-head">
             <h2>Размер</h2>
             {onOpenSizeGuide && (
-              <button type="button" className="sg-size-guide-trigger" onClick={onOpenSizeGuide}>
+              <button
+                type="button"
+                className="sg-size-guide-trigger"
+                aria-expanded={sizeGuideOpen}
+                aria-controls="sg-product-size-guide"
+                onClick={onOpenSizeGuide}
+              >
                 <Ruler size={15} /> Размерная сетка
               </button>
             )}
@@ -372,11 +380,12 @@ export function ProductDetail({ product }: { product: ShopProduct }) {
   const changePhoto = (step: number) =>
     setIndex((current) => (current + step + photoCount) % photoCount)
   const sizeGuideRef = useRef<HTMLDetailsElement>(null)
+  const [sizeGuideOpen, setSizeGuideOpen] = useState(false)
   const openSizeGuide = () => {
     const el = sizeGuideRef.current
     if (!el) return
-    el.open = true
-    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    el.open = !el.open
+    setSizeGuideOpen(el.open)
   }
   return (
     <section className="sg-shell sg-screen sg-product-screen">
@@ -434,7 +443,20 @@ export function ProductDetail({ product }: { product: ShopProduct }) {
             <p className="sg-detail-article">Артикул: {product.article}</p>
           )}
           <Price product={product} />
-          <SizePicker product={product} onOpenSizeGuide={openSizeGuide} />
+          <SizePicker
+            product={product}
+            onOpenSizeGuide={openSizeGuide}
+            sizeGuideOpen={sizeGuideOpen}
+          />
+          <details
+            className="sg-panel sg-accordion"
+            id="sg-product-size-guide"
+            ref={sizeGuideRef}
+            onToggle={(event) => setSizeGuideOpen(event.currentTarget.open)}
+          >
+            <summary>Размерная сетка</summary>
+            <SizeChartContent product={product} />
+          </details>
           <Favorite product={product} full />
           <details className="sg-panel sg-accordion" open={Boolean(product.description?.trim())}>
             <summary>Описание</summary>
@@ -451,10 +473,6 @@ export function ProductDetail({ product }: { product: ShopProduct }) {
                 ? product.materials
                 : 'Точный состав ткани, плотность материала и рекомендации по уходу указаны на бирке изделия — при необходимости менеджер отправит фото бирки в Telegram.'}
             </p>
-          </details>
-          <details className="sg-panel sg-accordion" ref={sizeGuideRef}>
-            <summary>Размерная сетка</summary>
-            <SizeChartContent product={product} />
           </details>
         </div>
       </div>

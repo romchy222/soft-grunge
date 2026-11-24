@@ -26,7 +26,6 @@ const mainMenu = [
   { path: '/', label: 'Главная' },
   { path: '/catalog', label: 'Весь каталог' },
   ...shopSections,
-  { path: '/favorites', label: 'Избранное' },
   { path: '/profile', label: 'Профиль' },
   { path: '/orders', label: 'Мои заказы' },
   { path: '/info/faq', label: 'FAQ' },

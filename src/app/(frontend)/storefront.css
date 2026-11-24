@@ -1142,6 +1142,12 @@
   justify-content: space-between;
   gap: 10px;
 }
+.sg-size-guide-trigger[aria-expanded='true'] {
+  color: #171717;
+  background: #eee;
+  border-radius: 6px;
+  padding-inline: 8px;
+}
 .sg-size-guide-trigger {
   display: inline-flex;
   align-items: center;

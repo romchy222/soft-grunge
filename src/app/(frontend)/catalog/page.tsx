@@ -14,6 +14,7 @@ import {
   catalogHref,
   catalogSizes,
   catalogSorts,
+  toggleCatalogOption,
   type CatalogQuery,
 } from '../_shop/catalog-model'
 import { ProductCard } from '../_shop/product'
@@ -63,9 +64,12 @@ function fallbackCategoryFilter(category: string): Where {
 export default async function Catalog({
   searchParams,
 }: {
-  searchParams: Promise<Record<string, string | undefined>>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  const params = await searchParams
+  const raw = await searchParams
+  const params = Object.fromEntries(
+    Object.entries(raw).map(([key, value]) => [key, [value].flat()[0]]),
+  )
   const onlyNew = params.new === '1'
   const payload = await shopPayload()
   const { values } = await payload.findDistinct({
@@ -83,14 +87,27 @@ export default async function Catalog({
     ...ungroupedTypes.filter(({ label }) => !groups.includes(label)),
     ...groups.map((label) => ({ value: catalogGroupPrefix + label, label })),
   ]
-  const category =
-    [...categoryOptions, ...categories].find(({ value }) => value === params.category)?.value || ''
+  const supportedCategories = new Set([...categoryOptions, ...categories].map(({ value }) => value))
+  const category = [
+    ...new Set(
+      [raw.category]
+        .flat()
+        .filter((value): value is string => Boolean(value && supportedCategories.has(value))),
+    ),
+  ]
   const validSizes = catalogSizes(category)
+  const size = [
+    ...new Set(
+      [raw.size]
+        .flat()
+        .filter((value): value is string => Boolean(value && validSizes.includes(value))),
+    ),
+  ]
   const sort = catalogSorts.find(({ value }) => value === params.sort) ?? catalogSorts[0]
   const query: CatalogQuery = {
     new: onlyNew ? '1' : undefined,
     category,
-    size: validSizes.includes(params.size || '') ? params.size! : '',
+    size,
     stock: catalogAvailability.find(({ value }) => value === params.stock)?.value || 'in',
     sort: sort.value,
     view: params.view === 'list' || params.view === 'compact' ? 'list' : 'grid',
@@ -104,33 +121,37 @@ export default async function Catalog({
   const filters: Where[] = []
   if (onlyNew) filters.push({ isNew: { equals: true } })
   if (query.stock === 'in') filters.push({ totalStock: { greater_than: 0 } })
-  if (query.stock === 'out' && !query.size) filters.push({ totalStock: { less_than_equal: 0 } })
-  if (query.category.startsWith(catalogGroupPrefix)) {
-    filters.push({ moyskladGroup: { equals: query.category.slice(catalogGroupPrefix.length) } })
-  } else if (query.category) {
-    const matching = groups.filter((group) => catalogGroupMatches(group, query.category))
-    const fallback = fallbackCategoryFilter(query.category)
-    if (
-      ['outerwear', 'hoodies', 'bottom', 'shoes', 'accessories'].includes(query.category) &&
-      groups.length
-    ) {
-      filters.push({
-        or: [
-          { and: [{ moyskladGroup: { exists: false } }, fallback] },
-          ...(matching.length ? [{ moyskladGroup: { in: matching } }] : []),
-        ],
-      })
-    } else {
-      filters.push(fallback)
-    }
+  if (query.stock === 'out' && !query.size.length)
+    filters.push({ totalStock: { less_than_equal: 0 } })
+  if (query.category.length) {
+    const categoryFilters = query.category.map((category): Where => {
+      if (category.startsWith(catalogGroupPrefix)) {
+        return { moyskladGroup: { equals: category.slice(catalogGroupPrefix.length) } }
+      }
+      const matching = groups.filter((group) => catalogGroupMatches(group, category))
+      const fallback = fallbackCategoryFilter(category)
+      if (
+        ['outerwear', 'hoodies', 'bottom', 'shoes', 'accessories'].includes(category) &&
+        groups.length
+      ) {
+        return {
+          or: [
+            { and: [{ moyskladGroup: { exists: false } }, fallback] },
+            ...(matching.length ? [{ moyskladGroup: { in: matching } }] : []),
+          ],
+        }
+      }
+      return fallback
+    })
+    filters.push({ or: categoryFilters })
   }
-  if (query.size) {
+  if (query.size.length) {
     const sql =
       query.stock === 'in'
-        ? 'SELECT DISTINCT _parent_id AS id FROM products_sizes WHERE size_name = $1 AND stock > 0'
+        ? 'SELECT DISTINCT _parent_id AS id FROM products_sizes WHERE size_name = ANY($1::text[]) AND stock > 0'
         : query.stock === 'out'
-          ? 'SELECT DISTINCT _parent_id AS id FROM products_sizes WHERE size_name = $1 AND stock <= 0'
-          : 'SELECT DISTINCT _parent_id AS id FROM products_sizes WHERE size_name = $1'
+          ? 'SELECT DISTINCT _parent_id AS id FROM products_sizes WHERE size_name = ANY($1::text[]) AND stock <= 0'
+          : 'SELECT DISTINCT _parent_id AS id FROM products_sizes WHERE size_name = ANY($1::text[])'
     const sizeRows = await payload.db.pool.query<{ id: number }>(sql, [query.size])
     const sizeProductIds = sizeRows.rows.map((row) => row.id)
     filters.push({ id: { in: sizeProductIds.length ? sizeProductIds : [-1] } })
@@ -198,23 +219,29 @@ export default async function Catalog({
         ))}
       </nav>
       <nav className="sg-catalog-categories" aria-label="Категории товаров">
-        {catalogCategories.map(({ value, label, image }) => (
-          <Link
-            key={value}
-            className="sg-category"
-            aria-current={category === value ? 'true' : undefined}
-            href={href({ category: category === value ? '' : value, size: '' })}
-          >
-            <Image
-              src={image}
-              alt=""
-              width={360}
-              height={360}
-              sizes="(max-width: 1023px) 20vw, 65px"
-            />
-            <span>{label}</span>
-          </Link>
-        ))}
+        {catalogCategories.map(({ value, label, image }) => {
+          const next = toggleCatalogOption(category, value)
+          return (
+            <Link
+              key={value}
+              className="sg-category"
+              aria-current={category.includes(value) ? 'true' : undefined}
+              href={href({
+                category: next,
+                size: size.filter((option) => catalogSizes(next).includes(option)),
+              })}
+            >
+              <Image
+                src={image}
+                alt=""
+                width={360}
+                height={360}
+                sizes="(max-width: 1023px) 20vw, 65px"
+              />
+              <span>{label}</span>
+            </Link>
+          )
+        })}
       </nav>
       <CatalogFilters
         query={query}
@@ -244,8 +271,8 @@ export default async function Catalog({
           type={
             onlyNew &&
             !query.q &&
-            !query.category &&
-            !query.size &&
+            !query.category.length &&
+            !query.size.length &&
             !query.min &&
             !query.max &&
             query.stock !== 'out' &&

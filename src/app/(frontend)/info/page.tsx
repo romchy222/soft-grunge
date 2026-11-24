@@ -26,20 +26,12 @@ export default async function InfoPage() {
           </p>
           <h2>Soft Grunge</h2>
           <p>Мультибрендовый магазин одежды, обуви и аксессуаров в Семее.</p>
-        </div>
-      </div>
-      <section className="sg-info-banner">
-        <div>
-          <p className="sg-location">
-            <MapPin size={17} /> Soft Grunge · Семей
-          </p>
-          <h2>Увидимся в магазине</h2>
-          <p>Уточни у команды адрес, время работы и наличие нужного размера перед визитом.</p>
+          <p>По вопросам наличия, адреса и графика работы напиши команде магазина.</p>
           <Link className="sg-button sg-outline" href="/socials">
-            Связаться с магазином <ArrowRight size={17} />
+            Контакты и соцсети <ArrowRight size={17} />
           </Link>
         </div>
-      </section>
+      </div>
       <section className="sg-info-topics" aria-label="Информация для покупателей">
         {Object.entries(topics).map(([slug, topic]) => (
           <details className="sg-panel sg-accordion" key={slug}>
