@@ -60,7 +60,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                     <nav aria-label="Информация о магазине">
                       <h2>Soft Grunge</h2>
                       <Link href="/info">О магазине</Link>
-                      <Link href="/socials">Соцсети</Link>
+                      <Link href="/info#contacts">Соцсети</Link>
                       <Link href="/info/privacy">Конфиденциальность</Link>
                     </nav>
                   </div>

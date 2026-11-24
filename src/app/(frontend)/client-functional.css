@@ -286,62 +286,79 @@
 }
 .sg-info-topics {
   display: grid;
-  gap: 10px 14px;
+  gap: 14px;
   margin-top: 14px;
-  align-items: start;
 }
-.sg-info-topics > details[open] {
-  border-color: #666;
+.sg-info-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  align-content: start;
 }
-.sg-info-topics summary::after {
-  transition: transform 180ms ease;
+.sg-info-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 52px;
+  padding: 10px 12px;
+  text-align: left;
+  font-weight: 650;
+}
+.sg-info-option svg {
+  flex: none;
+}
+.sg-info-option[aria-pressed='true'] {
+  background: #e5e5e5;
+  border-color: #e5e5e5;
+  color: #171717;
+}
+.sg-info-topic {
+  block-size: 280px;
+  padding: clamp(15px, 3vw, 26px);
+  overflow-y: auto;
+}
+.sg-info-answer {
+  display: grid;
+  gap: 14px;
+}
+.sg-info-answer h2,
+.sg-info-contacts h2 {
+  font-size: clamp(1.1rem, 3vw, 1.5rem);
+  font-weight: 800;
+}
+.sg-info-contacts {
+  margin-top: 22px;
+  scroll-margin-top: 85px;
+}
+.sg-info-contacts h2 {
+  margin-bottom: 12px;
 }
 @media (min-width: 768px) {
   .sg-info-topics {
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   }
+  .sg-info-contacts .sg-socials {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .sg-info-topics details[open] .sg-info-answer {
-    animation: sg-info-reveal 220ms ease-out;
+  #main:has(.sg-info-contacts) {
+    scroll-behavior: smooth;
+  }
+  .sg-info-answer {
+    animation: sg-info-reveal 260ms ease-out;
   }
   @keyframes sg-info-reveal {
     from {
       opacity: 0;
-      transform: translateY(-6px);
+      transform: translateY(7px);
     }
     to {
       opacity: 1;
       transform: translateY(0);
     }
   }
-}
-@supports (interpolate-size: allow-keywords) and selector(details::details-content) {
-  @media (prefers-reduced-motion: no-preference) {
-    .sg-info-topics details::details-content {
-      interpolate-size: allow-keywords;
-      block-size: 0;
-      opacity: 0;
-      overflow: clip;
-      transition:
-        block-size 240ms ease,
-        opacity 200ms ease,
-        content-visibility 240ms allow-discrete;
-    }
-    .sg-info-topics details[open]::details-content {
-      block-size: auto;
-      opacity: 1;
-    }
-    .sg-info-topics details[open] .sg-info-answer {
-      animation: none;
-    }
-  }
-}
-.sg-info-answer {
-  display: grid;
-  gap: 14px;
-  padding-block: 14px 4px;
-  border-top: 1px solid var(--sg-line);
 }
 .sg-info-answer h3 {
   margin-bottom: 4px;

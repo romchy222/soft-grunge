@@ -1,7 +1,8 @@
 import { ArrowRight, MapPin } from 'lucide-react'
 import Image from 'next/image'
-import Link from 'next/link'
 import { Screen } from '../_shop/ui'
+import { StoreContacts } from './contacts'
+import { InfoTopics } from './topics'
 import { readStoreContent } from './store-content'
 
 export const metadata = { title: 'О магазине' }
@@ -27,48 +28,51 @@ export default async function InfoPage() {
           <h2>Soft Grunge</h2>
           <p>Мультибрендовый магазин одежды, обуви и аксессуаров в Семее.</p>
           <p>По вопросам наличия, адреса и графика работы напиши команде магазина.</p>
-          <Link className="sg-button sg-outline" href="/socials">
+          <a className="sg-button sg-outline" href="#contacts">
             Контакты и соцсети <ArrowRight size={17} />
-          </Link>
+          </a>
         </div>
       </div>
-      <section className="sg-info-topics" aria-label="Информация для покупателей">
-        {Object.entries(topics).map(([slug, topic]) => (
-          <details className="sg-panel sg-accordion" key={slug}>
-            <summary>{topic.title}</summary>
-            <div className="sg-info-answer">
-              {topic.draft && (
-                <p className="sg-policy-note">
-                  Тестовая редакция. Перед публикацией для покупателей необходимо заполнить
-                  реквизиты оператора и подтвердить условия обработки данных.
-                </p>
-              )}
-              {topic.sections.map(({ title, body }) => (
-                <section key={title}>
-                  <h3>{title}</h3>
-                  <p>{body}</p>
-                </section>
-              ))}
-              {topic.source && (
-                <a className="sg-text-link" href={topic.source.url}>
-                  {topic.source.name}
-                </a>
-              )}
-            </div>
-          </details>
-        ))}
-        <details className="sg-panel sg-accordion" id="faq">
-          <summary>Частые вопросы</summary>
-          <div className="sg-info-answer">
-            {faq.map(({ title, text }) => (
+      <InfoTopics
+        items={[
+          ...Object.entries(topics).map(([slug, topic]) => ({
+            id: slug,
+            title: topic.title,
+            content: (
+              <>
+                {topic.draft && (
+                  <p className="sg-policy-note">
+                    Тестовая редакция. Перед публикацией для покупателей необходимо заполнить
+                    реквизиты оператора и подтвердить условия обработки данных.
+                  </p>
+                )}
+                {topic.sections.map(({ title, body }) => (
+                  <section key={title}>
+                    <h3>{title}</h3>
+                    <p>{body}</p>
+                  </section>
+                ))}
+                {topic.source && (
+                  <a className="sg-text-link" href={topic.source.url}>
+                    {topic.source.name}
+                  </a>
+                )}
+              </>
+            ),
+          })),
+          {
+            id: 'faq',
+            title: 'Частые вопросы',
+            content: faq.map(({ title, text }) => (
               <section key={title}>
                 <h3>{title}</h3>
                 <p>{text}</p>
               </section>
-            ))}
-          </div>
-        </details>
-      </section>
+            )),
+          },
+        ]}
+      />
+      <StoreContacts />
     </Screen>
   )
 }

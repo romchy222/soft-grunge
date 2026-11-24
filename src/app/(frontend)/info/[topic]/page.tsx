@@ -41,7 +41,7 @@ export default async function TopicPage({ params }: { params: Promise<{ topic: s
             {content.source.name}
           </a>
         )}
-        <Link href="/socials" className="sg-button sg-outline">
+        <Link href="/info#contacts" className="sg-button sg-outline">
           Связаться с магазином
         </Link>
       </div>

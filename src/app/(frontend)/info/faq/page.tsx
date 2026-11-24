@@ -20,7 +20,7 @@ export default async function FAQPage() {
             </Link>
           </details>
         ))}
-        <Link className="sg-button sg-outline" href="/socials">
+        <Link className="sg-button sg-outline" href="/info#contacts">
           Связаться с магазином
         </Link>
       </div>

@@ -1,9 +1,9 @@
 'use client'
 
-import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
+import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 type HeroSlide = {
   eyebrow: string
@@ -53,26 +53,53 @@ const slides: HeroSlide[] = [
 
 export function HomeHero() {
   const [active, setActive] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const [hovered, setHovered] = useState(false)
+  const [focused, setFocused] = useState(false)
+
+  useEffect(() => {
+    if (paused || hovered || focused) return
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const timer = window.setInterval(() => {
+      if (!document.hidden && !reducedMotion.matches) {
+        setActive((index) => (index + 1) % slides.length)
+      }
+    }, 10_000)
+    return () => window.clearInterval(timer)
+  }, [active, paused, hovered, focused])
   const slide = slides[active] ?? slides[0]
   const step = (delta: number) => {
     setActive((prev) => (prev + delta + slides.length) % slides.length)
   }
 
   return (
-    <section className="sg-hero-editorial" aria-label="Коллекции Soft Grunge">
-      <div className="sg-hero-media">
-        <picture key={slide.image}>
-          {slide.mobileImage && <source media="(max-width: 767px)" srcSet={slide.mobileImage} />}
-          <Image
-            src={slide.image}
-            alt={slide.titleTop + ' ' + slide.titleBottom}
-            fill
-            loading="eager"
-            fetchPriority={active === 0 ? 'high' : 'auto'}
-            unoptimized
-            style={{ objectPosition: slide.imagePosition || 'center' }}
-          />
-        </picture>
+    <section
+      className="sg-hero-editorial"
+      aria-label="Коллекции Soft Grunge"
+      onPointerEnter={(event) => {
+        if (event.pointerType === 'mouse') setHovered(true)
+      }}
+      onPointerLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false)
+      }}
+    >
+      <div className="sg-hero-media" aria-hidden>
+        {slides.map((item, index) => (
+          <picture key={item.image} data-active={active === index}>
+            {item.mobileImage && <source media="(max-width: 767px)" srcSet={item.mobileImage} />}
+            <Image
+              src={item.image}
+              alt=""
+              fill
+              loading={index === 0 ? 'eager' : 'lazy'}
+              fetchPriority={index === 0 ? 'high' : 'low'}
+              unoptimized
+              style={{ objectPosition: item.imagePosition || 'center' }}
+            />
+          </picture>
+        ))}
         <div className="sg-hero-editorial-shade" />
       </div>
 
@@ -86,7 +113,7 @@ export function HomeHero() {
       </button>
 
       <div className="sg-shell sg-hero-editorial-inner">
-        <div className="sg-hero-editorial-copy">
+        <div className="sg-hero-editorial-copy" key={slide.image}>
           <span className="sg-hero-editorial-eyebrow">{slide.eyebrow}</span>
           <h1 className="sg-hero-editorial-title">
             <span>{slide.titleTop}</span>
@@ -108,18 +135,28 @@ export function HomeHero() {
         <ChevronRight size={24} strokeWidth={1.5} />
       </button>
 
-      <div className="sg-hero-dots" role="tablist" aria-label="Выбор слайда">
-        {slides.map((item, idx) => (
-          <button
-            key={item.titleTop}
-            type="button"
-            role="tab"
-            aria-selected={idx === active}
-            aria-label={'Слайд ' + (idx + 1)}
-            className="sg-hero-dot"
-            onClick={() => setActive(idx)}
-          />
-        ))}
+      <div className="sg-hero-dots">
+        <div className="sg-hero-pagination" role="tablist" aria-label="Выбор слайда">
+          {slides.map((item, idx) => (
+            <button
+              key={item.titleTop}
+              type="button"
+              role="tab"
+              aria-selected={idx === active}
+              aria-label={'Слайд ' + (idx + 1)}
+              className="sg-hero-dot"
+              onClick={() => setActive(idx)}
+            />
+          ))}
+        </div>
+        <button
+          type="button"
+          className="sg-hero-pause"
+          aria-label={paused ? 'Возобновить смену слайдов' : 'Остановить смену слайдов'}
+          onClick={() => setPaused((value) => !value)}
+        >
+          {paused ? <Play size={15} aria-hidden /> : <Pause size={15} aria-hidden />}
+        </button>
       </div>
     </section>
   )

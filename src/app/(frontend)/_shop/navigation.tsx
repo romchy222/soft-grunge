@@ -29,7 +29,7 @@ const mainMenu = [
   { path: '/profile', label: 'Профиль' },
   { path: '/orders', label: 'Мои заказы' },
   { path: '/info/faq', label: 'FAQ' },
-  { path: '/socials', label: 'Соцсети' },
+  { path: '/info#contacts', label: 'Соцсети' },
 ]
 
 export function ShopNavigation() {
@@ -85,7 +85,12 @@ export function ShopNavigation() {
             >
               <Search />
             </Link>
-            <Link className="sg-icon" href="/favorites" aria-label="Избранное">
+            <Link
+              className="sg-icon"
+              href="/favorites"
+              aria-label="Избранное"
+              data-favorite-active={state.favorites.length > 0}
+            >
               <Heart />
             </Link>
             <Link className="sg-icon sg-desktop-action" href="/profile" aria-label="Профиль">
