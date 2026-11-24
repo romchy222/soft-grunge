@@ -62,9 +62,6 @@ async function HomeProductSections() {
               <div>
                 <h2 id="sg-home-available-heading">В наличии</h2>
               </div>
-              <Link className="sg-text-link sg-home-more" href="/catalog">
-                Весь каталог <ArrowRight size={15} />
-              </Link>
             </div>
             <div className="sg-product-grid">
               {available.map((item) => (
@@ -87,9 +84,6 @@ async function HomeLooks() {
       <section className="sg-home-section" aria-labelledby="sg-ready-looks">
         <div className="sg-home-section-head">
           <h2 id="sg-ready-looks">Готовые образы</h2>
-          <Link href="/compose" className="sg-text-link">
-            Конструктор <ArrowRight size={16} aria-hidden />
-          </Link>
         </div>
         <div className="sg-editorial-look-grid">
           {looks.slice(0, 3).map((look) => (
@@ -169,7 +163,7 @@ export default function Home() {
             </div>
           </div>
           <div className="sg-home-editorial-grid">
-            <Link href="/compose" className="sg-panel sg-home-studio">
+            <Link id="home-compose" href="/compose" className="sg-panel sg-home-studio">
               <div className="sg-home-studio-copy">
                 <h3>Собери свой образ</h3>
                 <p>
@@ -195,6 +189,7 @@ export default function Home() {
             </Link>
 
             <Link
+              id="home-cashback"
               href="/profile#cashback"
               className="sg-panel sg-home-editorial-card sg-home-cashback"
             >

@@ -7,22 +7,35 @@
   position: relative;
   overflow: hidden;
   border-radius: 1rem;
-  border: 1px solid #c1c1c1;
+  border: 1px solid #666;
   background:
-    url('/soft-grunge/concrete.webp'),
-    radial-gradient(ellipse at 43% 37%, #b5b5b5 5%, #a6a6a6 76%, #989898);
+    linear-gradient(rgb(255 255 255 / 10%) 1px, transparent 1px) center / 8% 8%,
+    linear-gradient(90deg, rgb(255 255 255 / 10%) 1px, transparent 1px) center / 8% 8%,
+    radial-gradient(ellipse at 48% 42%, #c2c2c2 0%, #a3a3a3 58%, #5c5c5c 100%),
+    url('/soft-grunge/concrete.webp') center / cover;
+  background-blend-mode: normal, normal, multiply, normal;
   color: #292929;
   isolation: isolate;
+}
+.sg-compose-canvas::before {
+  content: '';
+  position: absolute;
+  inset: 3%;
+  border: 1px solid rgb(255 255 255 / 36%);
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 16%);
+  pointer-events: none;
 }
 .sg-canvas-placeholder {
   position: absolute;
   transform: translate(-50%, -50%);
   width: 38%;
   height: 27%;
-  border: 1.5px dashed #4a4a4a;
-  border-radius: 14px;
-  background: rgb(13 13 13 / 10%);
-  color: #1c1c1c;
+  border: 1px dashed rgb(255 255 255 / 49%);
+  border-radius: 12px;
+  background: rgb(14 14 14 / 78%);
+  color: #f1f1f1;
+  box-shadow: 0 7px 18px rgb(0 0 0 / 18%);
   display: grid;
   justify-items: center;
   align-content: center;
@@ -38,8 +51,8 @@
 }
 .sg-canvas-placeholder:hover,
 .sg-canvas-placeholder:focus-visible {
-  background: rgb(13 13 13 / 18%);
-  border-color: #111;
+  background: #242424;
+  border-color: #f1f1f1;
 }
 .sg-canvas-placeholder[data-slot='bottom'] {
   width: 36%;
@@ -262,21 +275,60 @@
 .sg-bonus-history small {
   display: block;
 }
+.sg-info-banner {
+  display: grid;
+  align-items: center;
+  min-height: clamp(235px, 29vw, 340px);
+  margin-block: 16px;
+  padding: clamp(20px, 5vw, 64px);
+  overflow: hidden;
+  isolation: isolate;
+  position: relative;
+  border: 1px solid var(--sg-line);
+  border-radius: 16px;
+  background: #171717;
+}
+.sg-info-banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #101010 8%, #101010e8 41%, #10101030 100%),
+    url('/soft-grunge/bg-industrial-desktop.webp') center / cover;
+}
+.sg-info-banner h2 {
+  margin-block: 9px;
+  font-size: clamp(1.65rem, 4vw, 3rem);
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+.sg-info-banner p:not(.sg-location) {
+  max-width: 36ch;
+  margin-bottom: 16px;
+  color: #d0d0d0;
+}
+.sg-info-banner .sg-button {
+  width: fit-content;
+}
 .sg-info-topics {
   display: grid;
   gap: 8px;
-  margin-top: 16px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-.sg-info-topics a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 11px;
+.sg-info-answer {
+  display: grid;
+  gap: 14px;
+  padding-block: 14px 4px;
+  border-top: 1px solid var(--sg-line);
 }
-.sg-info-topics svg {
-  flex-shrink: 0;
+.sg-info-answer h3 {
+  margin-bottom: 4px;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.sg-info-answer p {
+  max-width: 76ch;
+  line-height: 1.5;
 }
 .sg-policy-note {
   padding: 14px;

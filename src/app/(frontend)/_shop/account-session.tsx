@@ -1,5 +1,6 @@
 'use client'
 
+import { Send } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState, type FormEvent } from 'react'
@@ -75,6 +76,17 @@ export function AccountSession({ signedIn }: { signedIn: boolean }) {
         )
       }
     >
+      <div className="sg-login-method">
+        <Send size={21} aria-hidden />
+        <div>
+          <strong>Telegram</strong>
+          <p>
+            {sent
+              ? 'Подтверди номер кодом из бота.'
+              : 'Подтверди номер, чтобы войти или создать профиль.'}
+          </p>
+        </div>
+      </div>
       <label className="sg-field">
         Номер телефона
         <input
@@ -123,7 +135,7 @@ export function AccountSession({ signedIn }: { signedIn: boolean }) {
       )}
       {message && <p role="status">{message}</p>}
       <button className="sg-button" disabled={pending}>
-        {pending ? 'Подожди…' : sent ? 'Войти' : 'Войти через Telegram'}
+        {pending ? 'Подожди…' : sent ? 'Войти' : 'Получить код в Telegram'}
       </button>
       {sent && (
         <div className="sg-account-links">

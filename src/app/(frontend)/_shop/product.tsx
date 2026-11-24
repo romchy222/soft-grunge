@@ -16,6 +16,7 @@ import { money, productURL, type ShopProduct } from './model'
 import { useShop } from './state'
 import { EmptyState } from './ui'
 import { OrderForm } from './order-form'
+import { ShopDialog } from './shop-dialog'
 
 function Photo({
   photo,
@@ -124,7 +125,7 @@ export function ProductCard({
           >
             Выбрать размер
           </button>
-          <dialog className="sg-dialog" ref={modal} aria-labelledby={modalTitle}>
+          <ShopDialog className="sg-dialog" ref={modal} aria-labelledby={modalTitle}>
             <div className="sg-dialog-inner">
               <div className="sg-row">
                 <h2 id={modalTitle}>{product.title}</h2>
@@ -139,7 +140,7 @@ export function ProductCard({
               </div>
               <SizePicker product={product} />
             </div>
-          </dialog>
+          </ShopDialog>
         </>
       )}
     </article>
@@ -340,7 +341,7 @@ function SizePicker({
         )}
       </div>
       {size && size.stock <= 0 && (
-        <dialog className="sg-dialog" ref={request} aria-labelledby={requestTitle}>
+        <ShopDialog className="sg-dialog" ref={request} aria-labelledby={requestTitle}>
           <div className="sg-dialog-inner">
             <div className="sg-row">
               <h2 id={requestTitle}>Запросить размер {size.label}</h2>
@@ -359,7 +360,7 @@ function SizePicker({
               preorder
             />
           </div>
-        </dialog>
+        </ShopDialog>
       )}
     </div>
   )

@@ -64,22 +64,25 @@ export function ShopNavigation() {
               </Link>
             ))}
           </nav>
-          <form className="sg-search sg-header-search" action="/catalog" role="search">
-            <button className="sg-icon" aria-label="Искать в каталоге">
-              <Search size={17} />
-            </button>
-            <input
-              name="q"
-              type="search"
-              aria-label="Поиск по каталогу"
-              placeholder="Поиск товаров…"
-            />
-          </form>
           <div className="sg-header-actions">
             <Link
               className="sg-icon sg-header-search-link"
               href="/catalog?search=1"
               aria-label="Поиск"
+              onClick={(event) => {
+                if (
+                  path !== '/catalog' ||
+                  event.metaKey ||
+                  event.ctrlKey ||
+                  event.shiftKey ||
+                  event.altKey
+                )
+                  return
+                const input = document.getElementById('sg-catalog-search')
+                if (!input) return
+                event.preventDefault()
+                input.focus()
+              }}
             >
               <Search />
             </Link>

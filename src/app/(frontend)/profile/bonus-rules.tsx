@@ -3,6 +3,7 @@
 import { Info, X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { money } from '../_shop/model'
+import { ShopDialog } from '../_shop/shop-dialog'
 
 export type BonusOperation = {
   operationId: string
@@ -39,7 +40,7 @@ export function BonusRules({
       >
         <Info size={14} />
       </button>
-      <dialog
+      <ShopDialog
         className="sg-dialog sg-profile-dialog"
         ref={dialog}
         aria-labelledby="sg-bonus-rules-heading"
@@ -97,7 +98,7 @@ export function BonusRules({
             )}
           </div>
         </div>
-      </dialog>
+      </ShopDialog>
     </>
   )
 }

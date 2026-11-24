@@ -1,8 +1,16 @@
 'use client'
 
-import { ChevronDown, Grid2X2, List, Search, SlidersHorizontal } from 'lucide-react'
+import { ChevronDown, Grid2X2, List, Search, SlidersHorizontal, X } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import { useRef, useState, type FormEvent, type ReactNode } from 'react'
+import {
+  useEffect,
+  useOptimistic,
+  useRef,
+  useState,
+  useTransition,
+  type FormEvent,
+  type ReactNode,
+} from 'react'
 import {
   catalogAvailability,
   type CatalogCategoryOption,
@@ -12,6 +20,7 @@ import {
   type CatalogQuery,
 } from './catalog-model'
 import { money } from './model'
+import { ShopDialog } from './shop-dialog'
 
 function FilterSection({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -40,11 +49,14 @@ export function CatalogFilters({
 }) {
   const router = useRouter()
   const dialog = useRef<HTMLDialogElement>(null)
-  const [draft, setDraft] = useState(query)
-  const [search, setSearch] = useState(query.q)
-  const sizes = catalogSizes(draft.category)
-  const min = Number(draft.min || '0')
-  const max = draft.max === '' ? priceCeiling : Number(draft.max)
+  const [mobileDraft, setMobileDraft] = useState(query)
+  const [filters, setFilters] = useOptimistic(query)
+  const [pending, startTransition] = useTransition()
+  const searchInput = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (autoFocus) searchInput.current?.focus()
+  }, [autoFocus])
   const activeCount = [
     query.category,
     query.size,
@@ -55,18 +67,41 @@ export function CatalogFilters({
   function navigate(value: CatalogQuery, event?: FormEvent) {
     event?.preventDefault()
     dialog.current?.close()
-    router.push(catalogHref({ ...value, q: search.trim() }))
+    router.push(catalogHref(value), { scroll: false })
   }
 
-  function filterForm(headingId: string) {
+  function filterForm(headingId: string, mobile: boolean) {
+    const draft = mobile ? mobileDraft : filters
+    const sizes = catalogSizes(draft.category)
+    const min = Number(draft.min || '0')
+    const max = draft.max === '' ? priceCeiling : Number(draft.max)
+
+    function update(value: CatalogQuery) {
+      if (mobile) {
+        setMobileDraft(value)
+        return
+      }
+
+      startTransition(() => {
+        setFilters(value)
+        navigate(value)
+      })
+    }
+
     return (
-      <form className="sg-dialog-inner" onSubmit={(event) => navigate(draft, event)}>
+      <form
+        className="sg-dialog-inner"
+        onSubmit={(event) => {
+          event.preventDefault()
+          if (mobile) navigate(draft)
+        }}
+      >
         <div className="sg-filter-heading">
           <h2 id={headingId}>Фильтры</h2>
           <button
             type="button"
             onClick={() =>
-              setDraft({
+              update({
                 ...query,
                 category: '',
                 size: '',
@@ -78,6 +113,16 @@ export function CatalogFilters({
           >
             Сбросить
           </button>
+          {mobile && (
+            <button
+              type="button"
+              className="sg-icon"
+              aria-label="Закрыть фильтры"
+              onClick={() => dialog.current?.close()}
+            >
+              <X size={19} />
+            </button>
+          )}
         </div>
         <FilterSection title="Категория">
           {categoryOptions.map(({ value, label }) => (
@@ -86,7 +131,7 @@ export function CatalogFilters({
                 type="checkbox"
                 checked={draft.category === value}
                 onChange={(event) =>
-                  setDraft({
+                  update({
                     ...draft,
                     category: event.target.checked ? value : '',
                     size: '',
@@ -106,7 +151,7 @@ export function CatalogFilters({
                   key={size}
                   className="sg-size"
                   aria-pressed={draft.size === size}
-                  onClick={() => setDraft({ ...draft, size: draft.size === size ? '' : size })}
+                  onClick={() => update({ ...draft, size: draft.size === size ? '' : size })}
                 >
                   {size}
                 </button>
@@ -133,7 +178,7 @@ export function CatalogFilters({
               max={priceCeiling}
               value={min}
               onChange={(event) =>
-                setDraft({ ...draft, min: String(Math.min(max, Number(event.target.value))) })
+                update({ ...draft, min: String(Math.min(max, Number(event.target.value))) })
               }
             />
             <input
@@ -143,7 +188,7 @@ export function CatalogFilters({
               max={priceCeiling}
               value={max}
               onChange={(event) =>
-                setDraft({ ...draft, max: String(Math.max(min, Number(event.target.value))) })
+                update({ ...draft, max: String(Math.max(min, Number(event.target.value))) })
               }
             />
           </div>
@@ -161,16 +206,22 @@ export function CatalogFilters({
             <label className="sg-filter-option" key={value}>
               <input
                 type="radio"
-                name="catalog-stock"
+                name={headingId + '-stock'}
                 checked={draft.stock === value}
-                onChange={() => setDraft({ ...draft, stock: value })}
+                onChange={() => update({ ...draft, stock: value })}
               />
               {label}
             </label>
           ))}
         </FilterSection>
         <div className="sg-filter-footer">
-          <button className="sg-button sg-wide">Показать товары</button>
+          {mobile ? (
+            <button className="sg-button sg-wide">Показать товары</button>
+          ) : (
+            <p className="sg-filter-result" role="status" aria-busy={pending}>
+              <span>Найдено товаров</span> <strong>{total}</strong>
+            </p>
+          )}
         </div>
       </form>
     )
@@ -178,26 +229,36 @@ export function CatalogFilters({
 
   return (
     <div className="sg-catalog-tools">
-      <form className="sg-search" role="search" onSubmit={(event) => navigate(query, event)}>
+      <form
+        className="sg-search"
+        role="search"
+        onSubmit={(event) => {
+          const value = new FormData(event.currentTarget).get('q')
+          navigate({ ...query, q: String(value ?? '').trim() }, event)
+        }}
+      >
         <button className="sg-icon" aria-label="Найти товары">
           <Search size={18} />
         </button>
         <input
-          autoFocus={autoFocus}
+          key={query.q}
+          ref={searchInput}
+          id="sg-catalog-search"
+          name="q"
           type="search"
           aria-label="Поиск товаров"
           placeholder="Поиск товаров…"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
+          defaultValue={query.q}
+          maxLength={100}
         />
       </form>
+      <p className="sg-catalog-total">Найдено товаров: {total}</p>
       <div className="sg-catalog-toolbar">
-        <p className="sg-catalog-total">Найдено товаров: {total}</p>
         <button
           className="sg-button sg-outline sg-filter-trigger"
           type="button"
           onClick={() => {
-            setDraft(query)
+            setMobileDraft(query)
             dialog.current?.showModal()
           }}
         >
@@ -239,18 +300,15 @@ export function CatalogFilters({
           </button>
         </div>
       </div>
-      <dialog
+      <ShopDialog
         ref={dialog}
         className="sg-dialog sg-catalog-dialog"
         aria-labelledby="sg-filter-heading"
-        onClick={(event) => {
-          if (event.currentTarget === event.target) dialog.current?.close()
-        }}
       >
-        {filterForm('sg-filter-heading')}
-      </dialog>
+        {filterForm('sg-filter-heading', true)}
+      </ShopDialog>
       <aside className="sg-catalog-sidebar" aria-labelledby="sg-sidebar-heading">
-        {filterForm('sg-sidebar-heading')}
+        {filterForm('sg-sidebar-heading', false)}
       </aside>
     </div>
   )

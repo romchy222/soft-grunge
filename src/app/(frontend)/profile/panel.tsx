@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from 'react'
 import { ChevronRight, X } from 'lucide-react'
+import { ShopDialog } from '../_shop/shop-dialog'
 
 export function ProfilePanel({
   id,
@@ -9,6 +10,7 @@ export function ProfilePanel({
   subtitle,
   icon,
   preview,
+  explicitClose = false,
   children,
 }: {
   id: string
@@ -16,6 +18,7 @@ export function ProfilePanel({
   subtitle: string
   icon: ReactNode
   preview?: ReactNode
+  explicitClose?: boolean
   children: ReactNode
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -48,9 +51,14 @@ export function ProfilePanel({
         </span>
         {preview}
       </button>
-      <dialog
+      <ShopDialog
         ref={dialog}
-        className="sg-dialog sg-profile-dialog"
+        explicitClose={explicitClose}
+        className={
+          explicitClose
+            ? 'sg-dialog sg-profile-dialog sg-login-dialog'
+            : 'sg-dialog sg-profile-dialog'
+        }
         aria-labelledby={id + '-title'}
         onClose={() => {
           if (window.location.hash === '#' + id)
@@ -75,7 +83,7 @@ export function ProfilePanel({
           </div>
           {children}
         </div>
-      </dialog>
+      </ShopDialog>
     </div>
   )
 }

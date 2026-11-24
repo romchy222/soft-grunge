@@ -217,7 +217,6 @@ export default async function Catalog({
         ))}
       </nav>
       <CatalogFilters
-        key={JSON.stringify(query)}
         query={query}
         priceCeiling={priceCeiling}
         autoFocus={params.search === '1'}

@@ -15,6 +15,7 @@ import {
   type Slot,
 } from './model'
 import { saveOutfit } from './save'
+import { ShopDialog } from '../_shop/shop-dialog'
 
 const storageKey = 'soft-grunge-looks-v1'
 const tabs = ['Создать сет', 'Готовые образы', 'Мои образы']
@@ -591,7 +592,7 @@ export function Composer({
         </div>
       )}
 
-      <dialog
+      <ShopDialog
         ref={sheet}
         className="sg-dialog sg-compose-dialog"
         aria-labelledby="sg-add-piece-title"
@@ -722,9 +723,9 @@ export function Composer({
             </div>
           )}
         </div>
-      </dialog>
+      </ShopDialog>
 
-      <dialog ref={purchaseDialog} className="sg-dialog" aria-labelledby="sg-buy-set-title">
+      <ShopDialog ref={purchaseDialog} className="sg-dialog" aria-labelledby="sg-buy-set-title">
         <div className="sg-dialog-inner">
           <div className="sg-row">
             <h2 id="sg-buy-set-title">Выбери размеры</h2>
@@ -783,7 +784,7 @@ export function Composer({
             Добавить вещи в корзину
           </button>
         </div>
-      </dialog>
+      </ShopDialog>
     </div>
   )
 }
