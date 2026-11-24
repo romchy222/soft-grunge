@@ -40,7 +40,15 @@ export async function POST(request: Request) {
     }
     if (!sid || !exp) throw new Error('Payload session is missing')
     const proof = staffProof(payload.secret, user.id, sid)
-    await startStaffSession(payload, proof)
+    try {
+      await startStaffSession(payload, proof)
+    } catch (error) {
+      payload.logger.error({ code: (error as { code?: string })?.code }, 'Staff session creation failed')
+      return Response.json(
+        { error: 'Не удалось открыть сессию. Запросите новый код и повторите вход.' },
+        { status: 503 },
+      )
+    }
     const response = NextResponse.json({ ok: true })
     const options = {
       httpOnly: true,

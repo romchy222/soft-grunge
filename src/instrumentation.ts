@@ -2,8 +2,7 @@ export async function register() {
   if (
     process.env.NEXT_RUNTIME !== 'nodejs' ||
     process.env.NODE_ENV !== 'production' ||
-    process.env.NEXT_PHASE === 'phase-production-build' ||
-    !process.env.BLOB_READ_WRITE_TOKEN
+    process.env.NEXT_PHASE === 'phase-production-build'
   ) {
     return
   }
@@ -11,7 +10,7 @@ export async function register() {
   const connectionString = process.env.DATABASE_URL
 
   if (!connectionString) {
-    throw new Error('DATABASE_URL is required to prepare Payload media storage.')
+    throw new Error('DATABASE_URL is required to prepare the application schema.')
   }
 
   const databaseURL = new URL(connectionString)
@@ -29,7 +28,25 @@ export async function register() {
 
   try {
     await client.connect()
-    await client.query('ALTER TABLE "media" ADD COLUMN IF NOT EXISTS "_objectkey" varchar')
+    await client.query('BEGIN')
+    await client.query("SELECT pg_advisory_xact_lock(hashtext('soft-grunge:runtime-schema'))")
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS staff_sessions (
+        id serial PRIMARY KEY,
+        session_key varchar NOT NULL,
+        expires_at timestamptz NOT NULL,
+        created_at timestamptz DEFAULT now() NOT NULL,
+        updated_at timestamptz DEFAULT now() NOT NULL
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS staff_sessions_session_key_idx
+        ON staff_sessions (session_key);
+      CREATE INDEX IF NOT EXISTS staff_sessions_expires_at_idx
+        ON staff_sessions (expires_at);
+    `)
+    if (process.env.BLOB_READ_WRITE_TOKEN) {
+      await client.query('ALTER TABLE "media" ADD COLUMN IF NOT EXISTS "_objectkey" varchar')
+    }
+    await client.query('COMMIT')
   } finally {
     await client.end()
   }
