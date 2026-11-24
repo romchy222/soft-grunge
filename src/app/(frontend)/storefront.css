@@ -1188,7 +1188,7 @@
       transform 140ms ease;
   }
   .sg-size-guide-trigger:active {
-    transform: scale(0.96);
+    transform: scale(0.98);
   }
   #sg-product-size-guide[open] > .sg-size-guide {
     animation: sg-chart-in 220ms ease-out;
@@ -1806,7 +1806,7 @@
     margin-block: 11px;
   }
   .sg-home-links {
-    grid-template-columns: 1.4fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .sg-home-category-grid {
     grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -2418,10 +2418,10 @@
       transform: scale(1);
     }
     35% {
-      transform: scale(1.4);
+      transform: scale(1.25);
     }
     68% {
-      transform: scale(0.94);
+      transform: scale(0.98);
     }
   }
   @keyframes sg-hero-copy-in {
@@ -2441,28 +2441,28 @@
     .sg-category,
     .sg-home-studio,
     .sg-home-editorial-card,
-    .sg-home-editorial-store,
+    .sg-home-store,
     .sg-editorial-look,
     .sg-look,
     .sg-info-option,
     a.sg-social,
     .sg-profile-screen .sg-panel
   ) {
-    --sg-hover-scale: 1.025;
+    --sg-hover-scale: 1.015;
     transition:
       transform 300ms cubic-bezier(0.2, 0.7, 0.25, 1),
       box-shadow 220ms ease,
       border-color 180ms ease;
   }
   :is(.sg-category, .sg-home .sg-product-card) {
-    --sg-hover-scale: 1.035;
+    --sg-hover-scale: 1.02;
   }
   :is(
     .sg-product-card,
     .sg-category,
     .sg-home-studio,
     .sg-home-editorial-card,
-    .sg-home-editorial-store,
+    .sg-home-store,
     .sg-editorial-look,
     .sg-look,
     .sg-info-option,
@@ -2484,7 +2484,7 @@
     .sg-category,
     .sg-home-studio,
     .sg-home-editorial-card,
-    .sg-home-editorial-store,
+    .sg-home-store,
     .sg-editorial-look,
     .sg-look,
     .sg-info-option,

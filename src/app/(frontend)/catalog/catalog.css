@@ -170,9 +170,9 @@
   background: url('/soft-grunge/concrete.webp'), linear-gradient(145deg, #d1d2d4 0%, #bcbec0 100%);
 }
 .sg-catalog .sg-favorite {
-  background: #ffffff4d;
+  background: rgb(0 0 0 / 32%);
   border: 0;
-  color: #111;
+  color: #fff;
 }
 .sg-catalog .sg-product-title {
   margin: 7px 8px 0;
