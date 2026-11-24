@@ -3,6 +3,7 @@ import { nestedDocsPlugin } from '@payloadcms/plugin-nested-docs'
 import { redirectsPlugin } from '@payloadcms/plugin-redirects'
 import { seoPlugin } from '@payloadcms/plugin-seo'
 import { searchPlugin } from '@payloadcms/plugin-search'
+import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 import { Plugin } from 'payload'
 import { revalidateRedirects } from '@/hooks/revalidateRedirects'
 import { GenerateTitle, GenerateURL } from '@payloadcms/plugin-seo/types'
@@ -27,6 +28,41 @@ const generateURL: GenerateURL<Post | Page> = ({ doc }) => {
 }
 
 export const plugins: Plugin[] = [
+  ...(process.env.BLOB_READ_WRITE_TOKEN
+    ? [
+        vercelBlobStorage({
+          collections: {
+            media: {
+              generateFileURL: ({ filename, prefix }) => {
+                // Existing committed media has no storage key; keep serving it from the deployment.
+                if (!prefix) {
+                  return `${getServerSideURL()}/media/${encodeURIComponent(filename)}`
+                }
+
+                const tokenParts = process.env.BLOB_READ_WRITE_TOKEN?.match(
+                  /^vercel_blob_rw_([a-z\d]+)_[a-z\d]+$/i,
+                )
+                const storeId = tokenParts?.[1]?.toLowerCase()
+
+                if (!storeId) {
+                  throw new Error('BLOB_READ_WRITE_TOKEN is not a valid Vercel Blob token.')
+                }
+
+                const encodedPrefix = prefix
+                  .split('/')
+                  .filter(Boolean)
+                  .map(encodeURIComponent)
+                  .join('/')
+                return `https://${storeId}.public.blob.vercel-storage.com/${encodedPrefix}/${encodeURIComponent(filename)}`
+              },
+            },
+          },
+          token: process.env.BLOB_READ_WRITE_TOKEN,
+          clientUploads: true,
+          addRandomSuffix: true,
+        }),
+      ]
+    : []),
   redirectsPlugin({
     collections: ['pages', 'posts'],
     overrides: {
