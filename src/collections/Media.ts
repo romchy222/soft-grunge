@@ -46,7 +46,7 @@ export const Media: CollectionConfig = {
     },
   ],
   upload: {
-    // Local development fallback; production uses the Vercel Blob storage adapter.
+    // Upload location used by the current Payload configuration.
     staticDir: path.resolve(dirname, '../../public/media'),
     adminThumbnail: 'thumbnail',
     focalPoint: true,
