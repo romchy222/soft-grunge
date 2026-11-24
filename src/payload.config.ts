@@ -41,6 +41,20 @@ import {
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
+const databaseConnectionString = () => {
+  const connectionString = process.env.DATABASE_URL || ''
+  try {
+    const url = new URL(connectionString)
+    const sslMode = url.searchParams.get('sslmode')
+    if (sslMode && ['prefer', 'require', 'verify-ca'].includes(sslMode)) {
+      url.searchParams.set('sslmode', 'verify-full')
+    }
+    return url.toString()
+  } catch {
+    return connectionString
+  }
+}
+
 export default buildConfig({
   i18n: { fallbackLanguage: 'ru', supportedLanguages: { ru } },
   admin: {
@@ -90,7 +104,7 @@ export default buildConfig({
   editor: defaultLexical,
   db: postgresAdapter({
     pool: {
-      connectionString: process.env.DATABASE_URL || '',
+      connectionString: databaseConnectionString(),
     },
   }),
   collections: [
