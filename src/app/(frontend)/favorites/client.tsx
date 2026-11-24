@@ -8,7 +8,7 @@ import type { ShopProduct } from '../_shop/model'
 
 export function Favorites() {
   const { ready, state } = useShop()
-  const ids = state.favorites.join(',')
+  const ids = [...new Set(state.favorites.map(({ productId }) => productId))].join(',')
   const [result, setResult] = useState<{ ids: string; items?: ShopProduct[] }>()
   const [attempt, setAttempt] = useState(0)
 
@@ -53,9 +53,20 @@ export function Favorites() {
     )
   return (
     <div className="sg-product-grid">
-      {result.items.map((product) => (
-        <ProductCard product={product} key={product.id} chooseSize />
-      ))}
+      {state.favorites.map(({ productId, variant, size }) => {
+        const product = result.items?.find(({ id }) => id === productId)
+        return (
+          product && (
+            <ProductCard
+              product={product}
+              key={productId + ':' + (variant ?? '')}
+              favoriteVariant={variant}
+              favoriteSize={size}
+              chooseSize
+            />
+          )
+        )
+      })}
     </div>
   )
 }

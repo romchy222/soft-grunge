@@ -16,7 +16,14 @@ export type CartLine = {
   stockIssue?: boolean
 }
 
-type ShopState = { cart: CartLine[]; favorites: number[] }
+export type FavoriteEntry = { productId: number; variant?: string; size?: string }
+type ShopState = { cart: CartLine[]; favorites: FavoriteEntry[] }
+
+export function hasFavorite(favorites: FavoriteEntry[], entry: FavoriteEntry) {
+  return favorites.some(
+    ({ productId, variant }) => productId === entry.productId && variant === entry.variant,
+  )
+}
 const initial: ShopState = { cart: [], favorites: [] }
 const storageKey = 'soft-grunge-storefront'
 type CartChoice = { product: ShopProduct; key: string }
@@ -47,7 +54,7 @@ function mergeCart(cart: CartLine[], choices: CartChoice[]) {
 const ShopContext = createContext<{
   state: ShopState
   ready: boolean
-  toggleFavorite: (id: number) => void
+  toggleFavorite: (entry: FavoriteEntry) => void
   add: (product: ShopProduct, key: string) => void
   addMany: (choices: CartChoice[]) => boolean
   markStock: (issues: StockIssue[]) => void
@@ -62,7 +69,12 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       const value = JSON.parse(localStorage.getItem(storageKey) || 'null')
-      if (Array.isArray(value?.cart) && Array.isArray(value?.favorites)) setState(value)
+      if (Array.isArray(value?.cart) && Array.isArray(value?.favorites)) {
+        const favorites = (value.favorites as (number | FavoriteEntry)[])
+          .map((entry) => (typeof entry === 'number' ? { productId: entry } : entry))
+          .filter((entry) => Number.isInteger(entry?.productId))
+        setState({ cart: value.cart, favorites })
+      }
     } catch {}
     setReady(true)
   }, [])
@@ -74,12 +86,14 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     }
   }, [ready, state])
 
-  const toggleFavorite = (id: number) =>
+  const toggleFavorite = (entry: FavoriteEntry) =>
     setState((current) => ({
       ...current,
-      favorites: current.favorites.includes(id)
-        ? current.favorites.filter((item) => item !== id)
-        : [...current.favorites, id],
+      favorites: hasFavorite(current.favorites, entry)
+        ? current.favorites.filter(
+            ({ productId, variant }) => productId !== entry.productId || variant !== entry.variant,
+          )
+        : [...current.favorites, entry],
     }))
 
   const addMany = (choices: CartChoice[]) => {

@@ -13,7 +13,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useId, useRef, useState } from 'react'
 import { money, productURL, type ShopProduct } from './model'
-import { useShop } from './state'
+import { hasFavorite, useShop } from './state'
 import { EmptyState } from './ui'
 import { OrderForm } from './order-form'
 import { ShopDialog } from './shop-dialog'
@@ -41,9 +41,20 @@ function Photo({
   )
 }
 
-function Favorite({ product, full = false }: { product: ShopProduct; full?: boolean }) {
+function Favorite({
+  productId,
+  variant,
+  size,
+  full = false,
+}: {
+  productId: number
+  variant?: string
+  size?: string
+  full?: boolean
+}) {
   const { state, toggleFavorite, ready } = useShop()
-  const saved = state.favorites.includes(product.id)
+  const entry = { productId, variant, size }
+  const saved = hasFavorite(state.favorites, entry)
   return (
     <button
       type="button"
@@ -51,7 +62,7 @@ function Favorite({ product, full = false }: { product: ShopProduct; full?: bool
       disabled={!ready}
       aria-pressed={saved}
       aria-label={saved ? 'Убрать из избранного' : 'В избранное'}
-      onClick={() => toggleFavorite(product.id)}
+      onClick={() => toggleFavorite(entry)}
     >
       <Heart size={19} fill={saved ? 'currentColor' : 'none'} />
       {full && (saved ? 'В избранном' : 'В избранное')}
@@ -63,13 +74,18 @@ export function ProductCard({
   product,
   chooseSize = false,
   catalogSizes,
+  favoriteVariant,
+  favoriteSize,
 }: {
   product: ShopProduct
   chooseSize?: boolean
   catalogSizes?: string[]
+  favoriteVariant?: string
+  favoriteSize?: string
 }) {
   const modal = useRef<HTMLDialogElement>(null)
   const modalTitle = useId()
+  const savedSize = product.sizes.find(({ key }) => key === favoriteVariant)
   const discount =
     product.price !== null && product.oldPrice && product.oldPrice > product.price
       ? Math.round((1 - product.price / product.oldPrice) * 100)
@@ -91,11 +107,16 @@ export function ProductCard({
           <Photo photo={product.catalogCover ?? product.photos[0]} />
         </Link>
         {badge && !catalogSizes && <span className="sg-badge">{badge}</span>}
-        <Favorite product={product} />
+        <Favorite productId={product.id} variant={favoriteVariant} size={favoriteSize} />
       </div>
       <Link href={productURL(product.id)} className="sg-product-title">
         {product.title}
       </Link>
+      {favoriteVariant && (
+        <p className="sg-favorite-size">
+          Размер <strong>{savedSize?.label ?? favoriteSize ?? '—'}</strong>
+        </p>
+      )}
       {catalogSizes ? (
         <div className="sg-catalog-price">
           <Price product={product} />
@@ -116,14 +137,14 @@ export function ProductCard({
           ))}
         </ul>
       )}
-      {chooseSize && product.sizes.length > 0 && (
+      {chooseSize && (favoriteVariant ? savedSize : product.sizes.length > 0) && (
         <>
           <button
             type="button"
             className="sg-button sg-outline sg-wide"
             onClick={() => modal.current?.showModal()}
           >
-            Выбрать размер
+            {savedSize ? 'Размер ' + savedSize.label : 'Выбрать размер'}
           </button>
           <ShopDialog className="sg-dialog" ref={modal} aria-labelledby={modalTitle}>
             <div className="sg-dialog-inner">
@@ -138,7 +159,10 @@ export function ProductCard({
                   ×
                 </button>
               </div>
-              <SizePicker product={product} />
+              <SizePicker
+                product={savedSize ? { ...product, sizes: [savedSize] } : product}
+                initialVariant={savedSize?.key}
+              />
             </div>
           </ShopDialog>
         </>
@@ -265,12 +289,16 @@ function SizePicker({
   product,
   onOpenSizeGuide,
   sizeGuideOpen = false,
+  showFavorite = false,
+  initialVariant,
 }: {
   product: ShopProduct
   onOpenSizeGuide?: () => void
   sizeGuideOpen?: boolean
+  showFavorite?: boolean
+  initialVariant?: string
 }) {
-  const [selected, setSelected] = useState<string>()
+  const [selected, setSelected] = useState(initialVariant)
   const request = useRef<HTMLDialogElement>(null)
   const requestTitle = useId()
   const { add, ready, state } = useShop()
@@ -348,8 +376,15 @@ function SizePicker({
           </button>
         )}
       </div>
+      {showFavorite && (
+        <Favorite productId={product.id} variant={size?.key} size={size?.label} full />
+      )}
       {size && size.stock <= 0 && (
-        <ShopDialog className="sg-dialog" ref={request} aria-labelledby={requestTitle}>
+        <ShopDialog
+          className="sg-dialog sg-size-request-dialog"
+          ref={request}
+          aria-labelledby={requestTitle}
+        >
           <div className="sg-dialog-inner">
             <div className="sg-row">
               <h2 id={requestTitle}>Запросить размер {size.label}</h2>
@@ -447,6 +482,7 @@ export function ProductDetail({ product }: { product: ShopProduct }) {
             product={product}
             onOpenSizeGuide={openSizeGuide}
             sizeGuideOpen={sizeGuideOpen}
+            showFavorite
           />
           <details
             className="sg-panel sg-accordion"
@@ -457,7 +493,6 @@ export function ProductDetail({ product }: { product: ShopProduct }) {
             <summary>Размерная сетка</summary>
             <SizeChartContent product={product} />
           </details>
-          <Favorite product={product} full />
           <details className="sg-panel sg-accordion" open={Boolean(product.description?.trim())}>
             <summary>Описание</summary>
             <p className="sg-description">
