@@ -27,6 +27,7 @@ import { RowLabel as RowLabel_1f6ff6ff633e3695d348f4f3c58f1466 } from '@/Footer/
 import { AdminWordmark as AdminWordmark_2623bc737c612ce9420322f2210a7f19 } from '@/components/admin/AdminNav'
 import { default as default_7b57228c6f06a06348e4c53967f631ca } from '@/components/admin/DashboardStats'
 import { AdminNav as AdminNav_2623bc737c612ce9420322f2210a7f19 } from '@/components/admin/AdminNav'
+import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e } from '@payloadcms/storage-vercel-blob/client'
 import { default as default_805d8044a9399a3bb874e2f235b204e8 } from '@/components/admin/AdminDashboard'
 import { default as default_73aeea8aefd2b318c8f6f9bd6ba5b727 } from '@/components/admin/StaffLogin'
 import { default as default_a72b41e8024bff2e612c2ba2f7d9aa50 } from '@/components/admin/StaffSetup'
@@ -63,6 +64,7 @@ export const importMap = {
   "@/components/admin/AdminNav#AdminWordmark": AdminWordmark_2623bc737c612ce9420322f2210a7f19,
   "@/components/admin/DashboardStats#default": default_7b57228c6f06a06348e4c53967f631ca,
   "@/components/admin/AdminNav#AdminNav": AdminNav_2623bc737c612ce9420322f2210a7f19,
+  "@payloadcms/storage-vercel-blob/client#VercelBlobClientUploadHandler": VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e,
   "@/components/admin/AdminDashboard#default": default_805d8044a9399a3bb874e2f235b204e8,
   "@/components/admin/StaffLogin#default": default_73aeea8aefd2b318c8f6f9bd6ba5b727,
   "@/components/admin/StaffSetup#default": default_a72b41e8024bff2e612c2ba2f7d9aa50,
