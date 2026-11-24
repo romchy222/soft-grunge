@@ -57,7 +57,11 @@ export async function POST(request: Request) {
     })
     return response
   } catch (error) {
-    if (error instanceof APIError && [428, 429, 503, 403].includes(error.status)) {
+    if (
+      error instanceof APIError &&
+      ([428, 429, 503, 403].includes(error.status) ||
+        (error.status === 401 && error.message === 'Код неверен или истёк.'))
+    ) {
       return Response.json(
         { error: error.message, requiresCode: error.status === 428 },
         { status: error.status },
