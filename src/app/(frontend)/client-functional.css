@@ -329,9 +329,28 @@
   block-size: 300px;
   padding: 20px 18px;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #686868 transparent;
+  scrollbar-gutter: stable;
   background:
     linear-gradient(135deg, rgb(26 26 26 / 96%), rgb(18 18 18 / 96%)),
     url('/soft-grunge/bg-microcement.webp') center / cover;
+}
+.sg-info-topic:hover {
+  scrollbar-color: #909090 transparent;
+}
+@supports not (scrollbar-width: thin) {
+  .sg-info-topic::-webkit-scrollbar {
+    width: 7px;
+  }
+  .sg-info-topic::-webkit-scrollbar-thumb {
+    border: 1px solid #1a1a1a;
+    border-radius: 999px;
+    background: #686868;
+  }
+  .sg-info-topic::-webkit-scrollbar-thumb:hover {
+    background: #909090;
+  }
 }
 .sg-info-answer {
   display: grid;
