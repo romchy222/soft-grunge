@@ -90,7 +90,15 @@ export const requireStaff2FA: CollectionBeforeLoginHook = async ({ req, user }) 
       key,
       codeDigest,
     ])
-    throw new APIError('Не удалось отправить код в Telegram.', 503, undefined, true)
+    const reason = error instanceof Error ? error.message : ''
+    const message = /chat not found|blocked by the user|bot can't initiate conversation/i.test(reason)
+      ? 'Откройте @SoftGrunge_bot в Telegram и нажмите «Запустить», затем повторите вход.'
+      : /\b429\b|retry after/i.test(reason)
+        ? 'Telegram временно ограничил отправку. Подождите минуту и попробуйте снова.'
+        : /\b401\b|unauthorized/i.test(reason)
+          ? 'Telegram-бот не авторизован на сервере. Обновите TELEGRAM_BOT_TOKEN в настройках Vercel.'
+          : 'Не удалось отправить код в Telegram. Повторите попытку позже.'
+    throw new APIError(message, 503, undefined, true)
   }
   throw new APIError('Код отправлен в Telegram.', 428, undefined, true)
 }
