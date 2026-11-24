@@ -1917,33 +1917,6 @@
 .sg-fit .sg-screen {
   padding-bottom: 20px;
 }
-.sg-fit .sg-home {
-  flex: 1;
-  min-height: 100%;
-  display: grid;
-  grid-template-rows: minmax(190px, 1fr) auto auto;
-  gap: clamp(10px, 1.8dvh, 20px);
-  padding-block: clamp(10px, 1.8dvh, 22px);
-}
-.sg-fit .sg-hero {
-  min-height: 0;
-  height: 100%;
-}
-.sg-fit .sg-home-categories {
-  margin: 0;
-}
-.sg-fit .sg-home-categories .sg-category {
-  aspect-ratio: auto;
-  height: clamp(84px, 13.5dvh, 148px);
-}
-.sg-fit .sg-home-links {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-.sg-fit .sg-home-store,
-.sg-fit .sg-home-cashback {
-  min-height: clamp(78px, 11.5dvh, 132px);
-}
 @media (max-width: 767px) {
   .sg-fit {
     margin-bottom: calc(61px + env(safe-area-inset-bottom));
@@ -1952,8 +1925,7 @@
     max-height: calc(100dvh - 128px);
     overflow: auto;
   }
-  .sg-fit .sg-screen,
-  .sg-fit .sg-home {
+  .sg-fit .sg-screen {
     padding-top: 16px;
   }
 }
