@@ -363,7 +363,7 @@
 
 .sg-login-dialog .sg-dialog-inner {
   gap: 16px;
-  background: radial-gradient(ellipse at top left, #292929, transparent 60%), #161616;
+  background: radial-gradient(ellipse at top center, #3a3a3a, transparent 74%), #202020;
 }
 .sg-login-dialog .sg-row .sg-icon {
   width: 44px;
@@ -372,25 +372,35 @@
   border-radius: 50%;
 }
 .sg-login-method {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px;
-  border: 1px solid #444;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid #4c4c4c;
   border-radius: 12px;
   background: #232323;
-}
-.sg-login-method > svg {
-  flex: none;
 }
 .sg-login-method p {
   margin-top: 2px;
   color: #ccc;
   font-size: 0.88rem;
 }
+.sg-login-dialog .sg-account-form {
+  width: min(100%, 360px);
+  margin-inline: auto;
+  justify-items: center;
+  text-align: center;
+}
+.sg-login-dialog .sg-account-form :is(.sg-login-method, .sg-field, .sg-button) {
+  width: 100%;
+}
+.sg-login-dialog .sg-field {
+  justify-items: center;
+}
 .sg-login-dialog .sg-field input {
   min-height: 48px;
+  text-align: center;
 }
-.sg-login-dialog .sg-account-form > .sg-button {
-  width: 100%;
+.sg-login-dialog .sg-account-links {
+  justify-content: center;
 }

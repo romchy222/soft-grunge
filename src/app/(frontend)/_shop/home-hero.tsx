@@ -54,19 +54,15 @@ const slides: HeroSlide[] = [
 export function HomeHero() {
   const [active, setActive] = useState(0)
   const [paused, setPaused] = useState(false)
-  const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
 
   useEffect(() => {
-    if (paused || hovered || focused) return
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    if (paused || focused) return
     const timer = window.setInterval(() => {
-      if (!document.hidden && !reducedMotion.matches) {
-        setActive((index) => (index + 1) % slides.length)
-      }
+      if (!document.hidden) setActive((index) => (index + 1) % slides.length)
     }, 10_000)
     return () => window.clearInterval(timer)
-  }, [active, paused, hovered, focused])
+  }, [active, paused, focused])
   const slide = slides[active] ?? slides[0]
   const step = (delta: number) => {
     setActive((prev) => (prev + delta + slides.length) % slides.length)
@@ -76,11 +72,7 @@ export function HomeHero() {
     <section
       className="sg-hero-editorial"
       aria-label="Коллекции Soft Grunge"
-      onPointerEnter={(event) => {
-        if (event.pointerType === 'mouse') setHovered(true)
-      }}
-      onPointerLeave={() => setHovered(false)}
-      onFocus={() => setFocused(true)}
+      onFocus={(event) => setFocused(event.target.matches(':focus-visible'))}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false)
       }}

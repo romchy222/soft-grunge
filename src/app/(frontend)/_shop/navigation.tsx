@@ -85,12 +85,7 @@ export function ShopNavigation() {
             >
               <Search />
             </Link>
-            <Link
-              className="sg-icon"
-              href="/favorites"
-              aria-label="Избранное"
-              data-favorite-active={state.favorites.length > 0}
-            >
+            <Link className="sg-icon" href="/favorites" aria-label="Избранное">
               <Heart />
             </Link>
             <Link className="sg-icon sg-desktop-action" href="/profile" aria-label="Профиль">
