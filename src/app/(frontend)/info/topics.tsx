@@ -1,6 +1,5 @@
 'use client'
 
-import { ArrowRight } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 
 type Topic = { id: string; title: string; content: ReactNode }
@@ -26,7 +25,7 @@ export function InfoTopics({ items }: { items: Topic[] }) {
               setSelected(id)
             }}
           >
-            {title} <ArrowRight size={16} aria-hidden />
+            {title}
           </button>
         ))}
       </div>

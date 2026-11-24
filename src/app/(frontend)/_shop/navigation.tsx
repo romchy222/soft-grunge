@@ -37,6 +37,7 @@ export function ShopNavigation() {
   const [menuPath, setMenuPath] = useState<string | null>(null)
   const menu = menuPath === path
   const { state } = useShop()
+  const favoriteCount = state.favorites.length
   const count = state.cart.reduce((sum, item) => sum + item.quantity, 0)
 
   return (
@@ -85,8 +86,13 @@ export function ShopNavigation() {
             >
               <Search />
             </Link>
-            <Link className="sg-icon" href="/favorites" aria-label="Избранное">
+            <Link
+              className="sg-icon sg-favorites-icon"
+              href="/favorites"
+              aria-label={favoriteCount ? 'Избранное, товаров: ' + favoriteCount : 'Избранное'}
+            >
               <Heart />
+              {favoriteCount > 0 && <span aria-hidden>{favoriteCount}</span>}
             </Link>
             <Link className="sg-icon sg-desktop-action" href="/profile" aria-label="Профиль">
               <UserRound />

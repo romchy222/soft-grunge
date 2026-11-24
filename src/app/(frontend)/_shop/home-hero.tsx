@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
@@ -53,16 +53,15 @@ const slides: HeroSlide[] = [
 
 export function HomeHero() {
   const [active, setActive] = useState(0)
-  const [paused, setPaused] = useState(false)
   const [focused, setFocused] = useState(false)
 
   useEffect(() => {
-    if (paused || focused) return
+    if (focused) return
     const timer = window.setInterval(() => {
       if (!document.hidden) setActive((index) => (index + 1) % slides.length)
     }, 10_000)
     return () => window.clearInterval(timer)
-  }, [active, paused, focused])
+  }, [active, focused])
   const slide = slides[active] ?? slides[0]
   const step = (delta: number) => {
     setActive((prev) => (prev + delta + slides.length) % slides.length)
@@ -141,14 +140,6 @@ export function HomeHero() {
             />
           ))}
         </div>
-        <button
-          type="button"
-          className="sg-hero-pause"
-          aria-label={paused ? 'Возобновить смену слайдов' : 'Остановить смену слайдов'}
-          onClick={() => setPaused((value) => !value)}
-        >
-          {paused ? <Play size={15} aria-hidden /> : <Pause size={15} aria-hidden />}
-        </button>
       </div>
     </section>
   )

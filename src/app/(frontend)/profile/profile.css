@@ -318,7 +318,8 @@
 .sg-profile-actions :is(button.sg-panel, a.sg-panel) {
   transition:
     border-color 150ms ease,
-    background-color 150ms ease;
+    background-color 150ms ease,
+    transform 240ms ease;
 }
 .sg-profile-actions :is(button.sg-panel, a.sg-panel):is(:hover, :focus-visible),
 .sg-profile-screen :is(.sg-profile-person, .sg-stat-rank):is(:hover, :focus-visible) {

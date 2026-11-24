@@ -296,19 +296,14 @@
   grid-auto-rows: minmax(62px, 1fr);
 }
 .sg-info-option {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  display: grid;
+  place-items: center;
   min-width: 0;
   padding: 9px 10px;
-  text-align: left;
+  text-align: center;
   overflow-wrap: anywhere;
   line-height: 1.2;
   font-weight: 650;
-}
-.sg-info-option svg {
-  flex: none;
 }
 .sg-info-option[aria-pressed='true'] {
   background: #e5e5e5;
