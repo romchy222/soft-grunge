@@ -42,6 +42,11 @@ export async function register() {
         ON staff_sessions (session_key);
       CREATE INDEX IF NOT EXISTS staff_sessions_expires_at_idx
         ON staff_sessions (expires_at);
+      ALTER TABLE payload_locked_documents_rels
+        ADD COLUMN IF NOT EXISTS staff_sessions_id integer
+        REFERENCES staff_sessions (id) ON DELETE CASCADE;
+      CREATE INDEX IF NOT EXISTS payload_locked_documents_rels_staff_sessions_id_idx
+        ON payload_locked_documents_rels (staff_sessions_id);
     `)
     if (process.env.BLOB_READ_WRITE_TOKEN) {
       await client.query('ALTER TABLE "media" ADD COLUMN IF NOT EXISTS "_objectkey" varchar')
