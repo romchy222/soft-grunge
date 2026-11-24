@@ -685,6 +685,11 @@
   background: #1e1e1e;
   overflow: hidden;
 }
+[aria-labelledby='sg-home-available-heading'] .sg-product-card {
+  border: 0;
+  padding: 0 0 8px;
+  background: transparent;
+}
 .sg-home .sg-card-photo {
   aspect-ratio: 1;
   border-radius: 10px;
@@ -700,7 +705,6 @@
   background: transparent;
   border: 0;
   color: #f2f2f0;
-  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 55%));
 }
 .sg-home .sg-product-title {
   margin: 10px 0 0;
@@ -2377,11 +2381,10 @@
   color: var(--sg-favorite-accent);
   fill: var(--sg-favorite-accent);
   stroke: #ffe2e3;
-  stroke-width: 1.65;
-  filter: drop-shadow(0 0 4px rgb(255 61 73 / 55%));
   animation: sg-heart-highlight 400ms ease-out;
 }
-.sg-body button > .lucide-heart {
+.sg-body .lucide-heart {
+  stroke-width: 2.65;
   transition:
     color 200ms ease,
     fill 200ms ease;
@@ -2432,7 +2435,7 @@
     }
   }
 }
-@media (any-hover: hover) {
+@media (hover: hover), (any-hover: hover) {
   :is(
     .sg-product-card,
     .sg-category,
@@ -2445,10 +2448,14 @@
     a.sg-social,
     .sg-profile-screen .sg-panel
   ) {
+    --sg-hover-scale: 1.035;
     transition:
       transform 240ms ease,
       box-shadow 220ms ease,
       border-color 180ms ease;
+  }
+  :is(.sg-category, .sg-home .sg-product-card) {
+    --sg-hover-scale: 1.05;
   }
   :is(
     .sg-product-card,
@@ -2462,27 +2469,28 @@
     a.sg-social,
     .sg-profile-screen .sg-panel
   ):hover {
+    transform: scale(var(--sg-hover-scale));
     border-color: #626262;
     box-shadow: 0 5px 22px rgb(0 0 0 / 34%);
     z-index: 1;
   }
-  @media (prefers-reduced-motion: no-preference) {
-    :is(
-      .sg-product-card,
-      .sg-category,
-      .sg-home-studio,
-      .sg-home-editorial-card,
-      .sg-home-editorial-store,
-      .sg-editorial-look,
-      .sg-look,
-      .sg-info-option,
-      a.sg-social,
-      .sg-profile-screen .sg-panel
-    ):hover {
-      transform: scale(1.035);
-    }
-    :is(.sg-category, .sg-home .sg-product-card):hover {
-      transform: scale(1.05);
-    }
+  [aria-labelledby='sg-home-available-heading'] .sg-product-card:hover {
+    box-shadow: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(
+    .sg-product-card,
+    .sg-category,
+    .sg-home-studio,
+    .sg-home-editorial-card,
+    .sg-home-editorial-store,
+    .sg-editorial-look,
+    .sg-look,
+    .sg-info-option,
+    a.sg-social,
+    .sg-profile-screen .sg-panel
+  ) {
+    transition: none;
   }
 }
