@@ -159,7 +159,6 @@
 .sg-catalog .sg-product-card {
   display: flex;
   flex-direction: column;
-  border: 1px solid #2f2f2f;
   border-radius: 12px;
   padding-bottom: 8px;
   background: #141414;
@@ -469,7 +468,7 @@
   .sg-catalog-categories .sg-category {
     min-height: 104px;
     aspect-ratio: auto;
-    border: 1px solid #555;
+    border: 0;
     background: #8b8b8b;
   }
   .sg-catalog-categories .sg-category img {
@@ -477,7 +476,8 @@
     object-position: center 14%;
   }
   .sg-catalog-categories .sg-category[aria-current='true'] {
-    border-color: #f2f2f0;
+    outline: 1px solid #f2f2f0;
+    outline-offset: -1px;
   }
   .sg-catalog-categories .sg-category > span {
     text-align: left;

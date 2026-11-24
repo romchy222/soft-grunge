@@ -108,15 +108,15 @@ export function ProductCard({
         </Link>
         {badge && !catalogSizes && <span className="sg-badge">{badge}</span>}
         <Favorite productId={product.id} variant={favoriteVariant} size={favoriteSize} />
+        {favoriteVariant && (
+          <p className="sg-favorite-size">
+            Размер <strong>{savedSize?.label ?? favoriteSize ?? '—'}</strong>
+          </p>
+        )}
       </div>
       <Link href={productURL(product.id)} className="sg-product-title">
         {product.title}
       </Link>
-      {favoriteVariant && (
-        <p className="sg-favorite-size">
-          Размер <strong>{savedSize?.label ?? favoriteSize ?? '—'}</strong>
-        </p>
-      )}
       {catalogSizes ? (
         <div className="sg-catalog-price">
           <Price product={product} />

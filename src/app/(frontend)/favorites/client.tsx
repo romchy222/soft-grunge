@@ -52,7 +52,7 @@ export function Favorites() {
       />
     )
   return (
-    <div className="sg-product-grid">
+    <div className="sg-product-grid sg-favorites-grid">
       {state.favorites.map(({ productId, variant, size }) => {
         const product = result.items?.find(({ id }) => id === productId)
         return (

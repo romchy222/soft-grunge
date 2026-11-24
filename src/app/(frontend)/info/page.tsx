@@ -14,13 +14,15 @@ export default async function InfoPage() {
   return (
     <Screen title="О магазине">
       <div className="sg-info-grid">
-        <Image
-          className="sg-store-photo"
-          src="/soft-grunge/store.webp"
-          alt="Вход в магазин Soft Grunge в Семее"
-          width={1080}
-          height={810}
-        />
+        <div className="sg-info-photo">
+          <Image
+            className="sg-store-photo"
+            src="/soft-grunge/store.webp"
+            alt="Вход в магазин Soft Grunge в Семее"
+            fill
+            sizes="(max-width: 767px) 100vw, 680px"
+          />
+        </div>
         <div className="sg-panel sg-info-copy">
           <p className="sg-location">
             <MapPin size={17} /> Семей, Казахстан
