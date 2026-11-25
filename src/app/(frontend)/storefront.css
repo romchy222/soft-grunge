@@ -1969,10 +1969,6 @@
   padding-bottom: 0;
   overflow-x: clip;
   overflow-y: auto;
-  scrollbar-width: none;
-}
-.sg-body .sg-fit #main::-webkit-scrollbar {
-  display: none;
 }
 .sg-fit #main:focus {
   outline: none;

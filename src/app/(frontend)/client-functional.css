@@ -329,36 +329,40 @@
   block-size: 300px;
   padding: 20px 18px;
   overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: #686868 transparent;
-  scrollbar-gutter: stable;
   background:
     linear-gradient(135deg, rgb(26 26 26 / 96%), rgb(18 18 18 / 96%)),
     url('/soft-grunge/bg-microcement.webp') center / cover;
 }
-.sg-info-topic:hover {
+:is(html:has(> .sg-body), .sg-body .sg-fit #main, .sg-info-topic) {
+  scrollbar-width: thin;
+  scrollbar-color: #686868 transparent;
+}
+.sg-info-topic {
+  scrollbar-gutter: stable;
+}
+:is(html:has(> .sg-body), .sg-body .sg-fit #main, .sg-info-topic):hover {
   scrollbar-color: #909090 transparent;
 }
 @supports selector(::-webkit-scrollbar) {
-  .sg-info-topic,
-  .sg-info-topic:hover {
+  :is(html:has(> .sg-body), .sg-body .sg-fit #main, .sg-info-topic),
+  :is(html:has(> .sg-body), .sg-body .sg-fit #main, .sg-info-topic):hover {
     scrollbar-width: auto;
     scrollbar-color: auto;
   }
-  .sg-info-topic::-webkit-scrollbar {
+  :is(html:has(> .sg-body), .sg-body .sg-fit #main, .sg-info-topic)::-webkit-scrollbar {
     width: 9px;
   }
-  .sg-info-topic::-webkit-scrollbar-button {
+  :is(html:has(> .sg-body), .sg-body .sg-fit #main, .sg-info-topic)::-webkit-scrollbar-button {
     display: none;
     width: 0;
     height: 0;
   }
-  .sg-info-topic::-webkit-scrollbar-thumb {
+  :is(html:has(> .sg-body), .sg-body .sg-fit #main, .sg-info-topic)::-webkit-scrollbar-thumb {
     border: 1px solid #1a1a1a;
     border-radius: 999px;
     background: #686868;
   }
-  .sg-info-topic::-webkit-scrollbar-thumb:hover {
+  :is(html:has(> .sg-body), .sg-body .sg-fit #main, .sg-info-topic)::-webkit-scrollbar-thumb:hover {
     background: #909090;
   }
 }
