@@ -76,6 +76,10 @@
   text-transform: uppercase;
   white-space: nowrap;
 }
+.sg-canvas-placeholder:is([data-slot='shoes'], [data-slot='accessories']) > span {
+  place-self: center start;
+  margin-left: 74%;
+}
 .sg-canvas-placeholder:is(:hover, :focus-visible) svg:not(.lucide) {
   fill: rgb(0 0 0 / 20%);
   stroke: rgb(20 20 20 / 70%);
