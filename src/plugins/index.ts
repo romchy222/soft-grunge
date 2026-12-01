@@ -18,7 +18,7 @@ import { isAdmin } from '@/access/roles'
 const adminWrites = { create: isAdmin, update: isAdmin, delete: isAdmin }
 
 const generateTitle: GenerateTitle<Post | Page> = ({ doc }) => {
-  return doc?.title ? `${doc.title} | Payload Website Template` : 'Payload Website Template'
+  return doc?.title ? `${doc.title} | Soft Grunge` : 'Soft Grunge'
 }
 
 const generateURL: GenerateURL<Post | Page> = ({ doc }) => {

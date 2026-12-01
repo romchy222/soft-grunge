@@ -25,55 +25,28 @@ async function HomeProductSections() {
       collection: 'products',
       overrideAccess: false,
       depth: 1,
-      limit: 12,
-      sort: ['-isNew', '-createdAt', '-id'],
+      limit: 6,
+      sort: ['-createdAt', '-id'],
       where: { totalStock: { greater_than: 0 } },
     })
 
     if (!docs.length) return null
 
-    const newArrivals = docs.filter((item) => item.isNew).slice(0, 6)
-    const newIds = new Set(newArrivals.map((item) => item.id))
-    const available = docs.filter((item) => !newIds.has(item.id)).slice(0, 6)
-
     return (
-      <>
-        {newArrivals.length > 0 && (
-          <section className="sg-home-section" aria-labelledby="sg-home-new-heading">
-            <div className="sg-home-section-head">
-              <div>
-                <h2 id="sg-home-new-heading">Новинки</h2>
-              </div>
-              <Link className="sg-text-link sg-home-more" href="/catalog?new=1">
-                Смотреть все <ArrowRight size={15} />
-              </Link>
-            </div>
-            <div className="sg-product-grid">
-              {newArrivals.map((item) => (
-                <ProductCard key={item.id} product={shopProduct(item, 'catalog')} />
-              ))}
-            </div>
-          </section>
-        )}
-
-        {available.length > 0 && (
-          <section className="sg-home-section" aria-labelledby="sg-home-available-heading">
-            <div className="sg-home-section-head">
-              <div>
-                <h2 id="sg-home-available-heading">В наличии</h2>
-              </div>
-              <Link className="sg-text-link sg-home-more" href="/catalog">
-                Весь каталог <ArrowRight size={15} />
-              </Link>
-            </div>
-            <div className="sg-product-grid">
-              {available.map((item) => (
-                <ProductCard key={item.id} product={shopProduct(item, 'catalog')} />
-              ))}
-            </div>
-          </section>
-        )}
-      </>
+      <section className="sg-home-section" aria-labelledby="sg-home-new-heading">
+        <div className="sg-home-section-head">
+          <div>
+            <h2 id="sg-home-new-heading">Новинки</h2>
+          </div>
+          <Link className="sg-text-link sg-home-more" href="/catalog?new=1">Смотреть все <ArrowRight size={15} />
+          </Link>
+        </div>
+        <div className="sg-product-grid">
+          {docs.map((item) => (
+            <ProductCard key={item.id} product={shopProduct(item, 'catalog')} />
+          ))}
+        </div>
+      </section>
     )
   } catch {
     return null

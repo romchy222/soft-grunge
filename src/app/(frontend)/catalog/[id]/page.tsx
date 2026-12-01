@@ -1,3 +1,5 @@
+import type { Metadata } from 'next'
+import { cache } from 'react'
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { notFound } from 'next/navigation'
@@ -6,9 +8,8 @@ import { ProductCard, ProductDetail } from '../../_shop/product'
 import { publishedLooks } from '../../compose/data'
 import { LookCard } from '../../compose/look-card'
 
-export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params
-  if (!/^\d{1,10}$/.test(id)) notFound()
+const findProduct = cache(async (id: string) => {
+  if (!/^\d{1,10}$/.test(id)) return undefined
   const payload = await shopPayload()
   const { docs } = await payload.find({
     collection: 'products',
@@ -17,8 +18,32 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
     depth: 1,
     limit: 1,
   })
-  const product = docs[0]
+  return docs[0]
+})
+
+type Props = { params: Promise<{ id: string }> }
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const product = await findProduct((await params).id)
+  if (!product) return { title: 'Страница не найдена' }
+  const { title, description, photos, catalogCover } = shopProduct(product)
+  const image = (photos[0] ?? catalogCover)?.src
+  return {
+    title,
+    description: description?.trim().slice(0, 160) || undefined,
+    openGraph: {
+      title,
+      siteName: 'Soft Grunge',
+      locale: 'ru_KZ',
+      images: [image || '/soft-grunge/store.webp'],
+    },
+  }
+}
+
+export default async function ProductPage({ params }: Props) {
+  const product = await findProduct((await params).id)
   if (!product) notFound()
+  const payload = await shopPayload()
   const { docs: related } = product.category
     ? await payload.find({
         collection: 'products',

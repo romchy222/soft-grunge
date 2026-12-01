@@ -22,14 +22,16 @@ function Photo({
   photo,
   eager = false,
   thumbnail = false,
+  card = false,
 }: {
   photo?: ShopProduct['photos'][number]
   eager?: boolean
   thumbnail?: boolean
+  card?: boolean
 }) {
   return photo ? (
     <Image
-      src={thumbnail ? photo.thumb : photo.src}
+      src={thumbnail || card ? photo.thumb : photo.src}
       alt={photo.alt}
       fill
       unoptimized
@@ -76,12 +78,14 @@ export function ProductCard({
   catalogSizes,
   favoriteVariant,
   favoriteSize,
+  eager = false,
 }: {
   product: ShopProduct
   chooseSize?: boolean
   catalogSizes?: string[]
   favoriteVariant?: string
   favoriteSize?: string
+  eager?: boolean
 }) {
   const modal = useRef<HTMLDialogElement>(null)
   const modalTitle = useId()
@@ -104,7 +108,7 @@ export function ProductCard({
         className={'sg-photo sg-card-photo' + (product.catalogCover ? ' sg-card-photo-cutout' : '')}
       >
         <Link href={productURL(product.id)} aria-label={product.title}>
-          <Photo photo={product.catalogCover ?? product.photos[0]} />
+          <Photo photo={product.catalogCover ?? product.photos[0]} card eager={eager} />
         </Link>
         {badge && !catalogSizes && <span className="sg-badge">{badge}</span>}
         <Favorite productId={product.id} variant={favoriteVariant} size={favoriteSize} />
@@ -412,6 +416,7 @@ function SizePicker({
 export function ProductDetail({ product }: { product: ShopProduct }) {
   const [index, setIndex] = useState(0)
   const photoCount = product.photos.length
+  const swipe = useRef<{ x: number; y: number } | null>(null)
   const changePhoto = (step: number) =>
     setIndex((current) => (current + step + photoCount) % photoCount)
   const sizeGuideRef = useRef<HTMLDetailsElement>(null)
@@ -429,7 +434,25 @@ export function ProductDetail({ product }: { product: ShopProduct }) {
       </Link>
       <div className="sg-detail">
         <div className="sg-gallery">
-          <div className="sg-photo sg-main-photo">
+          <div
+            className="sg-photo sg-main-photo"
+            onTouchStart={({ touches }) => {
+              swipe.current =
+                touches.length > 1 ? null : { x: touches[0].clientX, y: touches[0].clientY }
+            }}
+            onTouchEnd={({ changedTouches }) => {
+              const touch = changedTouches[0]
+              const start = swipe.current
+              swipe.current = null
+              if (!start || photoCount < 2) return
+              const x = touch.clientX - start.x
+              if (Math.abs(x) > 40 && Math.abs(x) > Math.abs(touch.clientY - start.y))
+                changePhoto(x < 0 ? 1 : -1)
+            }}
+            onTouchCancel={() => {
+              swipe.current = null
+            }}
+          >
             <Photo photo={product.photos[index] ?? product.catalogCover} eager />
             {photoCount > 1 && (
               <div className="sg-gallery-controls">

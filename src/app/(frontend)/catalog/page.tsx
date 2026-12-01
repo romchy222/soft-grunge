@@ -119,7 +119,6 @@ export default async function Catalog({
   const href = (changes: Partial<CatalogQuery> & { page?: number }) =>
     catalogHref({ ...query, ...changes })
   const filters: Where[] = []
-  if (onlyNew) filters.push({ isNew: { equals: true } })
   if (query.stock === 'in') filters.push({ totalStock: { greater_than: 0 } })
   if (query.stock === 'out' && !query.size.length)
     filters.push({ totalStock: { less_than_equal: 0 } })
@@ -252,8 +251,9 @@ export default async function Catalog({
       />
       {collection.docs.length ? (
         <div className="sg-product-grid" data-view={query.view}>
-          {collection.docs.map((item) => (
+          {collection.docs.map((item, index) => (
             <ProductCard
+              eager={index < 4}
               product={shopProduct(item, 'catalog')}
               catalogSizes={[
                 ...new Set(

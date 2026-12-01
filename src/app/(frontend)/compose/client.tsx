@@ -54,7 +54,7 @@ function Canvas({
 }: {
   pieces: OutfitPiece[]
   selected?: Slot
-  select: (value: Slot) => void
+  select: (value?: Slot) => void
   change: (slot: Slot, patch: Partial<OutfitPiece>) => void
   openSlot: (value: Slot) => void
 }) {
@@ -110,7 +110,14 @@ function Canvas({
   }
 
   return (
-    <div className="sg-compose-canvas" ref={canvas} aria-label="Холст образа">
+    <div
+      className="sg-compose-canvas"
+      ref={canvas}
+      aria-label="Холст образа"
+      onPointerDown={(event) => {
+        if (event.target === event.currentTarget && !gesture.current) select(undefined)
+      }}
+    >
       {slots
         .filter(({ id }) => !pieces.some((piece) => piece.slot === id))
         .map((slotInfo) => (

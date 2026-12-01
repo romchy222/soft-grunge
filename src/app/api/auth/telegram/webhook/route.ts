@@ -55,6 +55,11 @@ export async function POST(request: Request) {
         'Ссылка уже использована или истекла. Запроси новую на сайте.',
       )
     }
+  } else if (/^\/start(?:\s|$)/.test(message.text ?? '')) {
+    await sendTelegramMessage(
+      chat,
+      'Это бот Soft Grunge. Сюда приходят коды для входа. Чтобы получить код, начни вход на сайте.',
+    )
   } else if (message.contact?.user_id === message.from.id) {
     const { db } = await shopPayload()
     const {

@@ -91,6 +91,7 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
     slug: decodedSlug,
   })
 
+  if (!page) return { title: 'Страница не найдена' }
   return generateMeta({ doc: page })
 }
 

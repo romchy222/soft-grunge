@@ -8,7 +8,7 @@ import { getServerSideURL } from './getURL'
 const getImageURL = (image?: Media | Config['db']['defaultIDType'] | null) => {
   const serverUrl = getServerSideURL()
 
-  let url = serverUrl + '/website-template-OG.webp'
+  let url = serverUrl + '/soft-grunge/store.webp'
 
   if (image && typeof image === 'object' && 'url' in image) {
     const ogUrl = image.sizes?.og?.url
@@ -26,9 +26,8 @@ export const generateMeta = async (args: {
 
   const ogImage = getImageURL(doc?.meta?.image)
 
-  const title = doc?.meta?.title
-    ? doc?.meta?.title + ' | Payload Website Template'
-    : 'Payload Website Template'
+  // The root layout appends the site name, so a saved suffix would be doubled.
+  const title = doc?.meta?.title?.replace(/\s*\|\s*(?:Payload Website Template|Soft Grunge)$/, '')
 
   return {
     description: doc?.meta?.description,
@@ -41,7 +40,7 @@ export const generateMeta = async (args: {
             },
           ]
         : undefined,
-      title,
+      ...(title ? { title } : {}),
       url: Array.isArray(doc?.slug) ? doc?.slug.join('/') : '/',
     }),
     title,
