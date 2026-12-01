@@ -59,6 +59,7 @@ describe('outfit photo', () => {
   it('moves only untouched items of earlier layouts', () => {
     const top = slots.find(({ id }) => id === 'top')!
     expect(currentPlace({ slot: 'top', x: 34, y: 24 })).toMatchObject({ x: top.x, y: top.y })
+    expect(currentPlace({ slot: 'top', x: 34, y: 26 })).toMatchObject({ x: top.x, y: top.y })
     expect(currentPlace({ slot: 'top', x: 40, y: 24 })).toMatchObject({ x: 40, y: 24 })
   })
 })

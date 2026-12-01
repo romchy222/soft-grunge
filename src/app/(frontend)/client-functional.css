@@ -3,7 +3,7 @@
   margin-inline: auto;
 }
 .sg-compose-canvas {
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 5 / 8;
   position: relative;
   overflow: hidden;
   border-radius: 1rem;
@@ -25,20 +25,20 @@
   position: absolute;
   transform: translate(-50%, -50%);
   /* Box of each item type: photos are trimmed, so it also sets the item's real size. */
-  width: 60%;
-  height: 44%;
+  width: 72%;
+  height: 33%;
 }
 :is(.sg-canvas-placeholder, .sg-canvas-item)[data-slot='bottom'] {
-  width: 46%;
-  height: 47%;
+  width: 56%;
+  height: 34%;
 }
 :is(.sg-canvas-placeholder, .sg-canvas-item)[data-slot='shoes'] {
-  width: 40%;
-  height: 25%;
+  width: 44%;
+  height: 15%;
 }
 :is(.sg-canvas-placeholder, .sg-canvas-item)[data-slot='accessories'] {
-  width: 34%;
-  height: 26%;
+  width: 36%;
+  height: 16%;
 }
 .sg-canvas-placeholder {
   display: grid;
@@ -488,7 +488,7 @@
   margin-bottom: 7px;
 }
 .sg-fit .sg-compose-canvas {
-  width: min(100%, clamp(250px, 46dvh, 440px));
+  width: min(100%, clamp(240px, 42dvh, 400px));
   margin-inline: auto;
 }
 .sg-fit .sg-compose-controls {
@@ -529,7 +529,7 @@
 }
 .sg-compose-slots {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 7px;
   margin: 0 0 6px;
 }
@@ -591,7 +591,7 @@
   }
   .sg-fit .sg-compose-workspace .sg-compose-canvas {
     width: 100%;
-    max-width: 470px;
+    max-width: 400px;
   }
   .sg-fit .sg-compose-workspace .sg-compose-controls {
     margin-top: 0;
