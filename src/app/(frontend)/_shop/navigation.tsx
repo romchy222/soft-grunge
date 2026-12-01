@@ -13,10 +13,8 @@ const tabs = [
 ]
 
 const shopSections = [
+  { path: '/catalog', label: 'Каталог' },
   { path: '/catalog?new=1', label: 'Новинки' },
-  { path: '/catalog?category=clothes', label: 'Одежда' },
-  { path: '/catalog?category=shoes', label: 'Обувь' },
-  { path: '/catalog?category=accessories', label: 'Аксессуары' },
   { path: '/compose', label: 'Сеты' },
   { path: '/info', label: 'Инфо' },
 ]
