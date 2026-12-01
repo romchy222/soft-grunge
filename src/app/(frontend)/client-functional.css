@@ -3,6 +3,7 @@
   margin-inline: auto;
 }
 .sg-compose-canvas {
+  container-type: inline-size;
   aspect-ratio: 5 / 8;
   position: relative;
   overflow: hidden;
@@ -76,9 +77,11 @@
   text-transform: uppercase;
   white-space: nowrap;
 }
-.sg-canvas-placeholder:is([data-slot='shoes'], [data-slot='accessories']) > span {
-  place-self: center start;
-  margin-left: 74%;
+@container (min-width: 330px) {
+  .sg-canvas-placeholder:is([data-slot='shoes'], [data-slot='accessories']) > span {
+    place-self: center start;
+    margin-left: 74%;
+  }
 }
 .sg-canvas-placeholder:is(:hover, :focus-visible) svg:not(.lucide) {
   fill: rgb(0 0 0 / 20%);
