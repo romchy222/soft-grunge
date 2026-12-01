@@ -329,18 +329,6 @@
 .sg-desktop-action {
   display: none;
 }
-.sg-menu {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  padding-block: 8px 16px;
-}
-.sg-menu a {
-  background: var(--sg-surface);
-  border: 1px solid var(--sg-line);
-  border-radius: 10px;
-  padding: 10px;
-}
 .sg-tabs {
   position: fixed;
   z-index: 25;
@@ -1826,8 +1814,6 @@
   .sg-header-actions {
     gap: 5px;
   }
-  .sg-menu-toggle,
-  .sg-menu,
   .sg-tabs {
     display: none;
   }
@@ -1956,9 +1942,20 @@
     height: clamp(34px, 9vw, 38px);
     aspect-ratio: 1;
   }
+  .sg-header .sg-header-row {
+    position: relative;
+  }
+  .sg-header-actions .sg-header-search-link {
+    position: absolute;
+    left: 0;
+  }
+  .sg-header-actions {
+    grid-column: 3;
+  }
   /* Leaves the side columns equal, so the logo stays centred. */
   .sg-header .sg-brand {
-    width: clamp(84px, calc(100vw - 32px - 6 * clamp(34px, 9vw, 38px)), 176px);
+    grid-column: 2;
+    width: clamp(84px, calc(100vw - 32px - 5 * clamp(34px, 9vw, 38px)), 176px);
   }
 }
 @media (min-width: 768px) {
@@ -2036,10 +2033,6 @@
 @media (max-width: 767px) {
   .sg-fit {
     margin-bottom: calc(61px + env(safe-area-inset-bottom));
-  }
-  .sg-header .sg-menu:not([hidden]) {
-    max-height: calc(100dvh - 128px);
-    overflow: auto;
   }
   .sg-fit .sg-screen {
     padding-top: 16px;
@@ -2343,12 +2336,6 @@
 }
 .sg-screen-heading .sg-subtitle {
   margin: 0;
-}
-.sg-menu[hidden] {
-  display: none;
-}
-.sg-menu a[aria-current='page'] {
-  border-color: #868686;
 }
 .sg-header-actions .sg-icon {
   border: 1px solid transparent;

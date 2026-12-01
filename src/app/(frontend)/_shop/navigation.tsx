@@ -1,9 +1,8 @@
 'use client'
 
-import { Grid2X2, Heart, House, Menu, Search, ShoppingCart, UserRound, X } from 'lucide-react'
+import { Grid2X2, Heart, House, Search, ShoppingCart, UserRound } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useState } from 'react'
 import { useShop } from './state'
 
 const tabs = [
@@ -22,20 +21,8 @@ const shopSections = [
   { path: '/info', label: 'Инфо' },
 ]
 
-const mainMenu = [
-  { path: '/', label: 'Главная' },
-  { path: '/catalog', label: 'Весь каталог' },
-  ...shopSections.filter(({ path }) => !path.startsWith('/catalog?category=')),
-  { path: '/profile', label: 'Профиль' },
-  { path: '/orders', label: 'Мои заказы' },
-  { path: '/info/faq', label: 'FAQ' },
-  { path: '/info#contacts', label: 'Соцсети' },
-]
-
 export function ShopNavigation() {
   const path = usePathname()
-  const [menuPath, setMenuPath] = useState<string | null>(null)
-  const menu = menuPath === path
   const { state } = useShop()
   const favoriteCount = state.favorites.length
   const count = state.cart.reduce((sum, item) => sum + item.quantity, 0)
@@ -44,16 +31,6 @@ export function ShopNavigation() {
     <>
       <header className="sg-header">
         <div className="sg-shell sg-header-row">
-          <button
-            type="button"
-            className="sg-icon sg-menu-toggle"
-            aria-label={menu ? 'Закрыть меню' : 'Открыть меню'}
-            aria-expanded={menu}
-            aria-controls="sg-main-menu"
-            onClick={() => setMenuPath(menu ? null : path)}
-          >
-            {menu ? <X /> : <Menu />}
-          </button>
           <Link className="sg-brand" href="/" aria-label="Soft Grunge — главная">
             <span />
           </Link>
@@ -107,18 +84,6 @@ export function ShopNavigation() {
             </Link>
           </div>
         </div>
-        <nav id="sg-main-menu" className="sg-shell sg-menu" aria-label="Меню" hidden={!menu}>
-          {mainMenu.map(({ path: href, label }) => (
-            <Link
-              href={href}
-              key={href}
-              aria-current={href === path ? 'page' : undefined}
-              onClick={() => setMenuPath(null)}
-            >
-              {label}
-            </Link>
-          ))}
-        </nav>
       </header>
       <nav className="sg-tabs" aria-label="Основная навигация">
         {tabs.map(({ path: href, label, icon: Icon }) => {
