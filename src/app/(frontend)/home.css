@@ -136,7 +136,7 @@
   object-position: center 55%;
 }
 .sg-tile[data-category='accessories'] img {
-  --sg-tile-zoom: 0.95;
+  --sg-tile-zoom: 1;
   object-position: center 48%;
 }
 .sg-tile::after {
