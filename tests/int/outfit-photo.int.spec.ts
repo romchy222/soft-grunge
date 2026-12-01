@@ -43,7 +43,7 @@ describe('outfit photo', () => {
     expect(await ratio('shoes')).toBeCloseTo(500 / 300, 1)
   })
 
-  it('frames photos whose backdrop cannot be removed safely', async () => {
+  it('fades photos whose backdrop cannot be removed safely', async () => {
     const lifestyle = await svg('#5a4632', item(200))
     const eatenSleeve = await svg(
       '#fff',
@@ -51,8 +51,8 @@ describe('outfit photo', () => {
     )
     for (const photo of [lifestyle, eatenSleeve]) {
       const { data, kind } = await normalizeOutfitPhoto(photo, 'top')
-      expect(kind).toBe('card')
-      expect(await sharp(data).metadata()).toMatchObject({ width: 636, height: 756 })
+      expect(kind).toBe('soft')
+      expect(await sharp(data).metadata()).toMatchObject({ width: 600, height: 720, hasAlpha: true })
     }
   })
 

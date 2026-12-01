@@ -4,23 +4,21 @@ import type { Slot } from '@/app/(frontend)/compose/model'
 /**
  * Brings any product photo to one standard for the set builder:
  * - cutout: transparent PNG/WebP, or a plain light backdrop that is removed, trimmed to the item;
- * - card: every other photo, cropped to the slot's shape and framed like a print.
+ * - soft: every other photo, cropped to the slot's shape with edges that fade into the canvas.
  */
-export type OutfitPhotoKind = 'cutout' | 'card'
+export type OutfitPhotoKind = 'cutout' | 'soft'
 
 // Bump when the output changes: it is part of the cached image address.
-export const outfitPhotoVersion = 1
+export const outfitPhotoVersion = 2
 
-const frames: Record<Slot, { width: number; height: number; card: [number, number] }> = {
-  top: { width: 820, height: 820, card: [600, 720] },
-  bottom: { width: 640, height: 860, card: [520, 720] },
-  shoes: { width: 820, height: 620, card: [720, 540] },
-  accessories: { width: 620, height: 620, card: [560, 560] },
+const frames: Record<Slot, { width: number; height: number; soft: [number, number] }> = {
+  top: { width: 820, height: 820, soft: [600, 720] },
+  bottom: { width: 640, height: 860, soft: [520, 720] },
+  shoes: { width: 820, height: 620, soft: [720, 540] },
+  accessories: { width: 620, height: 620, soft: [560, 560] },
 }
 
 const workingSize = 1000
-const cardBorder = 18
-const cardRadius = 14
 const visibleAlpha = 24
 const minSymmetry = 0.9
 
@@ -191,22 +189,22 @@ async function cutout({ data, width, height }: Pixels, slot: Slot) {
     .toBuffer()
 }
 
-async function card(source: Buffer, slot: Slot) {
-  const [width, height] = frames[slot].card
+async function soft(source: Buffer, slot: Slot) {
+  const [width, height] = frames[slot].soft
   const photo = await sharp(source)
     .rotate()
     .flatten({ background: '#ffffff' })
     .resize(width, height, { fit: 'cover', position: 'attention' })
+    .ensureAlpha()
     .png()
     .toBuffer()
-  const outerWidth = width + cardBorder * 2
-  const outerHeight = height + cardBorder * 2
-  const paper = Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${outerWidth}" height="${outerHeight}"><rect width="100%" height="100%" rx="${cardRadius}" fill="#f2f2f2"/></svg>`,
+  const inset = Math.round(Math.min(width, height) * 0.11)
+  const mask = Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><defs><filter id="f" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${Math.round(inset / 2.6)}"/></filter></defs><rect x="${inset}" y="${inset}" width="${width - inset * 2}" height="${height - inset * 2}" rx="${inset}" fill="#fff" filter="url(#f)"/></svg>`,
   )
-  return sharp(paper)
-    .composite([{ input: photo, left: cardBorder, top: cardBorder }])
-    .webp({ quality: 82 })
+  return sharp(photo)
+    .composite([{ input: mask, blend: 'dest-in' }])
+    .webp({ quality: 82, alphaQuality: 90 })
     .toBuffer()
 }
 
@@ -226,5 +224,5 @@ export async function normalizeOutfitPhoto(
   const result = isolated && (await cutout(isolated, slot))
   return result
     ? { data: result, kind: 'cutout' }
-    : { data: await card(source, slot), kind: 'card' }
+    : { data: await soft(source, slot), kind: 'soft' }
 }
