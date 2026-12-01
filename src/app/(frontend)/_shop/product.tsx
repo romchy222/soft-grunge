@@ -43,7 +43,7 @@ function Photo({
   )
 }
 
-function Favorite({
+export function Favorite({
   productId,
   variant,
   size,

@@ -1,24 +1,40 @@
-import { ArrowRight, Percent } from 'lucide-react'
+import {
+  ArrowRight,
+  ClipboardList,
+  Crown,
+  Info,
+  Instagram,
+  LayoutGrid,
+  Truck,
+  type LucideIcon,
+} from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Suspense } from 'react'
 import { catalogCategories } from './_shop/catalog-model'
 import { shopPayload, shopProduct } from './_shop/data'
-import { HomeBanners } from './_shop/home-banners'
 import { HomeHero } from './_shop/home-hero'
-import { ProductCard } from './_shop/product'
-import { publishedLooks } from './compose/data'
+import { HomeNewCard } from './_shop/home-new'
+import { heroSlides } from './_shop/home-slides'
+import { outfitPhotoPath, publishedLooks } from './compose/data'
 import { LookCard } from './compose/look-card'
+import './home.css'
 
 export const revalidate = 60
 
-function availableSizes(sizes?: { sizeName: string; stock: number }[] | null) {
-  return [
-    ...new Set((sizes ?? []).filter(({ stock }) => stock > 0).map(({ sizeName }) => sizeName)),
-  ]
-}
+const quickLinks: { href: string; label: string; icon: LucideIcon }[] = [
+  { href: '/info', label: 'О нас', icon: Info },
+  { href: '/info/delivery-payment', label: 'Доставка', icon: Truck },
+  { href: '/catalog', label: 'Каталог', icon: LayoutGrid },
+  { href: '/info/order-terms', label: 'Как оформить заказ', icon: ClipboardList },
+]
 
-async function HomeProductSections() {
+const moreLinks: { href: string; label: string; icon: LucideIcon }[] = [
+  { href: '/rating', label: 'Топ-10 покупателей', icon: Crown },
+  { href: '/info#contacts', label: 'Подписывайся на нас', icon: Instagram },
+]
+
+async function newProducts() {
   try {
     const payload = await shopPayload()
     const { docs } = await payload.find({
@@ -29,28 +45,35 @@ async function HomeProductSections() {
       sort: ['-createdAt', '-id'],
       where: { totalStock: { greater_than: 0 } },
     })
+    return docs
+  } catch {
+    return []
+  }
+}
 
-    if (!docs.length) return null
-
-    return (
-      <section className="sg-home-section" aria-labelledby="sg-home-new-heading">
-        <div className="sg-home-section-head">
-          <div>
-            <h2 id="sg-home-new-heading">Новинки</h2>
-          </div>
-          <Link className="sg-text-link sg-home-more" href="/catalog?new=1">Смотреть все <ArrowRight size={15} />
+async function HomeNew() {
+  const docs = await newProducts()
+  return (
+    docs.length > 0 && (
+      <section className="sg-home-new" aria-labelledby="sg-home-new-heading">
+        <div className="sg-home-new-head">
+          <h2 id="sg-home-new-heading">Новинки</h2>
+          <Link href="/catalog?new=1">
+            Смотреть все <ArrowRight size={16} aria-hidden />
           </Link>
         </div>
-        <div className="sg-product-grid">
+        <div className="sg-new-list">
           {docs.map((item) => (
-            <ProductCard key={item.id} product={shopProduct(item, 'catalog')} />
+            <HomeNewCard
+              key={item.id}
+              product={shopProduct(item, 'catalog')}
+              photo={outfitPhotoPath(item)}
+            />
           ))}
         </div>
       </section>
     )
-  } catch {
-    return null
-  }
+  )
 }
 
 async function HomeLooks() {
@@ -74,139 +97,68 @@ async function HomeLooks() {
   )
 }
 
-function HomeCategories() {
-  const heading = 'sg-home-cat-heading'
-  return (
-    <section className="sg-home-section sg-home-categories" aria-labelledby={heading}>
-      <div className="sg-home-section-head">
-        <div>
-          <h2 id={heading}>Категории</h2>
-        </div>
-        <Link className="sg-text-link sg-home-more" href="/catalog">
-          Все товары <ArrowRight size={15} />
-        </Link>
-      </div>
-      <div className="sg-home-category-grid" aria-label="Категории товаров">
-        {catalogCategories.map(({ value, label, image }) => (
-          <Link
-            key={value}
-            className="sg-category sg-home-category-card"
-            href={'/catalog?category=' + value}
-          >
-            <Image src={image} alt="" fill sizes="(max-width: 767px) 45vw, 230px" />
-            <span>
-              {label}
-              <ArrowRight size={15} />
-            </span>
-          </Link>
-        ))}
-      </div>
-    </section>
-  )
-}
-
-export default function Home() {
+export default async function Home() {
   return (
     <>
-      <HomeHero />
-      <div className="sg-shell sg-home">
-        <HomeCategories />
+      <HomeHero slides={await heroSlides()} />
+      <div className="sg-shell sg-home sg-home-mockup">
+        <nav className="sg-quick" aria-label="Полезное">
+          {quickLinks.map(({ href, label, icon: Icon }) => (
+            <Link href={href} key={href}>
+              <Icon strokeWidth={1.5} aria-hidden />
+              <span>{label}</span>
+            </Link>
+          ))}
+        </nav>
 
-        <Suspense
-          fallback={
-            <section className="sg-home-section" aria-hidden="true">
-              <div className="sg-skeleton sg-skeleton-heading" />
-              <div className="sg-product-grid" style={{ marginTop: 16 }}>
-                {Array.from({ length: 6 }, (_, i) => (
-                  <div key={i} className="sg-product-card">
-                    <div className="sg-skeleton sg-card-photo sg-skeleton-photo" />
-                    <div className="sg-skeleton sg-skeleton-name" />
-                    <div className="sg-skeleton sg-skeleton-price" />
-                  </div>
-                ))}
-              </div>
-            </section>
-          }
-        >
-          <HomeProductSections />
+        <section aria-labelledby="sg-home-cat-heading">
+          <h2 className="sr-only" id="sg-home-cat-heading">
+            Категории
+          </h2>
+          <div className="sg-tiles">
+            {catalogCategories.map(({ value, label, image }) => (
+              <Link
+                className="sg-tile"
+                data-category={value}
+                href={'/catalog?category=' + value}
+                key={value}
+              >
+                <Image src={image} alt="" fill sizes="(max-width: 767px) 50vw, 360px" />
+                <span>{label}</span>
+                <ArrowRight aria-hidden />
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <Suspense fallback={<div className="sg-skeleton sg-home-new-skeleton" aria-hidden />}>
+          <HomeNew />
         </Suspense>
+
+        <Link className="sg-set-banner" href="/compose">
+          <Image src="/soft-grunge/clothes.webp" alt="" width={300} height={300} />
+          <div>
+            <h2>Конструктор сетов</h2>
+            <p>Собери свой уникальный образ из нашей коллекции</p>
+            <span>
+              Собрать образ <ArrowRight size={18} aria-hidden />
+            </span>
+          </div>
+        </Link>
 
         <Suspense fallback={null}>
           <HomeLooks />
         </Suspense>
 
-        <section className="sg-home-section" aria-labelledby="sg-home-collections-heading">
-          <div className="sg-home-section-head">
-            <div>
-              <h2 id="sg-home-collections-heading">Коллекции и возможности</h2>
-            </div>
-          </div>
-          <div className="sg-home-editorial-grid">
-            <Link href="/compose" className="sg-panel sg-home-studio">
-              <div className="sg-home-studio-copy">
-                <h3>Собери свой образ</h3>
-                <p>
-                  Соедини верх, низ, обувь и аксессуары. Сохрани сет или добавь выбранные вещи в
-                  корзину.
-                </p>
-                <span className="sg-home-editorial-cta">
-                  Открыть конструктор <ArrowRight size={16} aria-hidden />
-                </span>
-              </div>
-              <div className="sg-home-studio-photos" aria-hidden>
-                {['catalog-outerwear', 'catalog-pants', 'catalog-footwear'].map((asset) => (
-                  <div key={asset}>
-                    <Image
-                      src={'/soft-grunge/' + asset + '.webp'}
-                      alt=""
-                      fill
-                      sizes="(max-width: 767px) 29vw, 220px"
-                    />
-                  </div>
-                ))}
-              </div>
+        <nav className="sg-more" aria-label="Сообщество">
+          {moreLinks.map(({ href, label, icon: Icon }) => (
+            <Link href={href} key={href}>
+              <Icon strokeWidth={1.5} aria-hidden />
+              <span>{label}</span>
+              <ArrowRight aria-hidden />
             </Link>
-
-            <Link
-              href="/profile#cashback"
-              className="sg-panel sg-home-editorial-card sg-home-cashback"
-            >
-              <span className="sg-home-editorial-badge">
-                <Percent size={16} aria-hidden /> Бонусная программа
-              </span>
-              <div>
-                <h3>Кэшбэк 5% бонусами</h3>
-                <p>
-                  Начисляем бонусы на сумму, оплаченную наличными. Их можно потратить при следующей
-                  покупке.
-                </p>
-              </div>
-              <span className="sg-home-editorial-cta">
-                Условия кэшбэка <ArrowRight size={16} aria-hidden />
-              </span>
-            </Link>
-
-            <Link href="/info" className="sg-panel sg-home-store sg-home-editorial-store">
-              <Image
-                src="/soft-grunge/store.webp"
-                alt=""
-                fill
-                sizes="(max-width: 767px) 100vw, 420px"
-              />
-              <div>
-                <div>
-                  <span className="sg-home-editorial-badge">Магазин в Семее</span>
-                  <h3>О магазине Soft Grunge</h3>
-                </div>
-                <ArrowRight />
-              </div>
-            </Link>
-          </div>
-        </section>
-
-        <Suspense fallback={null}>
-          <HomeBanners fallback={null} />
-        </Suspense>
+          ))}
+        </nav>
       </div>
     </>
   )

@@ -3,57 +3,15 @@
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { HeroSlide } from './home-slides'
 
-type HeroSlide = {
-  eyebrow: string
-  titleTop: string
-  titleBottom: string
-  subtitle: string
-  ctaLabel: string
-  ctaHref: string
-  image: string
-  mobileImage?: string
-  imagePosition?: string
-}
+const number = (value: number) => String(value).padStart(2, '0')
 
-const slides: HeroSlide[] = [
-  {
-    eyebrow: 'НОВАЯ КОЛЛЕКЦИЯ',
-    titleTop: 'WINTER',
-    titleBottom: 'DROP',
-    subtitle: 'КУРТКИ / ХУДИ / ОБУВЬ / АКСЕССУАРЫ',
-    ctaLabel: 'ПЕРЕЙТИ В КОЛЛЕКЦИЮ',
-    ctaHref: '/catalog?new=1',
-    image: '/soft-grunge/hero-winter-drop.webp',
-    mobileImage: '/soft-grunge/hero-winter-drop-mobile.webp',
-    imagePosition: 'center 25%',
-  },
-  {
-    eyebrow: 'FLAT-LAY STUDIO · СЕТЫ',
-    titleTop: 'КОНСТРУКТОР',
-    titleBottom: 'СЕТОВ 2.0',
-    subtitle: 'ВЕРХ / НИЗ / ОБУВЬ / АКСЕССУАРЫ',
-    ctaLabel: 'СОБРАТЬ ОБРАЗ',
-    ctaHref: '/compose',
-    image: '/soft-grunge/angel.webp',
-    imagePosition: '51% 40%',
-  },
-  {
-    eyebrow: 'ШОУРУМ · СЕМЕЙ, КАЗАХСТАН',
-    titleTop: 'SOFT GRUNGE',
-    titleBottom: 'CLUB 5%',
-    subtitle: 'НАЛИЧНЫЕ / KASPI QR / РАССРОЧКА',
-    ctaLabel: 'СМОТРЕТЬ КАТАЛОГ',
-    ctaHref: '/catalog',
-    image: '/soft-grunge/store.webp',
-    imagePosition: 'center center',
-  },
-]
-
-export function HomeHero() {
+export function HomeHero({ slides }: { slides: HeroSlide[] }) {
   const [active, setActive] = useState(0)
   const [focused, setFocused] = useState(false)
+  const swipe = useRef<{ x: number; y: number } | null>(null)
 
   useEffect(() => {
     if (focused) return
@@ -61,7 +19,7 @@ export function HomeHero() {
       if (!document.hidden) setActive((index) => (index + 1) % slides.length)
     }, 10_000)
     return () => window.clearInterval(timer)
-  }, [active, focused])
+  }, [active, focused, slides.length])
   const slide = slides[active] ?? slides[0]
   const step = (delta: number) => {
     setActive((prev) => (prev + delta + slides.length) % slides.length)
@@ -75,10 +33,24 @@ export function HomeHero() {
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false)
       }}
+      onTouchStart={({ touches }) => {
+        swipe.current = touches.length > 1 ? null : { x: touches[0].clientX, y: touches[0].clientY }
+      }}
+      onTouchEnd={({ changedTouches }) => {
+        const start = swipe.current
+        swipe.current = null
+        if (!start) return
+        const x = changedTouches[0].clientX - start.x
+        if (Math.abs(x) > 40 && Math.abs(x) > Math.abs(changedTouches[0].clientY - start.y))
+          step(x < 0 ? 1 : -1)
+      }}
+      onTouchCancel={() => {
+        swipe.current = null
+      }}
     >
       <div className="sg-hero-media" aria-hidden>
         {slides.map((item, index) => (
-          <picture key={item.image} data-active={active === index}>
+          <picture key={index} data-active={active === index}>
             {item.mobileImage && <source media="(max-width: 767px)" srcSet={item.mobileImage} />}
             <Image
               src={item.image}
@@ -104,15 +76,14 @@ export function HomeHero() {
       </button>
 
       <div className="sg-shell sg-hero-editorial-inner">
-        <div className="sg-hero-editorial-copy" key={slide.image}>
-          <span className="sg-hero-editorial-eyebrow">{slide.eyebrow}</span>
+        <div className="sg-hero-editorial-copy" key={active}>
           <h1 className="sg-hero-editorial-title">
-            <span>{slide.titleTop}</span>
-            <span>{slide.titleBottom}</span>
+            {slide.title.map((line) => (
+              <span key={line}>{line}</span>
+            ))}
           </h1>
-          <p className="sg-hero-editorial-sub">{slide.subtitle}</p>
           <Link className="sg-hero-editorial-cta" href={slide.ctaHref}>
-            {slide.ctaLabel} <ArrowRight size={15} strokeWidth={1.6} />
+            {slide.ctaLabel} <ArrowRight size={18} strokeWidth={1.8} />
           </Link>
         </div>
       </div>
@@ -126,21 +97,14 @@ export function HomeHero() {
         <ChevronRight size={24} strokeWidth={1.5} />
       </button>
 
-      <div className="sg-hero-dots">
-        <div className="sg-hero-pagination" role="tablist" aria-label="Выбор слайда">
-          {slides.map((item, idx) => (
-            <button
-              key={item.titleTop}
-              type="button"
-              role="tab"
-              aria-selected={idx === active}
-              aria-label={'Слайд ' + (idx + 1)}
-              className="sg-hero-dot"
-              onClick={() => setActive(idx)}
-            />
-          ))}
-        </div>
-      </div>
+      <button
+        type="button"
+        className="sg-hero-counter"
+        aria-label={`Слайд ${active + 1} из ${slides.length}. Показать следующий`}
+        onClick={() => step(1)}
+      >
+        <strong>{number(active + 1)}</strong> / {number(slides.length)}
+      </button>
     </section>
   )
 }

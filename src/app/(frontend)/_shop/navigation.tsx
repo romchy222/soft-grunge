@@ -1,6 +1,6 @@
 'use client'
 
-import { Grid2X2, Heart, House, Menu, Search, ShoppingBag, UserRound, X } from 'lucide-react'
+import { Grid2X2, Heart, House, Menu, Search, ShoppingCart, UserRound, X } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
@@ -92,7 +92,7 @@ export function ShopNavigation() {
               aria-label={favoriteCount ? 'Избранное, товаров: ' + favoriteCount : 'Избранное'}
             >
               <Heart />
-              {favoriteCount > 0 && <span aria-hidden>{favoriteCount}</span>}
+              {favoriteCount > 0 && <span aria-hidden />}
             </Link>
             <Link className="sg-icon sg-desktop-action" href="/profile" aria-label="Профиль">
               <UserRound />
@@ -102,7 +102,7 @@ export function ShopNavigation() {
               href="/cart"
               aria-label={count ? 'Корзина, товаров: ' + count : 'Корзина'}
             >
-              <ShoppingBag />
+              <ShoppingCart />
               {count > 0 && <span>{count}</span>}
             </Link>
           </div>
