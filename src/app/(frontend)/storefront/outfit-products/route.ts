@@ -74,5 +74,5 @@ export async function GET(request: Request) {
     sort,
     where: { and: filters },
   })
-  return Response.json({ docs: result.docs.map(outfitProduct), hasNextPage: result.hasNextPage })
+  return Response.json({ docs: result.docs.map((product) => outfitProduct(product, slot)), hasNextPage: result.hasNextPage })
 }

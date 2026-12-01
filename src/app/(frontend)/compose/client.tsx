@@ -8,6 +8,7 @@ import { money } from '../_shop/model'
 import { useShop } from '../_shop/state'
 import {
   clamp,
+  currentPlace,
   slots,
   type OutfitLook,
   type OutfitPiece,
@@ -15,6 +16,7 @@ import {
   type Slot,
 } from './model'
 import { saveOutfit } from './save'
+import { SlotOutline } from './slot-outline'
 import { ShopDialog } from '../_shop/shop-dialog'
 
 const storageKey = 'soft-grunge-looks-v1'
@@ -130,8 +132,10 @@ function Canvas({
             onClick={() => openSlot(slotInfo.id)}
             aria-label={'Добавить ' + slotInfo.label.toLowerCase()}
           >
-            <Plus size={16} aria-hidden />
-            <span>{slotInfo.label}</span>
+            <SlotOutline slot={slotInfo.id} />
+            <span>
+              <Plus size={14} aria-hidden /> {slotInfo.label}
+            </span>
           </button>
         ))}
       {pieces.map((piece) => (
@@ -218,7 +222,8 @@ export function Composer({
     if (signedIn) return
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey) || '[]') as OutfitLook[]
-      if (Array.isArray(saved)) setLooks(saved)
+      if (Array.isArray(saved))
+        setLooks(saved.map((look) => ({ ...look, pieces: look.pieces.map(currentPlace) })))
     } catch {}
   }, [signedIn])
 

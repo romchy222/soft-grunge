@@ -3,7 +3,7 @@
   margin-inline: auto;
 }
 .sg-compose-canvas {
-  aspect-ratio: 1;
+  aspect-ratio: 4 / 5;
   position: relative;
   overflow: hidden;
   border-radius: 1rem;
@@ -14,59 +14,83 @@
 .sg-compose-canvas,
 .sg-look-photos {
   background:
-    linear-gradient(rgb(255 255 255 / 10%) 1px, transparent 1px) center / 8% 8%,
-    linear-gradient(90deg, rgb(255 255 255 / 10%) 1px, transparent 1px) center / 8% 8%,
-    radial-gradient(ellipse at 48% 42%, #c2c2c2 0%, var(--sg-gray-a4) 58%, var(--sg-gray-60) 100%),
-    url('/soft-grunge/concrete.webp') center / cover;
-  background-blend-mode: normal, normal, multiply, normal;
+    radial-gradient(ellipse at 40% 30%, rgb(255 255 255 / 34%), transparent 62%),
+    radial-gradient(ellipse at 50% 50%, transparent 48%, rgb(0 0 0 / 34%) 100%),
+    url('/soft-grunge/concrete.webp') center / 320px,
+    var(--sg-gray-a4);
+  background-blend-mode: normal, normal, multiply;
 }
-.sg-compose-canvas::before {
-  content: '';
-  position: absolute;
-  inset: 3%;
-  border: 1px solid rgb(255 255 255 / 36%);
-  border-radius: 8px;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 16%);
-  pointer-events: none;
-}
-.sg-canvas-placeholder {
+.sg-canvas-placeholder,
+.sg-canvas-item {
   position: absolute;
   transform: translate(-50%, -50%);
-  width: 34%;
-  height: 23%;
-  border: 1px dashed rgb(255 255 255 / 49%);
-  border-radius: 12px;
-  background: rgb(14 14 14 / 78%);
-  color: var(--sg-gray-f2);
-  box-shadow: 0 7px 18px rgb(0 0 0 / 18%);
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 4px;
-  font-size: clamp(0.68rem, 2.2vw, 0.82rem);
-  font-weight: 750;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  cursor: pointer;
-  transition:
-    background-color 140ms ease,
-    border-color 140ms ease;
+  /* Box of each item type: photos are trimmed, so it also sets the item's real size. */
+  width: 60%;
+  height: 44%;
 }
-.sg-canvas-placeholder:hover,
-.sg-canvas-placeholder:focus-visible {
-  background: var(--sg-gray-22);
-  border-color: var(--sg-gray-f2);
+:is(.sg-canvas-placeholder, .sg-canvas-item)[data-slot='bottom'] {
+  width: 46%;
+  height: 47%;
+}
+:is(.sg-canvas-placeholder, .sg-canvas-item)[data-slot='shoes'] {
+  width: 40%;
+  height: 25%;
+}
+:is(.sg-canvas-placeholder, .sg-canvas-item)[data-slot='accessories'] {
+  width: 34%;
+  height: 26%;
+}
+.sg-canvas-placeholder {
+  display: grid;
+  place-items: center;
+  padding: 2%;
+  color: #1b1b1b;
+  cursor: pointer;
+}
+.sg-canvas-placeholder svg:not(.lucide) {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  fill: rgb(0 0 0 / 11%);
+  stroke: rgb(20 20 20 / 34%);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  transition:
+    fill 160ms ease,
+    stroke 160ms ease;
+}
+.sg-canvas-placeholder > span {
+  grid-area: 1 / 1;
+  align-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgb(16 16 16 / 88%);
+  color: var(--sg-gray-f2);
+  font-size: clamp(0.62rem, 2.5vw, 0.76rem);
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.sg-canvas-placeholder:is(:hover, :focus-visible) svg:not(.lucide) {
+  fill: rgb(0 0 0 / 20%);
+  stroke: rgb(20 20 20 / 70%);
 }
 .sg-canvas-item {
   display: grid;
   place-items: center;
-  position: absolute;
-  width: 45%;
-  height: 33%;
+  z-index: 2;
   touch-action: none;
   cursor: grab;
   border-radius: 14px;
   user-select: none;
+}
+.sg-canvas-item[data-slot='bottom'] {
+  z-index: 1;
 }
 .sg-canvas-item-badge {
   position: absolute;
@@ -88,7 +112,7 @@
   cursor: grabbing;
 }
 .sg-canvas-item[aria-pressed='true'] {
-  z-index: 2;
+  z-index: 3;
 }
 .sg-canvas-item img,
 .sg-look img {
@@ -97,20 +121,13 @@
   pointer-events: none;
 }
 .sg-canvas-item img {
-  border-radius: 10px;
-  filter: drop-shadow(0 12px 18px rgb(0 0 0 / 45%));
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 28%)) drop-shadow(0 12px 14px rgb(0 0 0 / 34%));
 }
-.sg-canvas-item[data-slot='bottom'] {
-  width: 42%;
-  height: 35%;
+:is(.sg-look, .sg-editorial-look, .sg-compose-slot) img {
+  mix-blend-mode: normal;
 }
-.sg-canvas-item[data-slot='shoes'] {
-  width: 39%;
-  height: 22%;
-}
-.sg-canvas-item[data-slot='accessories'] {
-  width: 27%;
-  height: 23%;
+.sg-look .sg-photo img {
+  padding: 6px;
 }
 .sg-compose-controls {
   position: sticky;
@@ -471,7 +488,7 @@
   margin-bottom: 7px;
 }
 .sg-fit .sg-compose-canvas {
-  width: min(100%, clamp(250px, 52dvh, 476px));
+  width: min(100%, clamp(250px, 46dvh, 440px));
   margin-inline: auto;
 }
 .sg-fit .sg-compose-controls {
@@ -574,7 +591,7 @@
   }
   .sg-fit .sg-compose-workspace .sg-compose-canvas {
     width: 100%;
-    max-width: 520px;
+    max-width: 470px;
   }
   .sg-fit .sg-compose-workspace .sg-compose-controls {
     margin-top: 0;
