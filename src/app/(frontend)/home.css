@@ -144,7 +144,12 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(0deg, rgb(12 12 12 / 88%), rgb(12 12 12 / 34%) 55%, rgb(12 12 12 / 18%));
+  background: linear-gradient(
+    0deg,
+    rgb(12 12 12 / 88%),
+    rgb(12 12 12 / 34%) 55%,
+    rgb(12 12 12 / 18%)
+  );
 }
 .sg-tile svg {
   flex: none;
