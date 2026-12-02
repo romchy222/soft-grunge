@@ -116,20 +116,20 @@
 .sg-tile img {
   z-index: -2;
   object-fit: cover;
-  filter: brightness(0.86) contrast(0.95);
-  transform: scale(var(--sg-tile-zoom, 1.3));
+  filter: brightness(1.05) contrast(1.04);
+  transform: scale(var(--sg-tile-zoom, 1.16));
   transition: transform 300ms ease;
 }
 .sg-tile[data-category='outerwear'] img {
-  --sg-tile-zoom: 1.35;
+  --sg-tile-zoom: 1.14;
   object-position: center 32%;
 }
 .sg-tile[data-category='hoodies'] img {
-  --sg-tile-zoom: 1.35;
+  --sg-tile-zoom: 1.14;
   object-position: center 30%;
 }
 .sg-tile[data-category='bottom'] img {
-  --sg-tile-zoom: 1.5;
+  --sg-tile-zoom: 1.2;
   object-position: center 42%;
 }
 .sg-tile[data-category='shoes'] img {
@@ -147,9 +147,10 @@
   z-index: -1;
   background: linear-gradient(
     0deg,
-    rgb(12 12 12 / 88%),
-    rgb(12 12 12 / 34%) 55%,
-    rgb(12 12 12 / 18%)
+    rgb(12 12 12 / 98%),
+    rgb(12 12 12 / 78%) 18%,
+    rgb(12 12 12 / 8%) 54%,
+    transparent
   );
 }
 .sg-tile svg {
@@ -218,14 +219,20 @@
   border-radius: 10px;
   overflow: hidden;
   scroll-snap-align: start;
-  background: #242424;
-  color: #f4f2ee;
+  background:
+    linear-gradient(rgb(220 213 201 / 62%), rgb(220 213 201 / 62%)),
+    url('/soft-grunge/concrete.webp') center / 340px,
+    #bab6b0;
+  color: #191817;
 }
 .sg-new-card-photo {
   position: relative;
   display: grid;
   place-items: center;
   aspect-ratio: 0.98;
+  margin: 4px 4px 0;
+  border-radius: 6px;
+  overflow: hidden;
   background: #aaa9a6;
 }
 .sg-new-card-photo img {
@@ -366,7 +373,7 @@
 
 @media (hover: hover) {
   .sg-tile:hover img {
-    transform: scale(calc(var(--sg-tile-zoom, 1.3) + 0.06));
+    transform: scale(calc(var(--sg-tile-zoom, 1.16) + 0.06));
   }
   .sg-quick a:hover,
   .sg-more a:hover,
@@ -425,7 +432,7 @@
     font-size: 0.9rem;
   }
   .sg-tiles {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1.28fr) repeat(4, minmax(0, 1fr));
     gap: 14px;
   }
   .sg-tile,
@@ -535,4 +542,39 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .sg-home-mockup *, .sg-home-mockup *::after { transition: none; }
+}
+
+/* Warm mineral tones tie the storefront panels to the campaign photography. */
+.sg-quick {
+  background: linear-gradient(110deg, #282622, #181818 70%);
+}
+.sg-tile > span {
+  text-wrap: balance;
+}
+.sg-tile > svg {
+  color: #f1e4d3;
+}
+.sg-home-new-head h2::after {
+  background: #dd9c85;
+  left: 0;
+  right: 48%;
+}
+.sg-set-banner {
+  background:
+    linear-gradient(95deg, rgb(29 25 22 / 86%), rgb(20 20 20 / 44%)),
+    url('/soft-grunge/concrete.webp') center / 360px,
+    #191919;
+  box-shadow: inset 0 0 0 1px #e6d9cd24;
+}
+.sg-set-banner span {
+  background: #eee3d7;
+}
+.sg-more a > svg:first-child {
+  color: #ddb8a5;
+}
+
+@media (min-width: 1050px) {
+  .sg-tile:first-child {
+    font-size: 1.08rem;
+  }
 }
