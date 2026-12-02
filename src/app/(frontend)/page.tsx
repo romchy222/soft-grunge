@@ -16,7 +16,7 @@ import { shopPayload, shopProduct } from './_shop/data'
 import { HomeHero } from './_shop/home-hero'
 import { HomeNewCard } from './_shop/home-new'
 import { heroSlides } from './_shop/home-slides'
-import { outfitPhotoPath, publishedLooks } from './compose/data'
+import { publishedLooks } from './compose/data'
 import { LookCard } from './compose/look-card'
 import './home.css'
 
@@ -67,7 +67,6 @@ async function HomeNew() {
             <HomeNewCard
               key={item.id}
               product={shopProduct(item, 'catalog')}
-              photo={outfitPhotoPath(item)}
             />
           ))}
         </div>
@@ -146,10 +145,6 @@ export default async function Home() {
           </div>
         </Link>
 
-        <Suspense fallback={null}>
-          <HomeLooks />
-        </Suspense>
-
         <nav className="sg-more" aria-label="Сообщество">
           {moreLinks.map(({ href, label, icon: Icon }) => (
             <Link href={href} key={href}>
@@ -159,6 +154,10 @@ export default async function Home() {
             </Link>
           ))}
         </nav>
+
+        <Suspense fallback={null}>
+          <HomeLooks />
+        </Suspense>
       </div>
     </>
   )

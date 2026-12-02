@@ -4,7 +4,8 @@ import Link from 'next/link'
 import { money, productURL, type ShopProduct } from './model'
 import { Favorite } from './product'
 
-export function HomeNewCard({ product, photo }: { product: ShopProduct; photo?: string }) {
+export function HomeNewCard({ product }: { product: ShopProduct }) {
+  const photo = product.photos[0] ?? product.catalogCover
   const { price, oldPrice } = product
   const discount =
     price && oldPrice && oldPrice > price ? Math.round((1 - price / oldPrice) * 100) : 0
@@ -13,8 +14,8 @@ export function HomeNewCard({ product, photo }: { product: ShopProduct; photo?: 
       <Link className="sg-new-card-photo" href={productURL(product.id)} aria-label={product.title}>
         {photo ? (
           <Image
-            src={photo}
-            alt={product.title}
+            src={photo.src}
+            alt={photo.alt}
             fill
             unoptimized
             sizes="(max-width: 767px) 44vw, 190px"
